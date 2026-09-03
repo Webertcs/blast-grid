@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://ca7y2bn0swy8d"]
+
+[ext_resource type="Script" uid="uid://dsw3dbwrqyv87" path="res://player.gd" id="1_ig7tw"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bbm77"]
+size = Vector2(22, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2a61i"]
+size = Vector2(300, 40)
+
+[node name="Node2D" type="Node2D" unique_id=985537843]
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=599045313]
+script = ExtResource("1_ig7tw")
+
+[node name="Polygon2D" type="Polygon2D" parent="Player" unique_id=1638418325]
+polygon = PackedVector2Array(10, 14, 10, 57, 42, 57, 43, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1909014355]
+position = Vector2(27, 33)
+shape = SubResource("RectangleShape2D_bbm77")
+
+[node name="Wall" type="StaticBody2D" parent="." unique_id=1256230578]
+position = Vector2(400, 300)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall" unique_id=1960487161]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall" unique_id=949279218]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Wall2" type="StaticBody2D" parent="." unique_id=2135185844]
+position = Vector2(400, 500)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall2" unique_id=1146192618]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall2" unique_id=807906724]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
