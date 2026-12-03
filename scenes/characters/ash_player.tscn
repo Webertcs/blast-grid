@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/ash/ash.glb" id="1_ash"]
+[ext_resource type="Script" path="res://scripts/characters/ash_controller.gd" id="2_controller"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.35
+height = 1.8
+
+[node name="AshPlayer" type="CharacterBody3D"]
+script = ExtResource("2_controller")
+
+[node name="ASH" parent="." instance=ExtResource("1_ash")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Capsule")
