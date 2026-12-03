@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://ca7y2bn0swy8d"]
 
+[ext_resource type="Script" uid="uid://7nvtyujyn4ts" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://dsw3dbwrqyv87" path="res://player.gd" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://c8lh6pgygysdp" path="res://block.tscn" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://02yq8p6wir2p" path="res://bomb.tscn" id="4_1bvp3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bbm77"]
 size = Vector2(22, 26)
@@ -8,7 +11,11 @@ size = Vector2(22, 26)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2a61i"]
 size = Vector2(300, 40)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_flmbe"]
+size = Vector2(80, 80)
+
 [node name="Node2D" type="Node2D" unique_id=985537843]
+script = ExtResource("1_h2yge")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=599045313]
 script = ExtResource("1_ig7tw")
@@ -21,7 +28,8 @@ position = Vector2(27, 33)
 shape = SubResource("RectangleShape2D_bbm77")
 
 [node name="Wall" type="StaticBody2D" parent="." unique_id=1256230578]
-position = Vector2(400, 300)
+position = Vector2(100, 300)
+rotation = 1.5707964
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall" unique_id=1960487161]
 shape = SubResource("RectangleShape2D_2a61i")
@@ -31,11 +39,98 @@ position = Vector2(236, 524)
 polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
 
 [node name="Wall2" type="StaticBody2D" parent="." unique_id=2135185844]
-position = Vector2(400, 500)
+position = Vector2(1050, 300)
+rotation = 1.5707964
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wall2" unique_id=1146192618]
 shape = SubResource("RectangleShape2D_2a61i")
 
 [node name="Polygon2D" type="Polygon2D" parent="Wall2" unique_id=807906724]
 position = Vector2(236, 524)
+color = Color(0.22352941, 0.27058825, 0.3372549, 1)
 polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Wall3" type="StaticBody2D" parent="." unique_id=687276223]
+position = Vector2(576, 50)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall3" unique_id=1149283933]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall3" unique_id=74529977]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Wall4" type="StaticBody2D" parent="." unique_id=240929074]
+position = Vector2(576, 598)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall4" unique_id=1498651468]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall4" unique_id=25874945]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Block" parent="." unique_id=104012535 instance=ExtResource("2_0xm2m")]
+position = Vector2(400, 250)
+
+[node name="Block2" parent="." unique_id=1109569710 instance=ExtResource("2_0xm2m")]
+position = Vector2(605, 265)
+
+[node name="Block3" parent="." unique_id=632731862 instance=ExtResource("2_0xm2m")]
+position = Vector2(845, 271)
+
+[node name="Block4" parent="." unique_id=1766899119 instance=ExtResource("2_0xm2m")]
+position = Vector2(869, 478)
+
+[node name="Block5" parent="." unique_id=525622263 instance=ExtResource("2_0xm2m")]
+position = Vector2(737, 422)
+scale = Vector2(1, 3)
+
+[node name="Block6" parent="." unique_id=417400355 instance=ExtResource("2_0xm2m")]
+position = Vector2(266, 492)
+scale = Vector2(2, 1)
+
+[node name="Goal" type="ColorRect" parent="." unique_id=899144128]
+offset_left = 900.0
+offset_top = 300.0
+offset_right = 980.0
+offset_bottom = 380.0
+color = Color(0, 0.94509804, 0.011764706, 1)
+
+[node name="GoalArea" type="Area2D" parent="." unique_id=1618988947]
+position = Vector2(900, 300)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GoalArea" unique_id=699987869]
+shape = SubResource("RectangleShape2D_flmbe")
+
+[node name="VictoryLabel" type="Label" parent="." unique_id=520907598]
+visible = false
+offset_left = 371.0
+offset_top = 290.0
+offset_right = 781.0
+offset_bottom = 357.0
+theme_override_font_sizes/font_size = 48
+text = "LEVEL COMPLETE!"
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=590847720]
+z_index = -10
+offset_right = 1149.0
+offset_bottom = 648.0
+color = Color(0.09411765, 0.10980392, 0.14117648, 1)
+
+[node name="Bomb" parent="." unique_id=972279013 instance=ExtResource("4_1bvp3")]
+position = Vector2(250, 376)
+
+[node name="Bomb2" parent="." unique_id=284564397 instance=ExtResource("4_1bvp3")]
+position = Vector2(588, 439)
+
+[node name="GameOverLabel" type="Label" parent="." unique_id=945106500]
+visible = false
+offset_left = 450.0
+offset_top = 270.0
+offset_right = 726.0
+offset_bottom = 337.0
+theme_override_font_sizes/font_size = 48
+text = "GAME OVER"
+
+[connection signal="body_entered" from="GoalArea" to="." method="_on_goal_area_body_entered"]

@@ -1,0 +1,114 @@
+[gd_scene format=3 uid="uid://c3lm1uarc0f2"]
+
+[ext_resource type="Script" uid="uid://7nvtyujyn4ts" path="res://main.gd" id="1_rqd2m"]
+[ext_resource type="Script" uid="uid://dsw3dbwrqyv87" path="res://player.gd" id="2_scvo5"]
+[ext_resource type="PackedScene" uid="uid://c8lh6pgygysdp" path="res://block.tscn" id="3_ucrpc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bbm77"]
+size = Vector2(22, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2a61i"]
+size = Vector2(300, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_flmbe"]
+size = Vector2(80, 80)
+
+[node name="Node2D" type="Node2D" unique_id=985537843]
+script = ExtResource("1_rqd2m")
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=599045313]
+script = ExtResource("2_scvo5")
+
+[node name="Polygon2D" type="Polygon2D" parent="Player" unique_id=1638418325]
+polygon = PackedVector2Array(10, 14, 10, 57, 42, 57, 43, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1909014355]
+position = Vector2(277, 317)
+shape = SubResource("RectangleShape2D_bbm77")
+
+[node name="Wall" type="StaticBody2D" parent="." unique_id=1256230578]
+position = Vector2(100, 300)
+rotation = 1.5707964
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall" unique_id=1960487161]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall" unique_id=949279218]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Wall2" type="StaticBody2D" parent="." unique_id=2135185844]
+position = Vector2(1050, 300)
+rotation = 1.5707964
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall2" unique_id=1146192618]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall2" unique_id=807906724]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Wall3" type="StaticBody2D" parent="." unique_id=687276223]
+position = Vector2(576, 50)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall3" unique_id=1149283933]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall3" unique_id=74529977]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Wall4" type="StaticBody2D" parent="." unique_id=240929074]
+position = Vector2(576, 598)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wall4" unique_id=1498651468]
+shape = SubResource("RectangleShape2D_2a61i")
+
+[node name="Polygon2D" type="Polygon2D" parent="Wall4" unique_id=25874945]
+position = Vector2(236, 524)
+polygon = PackedVector2Array(-385, -559, -385, -494, -113, -492, -114, -557)
+
+[node name="Block" parent="." unique_id=104012535 instance=ExtResource("3_ucrpc")]
+position = Vector2(400, 250)
+
+[node name="Block2" parent="." unique_id=1109569710 instance=ExtResource("3_ucrpc")]
+position = Vector2(605, 265)
+
+[node name="Block3" parent="." unique_id=632731862 instance=ExtResource("3_ucrpc")]
+position = Vector2(845, 271)
+
+[node name="Block4" parent="." unique_id=1766899119 instance=ExtResource("3_ucrpc")]
+position = Vector2(869, 478)
+
+[node name="Block5" parent="." unique_id=525622263 instance=ExtResource("3_ucrpc")]
+position = Vector2(737, 422)
+scale = Vector2(1, 3)
+
+[node name="Block6" parent="." unique_id=417400355 instance=ExtResource("3_ucrpc")]
+position = Vector2(266, 492)
+scale = Vector2(2, 1)
+
+[node name="Goal" type="ColorRect" parent="." unique_id=899144128]
+offset_left = 900.0
+offset_top = 300.0
+offset_right = 980.0
+offset_bottom = 380.0
+color = Color(0, 0.94509804, 0.011764706, 1)
+
+[node name="GoalArea" type="Area2D" parent="." unique_id=1618988947]
+position = Vector2(900, 300)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GoalArea" unique_id=699987869]
+position = Vector2(46, 48)
+shape = SubResource("RectangleShape2D_flmbe")
+
+[node name="VictoryLabel" type="Label" parent="." unique_id=520907598]
+visible = false
+offset_left = 371.0
+offset_top = 290.0
+offset_right = 781.0
+offset_bottom = 357.0
+theme_override_font_sizes/font_size = 48
+text = "LEVEL COMPLETE!"
+
+[connection signal="body_entered" from="GoalArea" to="." method="_on_goal_area_body_entered"]
