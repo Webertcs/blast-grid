@@ -1,11 +1,13 @@
 extends Node3D
 
 const FUSE_TIME = 2.0
+const FLAME_WIDTH = 1.1
 
 @export var max_bombs: int = 1
 @export var blast_range: int = 2
 
 var active_bombs: int = 0
+var bomb_requested: bool = false
 var pending_explosions: Array[Vector3] = []
 var placed_bombs: Dictionary = {}
 var sentinels: Array[CharacterBody3D] = []
@@ -31,9 +33,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.pressed and not event.echo:
 			if event.physical_keycode == KEY_SPACE:
-				place_bomb()
+				bomb_requested = true
 
 func _physics_process(_delta: float) -> void:
+	if bomb_requested:
+		bomb_requested = false
+		place_bomb()
+
 	update_bomb_fuses(_delta)
 	trigger_bombs_in_fire()
 
@@ -58,13 +64,19 @@ func place_bomb() -> void:
 
 
 
-	active_bombs += 1
+	if level_completed:
+		return
 
-	var center = Vector3(
-		ash.global_position.x,
-		0.32,
-		ash.global_position.z
-	)
+	var center: Vector3 = find_bomb_cell()
+
+	if center == Vector3.INF:
+		return
+
+	for existing in placed_bombs.keys():
+		if existing.global_position.distance_squared_to(center) < 0.01:
+			return
+
+	active_bombs += 1
 
 
 
@@ -104,7 +116,7 @@ func explode(center: Vector3) -> void:
 	fire_mat.emission_energy_multiplier = 3.0
 
 	create_flame(effect, Vector3.ZERO,
-		Vector3(0.75, 0.6, 0.75), fire_mat)
+		Vector3(1.1, 0.6, 1.1), fire_mat)
 
 	var space = get_world_3d().direct_space_state
 
@@ -135,10 +147,10 @@ func explode(center: Vector3) -> void:
 					print("CRATE DESTROYED!")
 
 		if reach > 0.05:
-			var dimensions = Vector3(0.75, 0.6, reach)
+			var dimensions = Vector3(1.1, 0.6, reach)
 
 			if absf(direction.x) > 0.5:
-				dimensions = Vector3(reach, 0.6, 0.75)
+				dimensions = Vector3(reach, 0.6, 1.1)
 
 			create_flame(
 				effect,
@@ -172,6 +184,7 @@ func create_flame(parent_node: Node3D, at: Vector3,
 
 var pickups: Array[Node3D] = []
 var next_upgrade: int = 0
+var chicken_position: Vector3 = Vector3.INF
 var upgrade_hud: Label
 
 func _ready() -> void:
@@ -187,6 +200,7 @@ func _ready() -> void:
 	upgrade_hud.add_theme_constant_override("shadow_offset_y", 2)
 
 	layer.add_child(upgrade_hud)
+	choose_chicken_crate()
 	spawn_sentinels()
 	setup_exit()
 	update_upgrade_hud()
@@ -198,7 +212,12 @@ func update_upgrade_hud() -> void:
 
 func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var kind: int = next_upgrade % 2
-	next_upgrade += 1
+
+	if chicken_position != Vector3.INF and at.distance_to(chicken_position) < 0.05:
+		kind = 2
+		chicken_position = Vector3.INF
+	else:
+		next_upgrade += 1
 
 	var pickup = Node3D.new()
 	pickup.set_meta("kind", kind)
@@ -221,8 +240,16 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	model.mesh = mesh
 	pickup.add_child(model)
 
+	if kind == 2:
+		model.hide()
+		create_chicken(pickup)
+
 	var label = Label3D.new()
 	label.text = "B+1" if kind == 0 else "F+1"
+
+	if kind == 2:
+		label.text = "VIDA +1"
+		label.modulate = Color("#71FF98")
 	label.position = Vector3(0, 0.65, 0)
 	label.font_size = 40
 	label.pixel_size = 0.008
@@ -253,15 +280,22 @@ func update_pickups(delta: float) -> void:
 		distance.y = 0.0
 
 		if distance.length() < 0.8:
-			add_score(SCORE_PICKUP)
 			var kind: int = int(pickup.get_meta("kind"))
+
+			if kind == 2 and lives >= 3:
+				continue
+
+			add_score(SCORE_PICKUP)
 
 			if kind == 0:
 				max_bombs = mini(max_bombs + 1, 5)
 				print("BOMB UP! Capacity: ", max_bombs)
-			else:
+			elif kind == 1:
 				blast_range = mini(blast_range + 1, 6)
 				print("FIRE UP! Range: ", blast_range)
+			else:
+				lives = mini(lives + 1, 3)
+				print("CHICKEN! LIFE RECOVERED: ", lives)
 
 			pickups.remove_at(i)
 			pickup.queue_free()
@@ -469,9 +503,9 @@ func queue_bomb_explosion(bomb: MeshInstance3D) -> void:
 
 func spawn_sentinels() -> void:
 	var positions: Array[Vector3] = [
-		Vector3(-10.0, 0.55, -4.0),
-		Vector3(8.0, 0.55, -10.0),
-		Vector3(10.0, 0.55, 4.0)
+		Vector3(-10.85, 0.55, -4.65),
+		Vector3(4.65, 0.55, -10.85),
+		Vector3(10.85, 0.55, 4.65)
 	]
 
 	for spawn_position in positions:
@@ -553,8 +587,8 @@ func check_level_victory() -> void:
 
 	var position_on_map = ash.global_position
 
-	if absf(position_on_map.x - 9.0) <= 0.9:
-		if absf(position_on_map.z + 9.0) <= 0.9:
+	if absf(position_on_map.x - 10.85) <= 0.65:
+		if absf(position_on_map.z + 10.85) <= 0.65:
 			finish_level()
 
 
@@ -820,3 +854,155 @@ func robot_destroyed_by_fire(robot: CharacterBody3D) -> bool:
 				return true
 
 	return false
+
+
+func find_bomb_cell() -> Vector3:
+	var origin = Vector3(
+		ash.global_position.x,
+		0.32,
+		ash.global_position.z
+	)
+
+	var nearest = Vector2i(
+		roundi(origin.x / 1.55),
+		roundi(origin.z / 1.55)
+	)
+
+	var space = get_world_3d().direct_space_state
+
+	var best: Vector3 = Vector3.INF
+	var best_distance: float = 4.01
+
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+
+			var cell = nearest + Vector2i(dx, dz)
+
+			if abs(cell.x) > 7 or abs(cell.y) > 7:
+				continue
+
+			var candidate = Vector3(
+				cell.x * 1.55,
+				0.32,
+				cell.y * 1.55
+			)
+
+			var distance = origin.distance_squared_to(candidate)
+
+			if distance >= best_distance:
+				continue
+
+			var point_query = PhysicsPointQueryParameters3D.new()
+			point_query.position = candidate
+			point_query.collision_mask = 1
+			point_query.exclude = [ash.get_rid()]
+
+			if not space.intersect_point(point_query, 1).is_empty():
+				continue
+
+			if distance > 0.001:
+				var ray = PhysicsRayQueryParameters3D.create(
+					origin,
+					candidate,
+					1,
+					[ash.get_rid()]
+				)
+
+				if not space.intersect_ray(ray).is_empty():
+					continue
+
+			best = candidate
+			best_distance = distance
+
+	return best
+
+
+func choose_chicken_crate() -> void:
+	var crates = get_tree().get_nodes_in_group("destructible")
+
+	if crates.is_empty():
+		return
+
+	var chosen = crates.pick_random() as Node3D
+	chicken_position = chosen.global_position
+
+	print("CHICKEN HIDDEN!")
+
+
+func create_chicken(parent_node: Node3D) -> void:
+	var chicken = Node3D.new()
+	parent_node.add_child(chicken)
+
+	# Plate
+	var plate = CylinderMesh.new()
+	plate.top_radius = 0.44
+	plate.bottom_radius = 0.38
+	plate.height = 0.06
+	plate.radial_segments = 24
+
+	var plate_instance = MeshInstance3D.new()
+	plate_instance.mesh = plate
+
+	var plate_mat = StandardMaterial3D.new()
+	plate_mat.albedo_color = Color("#E4E9EF")
+	plate_instance.material_override = plate_mat
+
+	chicken.add_child(plate_instance)
+
+	# Roasted chicken body
+	chicken_piece(
+		chicken,
+		Vector3(0, 0.18, 0),
+		Vector3(0.58, 0.36, 0.68),
+		Color("#C87A32")
+	)
+
+	# Wings
+	for side in [-1.0, 1.0]:
+		chicken_piece(
+			chicken,
+			Vector3(side * 0.25, 0.17, -0.05),
+			Vector3(0.20, 0.23, 0.35),
+			Color("#A85B25")
+		)
+
+		# Drumsticks
+		chicken_piece(
+			chicken,
+			Vector3(side * 0.21, 0.14, 0.23),
+			Vector3(0.24, 0.24, 0.36),
+			Color("#D68B36")
+		)
+
+		# Bones
+		chicken_piece(
+			chicken,
+			Vector3(side * 0.26, 0.15, 0.41),
+			Vector3(0.10, 0.10, 0.20),
+			Color("#FFF0CF")
+		)
+
+
+func chicken_piece(
+	parent_node: Node3D,
+	at: Vector3,
+	dimensions: Vector3,
+	color: Color
+) -> void:
+	var mesh = SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	mesh.radial_segments = 16
+	mesh.rings = 8
+
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.55
+
+	var instance = MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = mat
+	instance.position = at
+	instance.scale = dimensions
+
+	parent_node.add_child(instance)

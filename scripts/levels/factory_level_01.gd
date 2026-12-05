@@ -1,6 +1,6 @@
 extends Node3D
 
-@onready var ash: Node3D = $ASH
+@onready var ash: CharacterBody3D = $ASH
 @onready var camera: Camera3D = $Camera3D
 
 const CAMERA_OFFSET = Vector3(0, 12, 9)
@@ -93,33 +93,97 @@ func build_factory():
 		visual(self, Vector3(i, 0.025, -10.8), Vector3(0.95, 0.02, 0.35), mat)
 		visual(self, Vector3(i, 0.025, 10.8), Vector3(0.95, 0.02, 0.35), mat)
 
-	# Reinforced industrial pillars
-	for x in [-6, -2, 2, 6]:
-		for z in [-6, -2, 2, 6]:
-			var pillar = solid(Vector3(x, 0.8, z), Vector3(1.5, 1.6, 1.5), steel_mat)
-			visual(pillar, Vector3(0, 0.83, 0), Vector3(1.65, 0.12, 1.65), dark_mat)
-			visual(pillar, Vector3(0, -0.55, 0), Vector3(1.55, 0.18, 1.55), yellow_mat)
+	# GRID_FACTORY_V2
 
-	# Cargo crates
-	var positions = [
-		Vector3(-8, 0.65, -8),
-		Vector3(0, 0.65, -8),
-		Vector3(8, 0.65, -4),
-		Vector3(-8, 0.65, 0),
-		Vector3(0, 0.65, 4),
-		Vector3(8, 0.65, 8),
-		Vector3(-4, 0.65, 8),
-		Vector3(4, 0.65, -8)
-	]
+	ash.position = Vector3(-10.85, 0, 10.85)
+	ash.collision_mask = 3
 
-	for pos in positions:
-		var crate = solid(pos, Vector3(1.4, 1.3, 1.4), crate_mat)
-		crate.add_to_group("destructible")
-		visual(crate, Vector3(0, 0.5, 0), Vector3(1.48, 0.16, 1.48), dark_mat)
-		visual(crate, Vector3(0, -0.5, 0), Vector3(1.48, 0.16, 1.48), dark_mat)
+	# Fixed pillars
 
-	# Exit platform
-	visual(self, Vector3(9, 0.04, -9), Vector3(2, 0.08, 2), green_mat)
+	for xi in range(-6, 7, 2):
+		for zi in range(-6, 7, 2):
+
+			var x = float(xi) * 1.55
+			var z = float(zi) * 1.55
+
+			var pillar = solid(
+				Vector3(x, 0.8, z),
+				Vector3(1.85, 1.6, 1.85),
+				steel_mat
+			)
+
+			visual(
+				pillar,
+				Vector3(0, 0.83, 0),
+				Vector3(1.85, 0.12, 1.85),
+				dark_mat
+			)
+
+			visual(
+				pillar,
+				Vector3(0, -0.55, 0),
+				Vector3(1.85, 0.18, 1.85),
+				yellow_mat
+			)
+
+	# Destructible cargo crates
+
+	for col in range(15):
+		for row in range(15):
+
+			if col % 2 == 0:
+				continue
+
+			if row % 2 != 0:
+				continue
+
+			if row == 0 or row == 14:
+				continue
+
+			if row == 8:
+				continue
+
+			if posmod(col + row, 8) == 1:
+				continue
+
+			var pos = Vector3(
+				float(col - 7) * 1.55,
+				0.65,
+				float(row - 7) * 1.55
+			)
+
+			var crate = solid(
+				pos,
+				Vector3(1.20, 1.30, 1.20),
+				crate_mat
+			)
+
+			crate.add_to_group("destructible")
+
+			visual(
+				crate,
+				Vector3(0, 0.5, 0),
+				Vector3(1.20, 0.16, 1.20),
+				dark_mat
+			)
+
+			visual(
+				crate,
+				Vector3(0, -0.5, 0),
+				Vector3(1.20, 0.16, 1.20),
+				dark_mat
+			)
+
+	# Extraction platform
+
+	visual(
+		self,
+		Vector3(10.85, 0.04, -10.85),
+		Vector3(1.25, 0.08, 1.25),
+		green_mat
+	)
+
+	print("FACTORY GRID V2 READY: 225 CELLS, 49 PILLARS")
 
 	# Factory lighting
 	for pos in [Vector3(-8, 4, -8), Vector3(8, 4, -8), Vector3(0, 4, 6)]:

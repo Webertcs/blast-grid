@@ -19,14 +19,20 @@ func _ready() -> void:
 
     add_to_group("hunters")
 
-    grid.region = Rect2i(-5, -5, 11, 11)
-    grid.cell_size = Vector2(2.0, 2.0)
+    grid.region = Rect2i(-7, -7, 15, 15)
+    grid.cell_size = Vector2(1.55, 1.55)
     grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
     grid.update()
 
     customize_hunter()
 
     print("HUNTER READY!")
+
+
+var waypoint: Vector3 = Vector3.INF
+var previous_cell: Vector2i = Vector2i(999, 999)
+var blocked_cell: Vector2i = Vector2i(999, 999)
+var stalled_time: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -41,74 +47,71 @@ func _physics_process(delta: float) -> void:
 
     if not chasing and distance <= DETECTION_RANGE:
         chasing = true
-        route_timer = 0.0
-
         print("HUNTER: TARGET DETECTED!")
 
     elif chasing and distance > ESCAPE_RANGE:
         chasing = false
-        route.clear()
-
         print("HUNTER: TARGET LOST!")
 
-    if not chasing:
-        super._physics_process(delta)
-        return
-
-    route_timer -= delta
-
-    if route_timer <= 0.0:
-        refresh_route()
-        route_timer = ROUTE_INTERVAL
-
     var desired: Vector3 = Vector3.ZERO
+    var speed: float = CHASE_SPEED if chasing else SPEED
 
-    if direct_chase:
+    # Direct contact only when the path is clear.
+    if chasing and distance < 1.1 and has_clear_path():
         desired = offset.normalized()
+        waypoint = Vector3.INF
 
     else:
-        while not route.is_empty():
-            var waypoint: Vector2 = route[0]
+        if waypoint != Vector3.INF:
+            if global_position.distance_to(waypoint) < 0.06:
+                waypoint = Vector3.INF
+                blocked_cell = Vector2i(999, 999)
 
-            var step_direction = Vector3(
-                waypoint.x - global_position.x,
-                0.0,
-                waypoint.y - global_position.z
-            )
+        if waypoint == Vector3.INF:
+            choose_waypoint()
 
-            if step_direction.length() < 0.20:
-                route.remove_at(0)
-            else:
-                desired = step_direction.normalized()
-                break
+        if waypoint != Vector3.INF:
+            var step: Vector3 = waypoint - global_position
+            step.y = 0.0
 
-    velocity = desired * CHASE_SPEED
+            desired = step.normalized()
+            speed = minf(speed, step.length() / maxf(delta, 0.001))
 
+    var before: Vector3 = global_position
+
+    velocity = desired * speed
     move_and_slide()
 
-    if desired.length() > 0.0:
+    if desired.length() > 0.01:
         visual_model.rotation.y = lerp_angle(
             visual_model.rotation.y,
             atan2(desired.x, desired.z),
             minf(delta * 12.0, 1.0)
         )
 
+        if before.distance_to(global_position) < 0.001:
+            stalled_time += delta
+        else:
+            stalled_time = 0.0
 
-func refresh_route() -> void:
-    direct_chase = has_clear_path()
+        if stalled_time > 0.5:
+            if waypoint != Vector3.INF:
+                blocked_cell = Vector2i(
+                    roundi(waypoint.x / 1.55),
+                    roundi(waypoint.z / 1.55)
+                )
 
-    if direct_chase:
-        route.clear()
-        return
+            waypoint = Vector3.INF
+            stalled_time = 0.0
 
+
+func refresh_obstacles() -> void:
     grid.fill_solid_region(grid.region, false)
 
-    # Reinforced pillars
-    for x in [-3, -1, 1, 3]:
-        for z in [-3, -1, 1, 3]:
+    for x in range(-6, 7, 2):
+        for z in range(-6, 7, 2):
             grid.set_point_solid(Vector2i(x, z), true)
 
-    # Existing cargo crates
     for crate in get_tree().get_nodes_in_group("destructible"):
         if not is_instance_valid(crate):
             continue
@@ -117,31 +120,100 @@ func refresh_route() -> void:
             continue
 
         var cell = Vector2i(
-            roundi(crate.global_position.x / 2.0),
-            roundi(crate.global_position.z / 2.0)
+            roundi(crate.global_position.x / 1.55),
+            roundi(crate.global_position.z / 1.55)
         )
 
         if grid.region.has_point(cell):
             grid.set_point_solid(cell, true)
 
-    var start = nearest_open_cell(global_position)
-    var finish = nearest_open_cell(target.global_position)
 
-    route = grid.get_point_path(start, finish)
+func choose_waypoint() -> void:
+    refresh_obstacles()
+
+    var start: Vector2i = nearest_open_cell(global_position)
+
+    var center = Vector3(
+        start.x * 1.55,
+        global_position.y,
+        start.y * 1.55
+    )
+
+    # Center the robot before turning.
+    if global_position.distance_to(center) > 0.08:
+        waypoint = center
+        return
+
+    if chasing:
+        var finish: Vector2i = nearest_open_cell(target.global_position)
+        var path = grid.get_id_path(start, finish, true)
+
+        if path.size() > 1:
+            var next: Vector2i = path[1]
+
+            if next != blocked_cell:
+                previous_cell = start
+
+                waypoint = Vector3(
+                    next.x * 1.55,
+                    global_position.y,
+                    next.y * 1.55
+                )
+
+                return
+
+    # Patrol if no usable route exists.
+    var options: Array[Vector2i] = []
+
+    for step in [
+        Vector2i.LEFT,
+        Vector2i.RIGHT,
+        Vector2i.UP,
+        Vector2i.DOWN
+    ]:
+        var cell: Vector2i = start + step
+
+        if not grid.region.has_point(cell):
+            continue
+
+        if grid.is_point_solid(cell):
+            continue
+
+        if cell == blocked_cell:
+            continue
+
+        options.append(cell)
+
+    if options.size() > 1:
+        options.erase(previous_cell)
+
+    if options.is_empty():
+        blocked_cell = Vector2i(999, 999)
+        return
+
+    var chosen: Vector2i = options.pick_random()
+
+    previous_cell = start
+
+    waypoint = Vector3(
+        chosen.x * 1.55,
+        global_position.y,
+        chosen.y * 1.55
+    )
 
 
 func nearest_open_cell(at: Vector3) -> Vector2i:
     var best = Vector2i.ZERO
     var best_distance: float = INF
 
-    for x in range(-5, 6):
-        for z in range(-5, 6):
+    for x in range(-7, 8):
+        for z in range(-7, 8):
             var cell = Vector2i(x, z)
 
             if grid.is_point_solid(cell):
                 continue
 
-            var point = Vector2(x * 2.0, z * 2.0)
+            var point = Vector2(x * 1.55, z * 1.55)
 
             var distance = point.distance_squared_to(
                 Vector2(at.x, at.z)

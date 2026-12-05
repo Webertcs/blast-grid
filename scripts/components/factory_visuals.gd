@@ -167,20 +167,22 @@ func create_floor() -> void:
 
 
 func create_pillars() -> void:
-    for x in [-6, -2, 2, 6]:
-        for z in [-6, -2, 2, 6]:
+    for xi in range(-6, 7, 2):
+        for zi in range(-6, 7, 2):
+            var x = float(xi) * 1.55
+            var z = float(zi) * 1.55
 
             # Reinforced top
             part(
                 "steel",
                 Vector3(x, 1.72, z),
-                Vector3(1.42, 0.06, 1.42)
+                Vector3(1.72, 0.06, 1.72)
             )
 
             part(
                 "armor",
                 Vector3(x, 1.77, z),
-                Vector3(1.20, 0.06, 1.20)
+                Vector3(1.50, 0.06, 1.50)
             )
 
             # Central machinery panel
@@ -198,8 +200,8 @@ func create_pillars() -> void:
                 )
 
             # Corner bolts
-            for dx in [-0.57, 0.57]:
-                for dz in [-0.57, 0.57]:
+            for dx in [-0.70, 0.70]:
+                for dz in [-0.70, 0.70]:
 
                     part(
                         "bolt",
@@ -217,7 +219,7 @@ func create_pillars() -> void:
             # Front reinforcement
             part(
                 "dark",
-                Vector3(x, 0.85, z + 0.755),
+                Vector3(x, 0.85, z + 0.935),
                 Vector3(1.12, 0.85, 0.035)
             )
 
@@ -227,7 +229,7 @@ func create_pillars() -> void:
                     Vector3(
                         x + i * 0.18,
                         0.85,
-                        z + 0.78
+                        z + 0.96
                     ),
                     Vector3(0.08, 0.65, 0.025)
                 )
@@ -335,31 +337,31 @@ func create_exit_frame() -> void:
 
     # Preserve the original red/green platform.
 
-    for dx in [-1.05, 1.05]:
+    for dx in [-0.67, 0.67]:
 
         part(
             "steel",
-            Vector3(9 + dx, 0.065, -9),
-            Vector3(0.10, 0.10, 2.20)
+            Vector3(10.85 + dx, 0.065, -10.85),
+            Vector3(0.10, 0.10, 1.40)
         )
 
-    for dz in [-1.05, 1.05]:
+    for dz in [-0.67, 0.67]:
 
         part(
             "steel",
-            Vector3(9, 0.065, -9 + dz),
-            Vector3(2.20, 0.10, 0.10)
+            Vector3(10.85, 0.065, -10.85 + dz),
+            Vector3(1.40, 0.10, 0.10)
         )
 
-    for dx in [-1.05, 1.05]:
-        for dz in [-1.05, 1.05]:
+    for dx in [-0.67, 0.67]:
+        for dz in [-0.67, 0.67]:
 
             part(
                 "cyan",
                 Vector3(
-                    9 + dx,
+                    10.85 + dx,
                     0.13,
-                    -9 + dz
+                    -10.85 + dz
                 ),
                 Vector3(0.13, 0.025, 0.13)
             )
@@ -368,19 +370,19 @@ func create_exit_frame() -> void:
 func create_signs() -> void:
     floor_label(
         "SECTOR 01",
-        Vector3(-7, 0.035, 9),
+        Vector3(-7.75, 0.035, 10.85),
         0.012
     )
 
     floor_label(
         "EXTRACTION",
-        Vector3(9, 0.035, -7.6),
+        Vector3(8.3, 0.035, -10.85),
         0.008
     )
 
     floor_label(
         "FACTORY",
-        Vector3(0, 0.035, -9),
+        Vector3(0, 0.035, -10.85),
         0.018
     )
 
