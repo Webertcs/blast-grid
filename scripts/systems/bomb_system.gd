@@ -475,9 +475,14 @@ func spawn_sentinels() -> void:
 	]
 
 	for spawn_position in positions:
-		var robot: CharacterBody3D = preload(
-            "res://scripts/enemies/sentinel.gd"
-		).new()
+		var robot: CharacterBody3D
+		if spawn_position == positions[1]:
+			robot = preload("res://scripts/enemies/hunter.gd").new()
+			robot.set("target", ash)
+		elif spawn_position == positions[2]:
+			robot = preload("res://scripts/enemies/titan.gd").new()
+		else:
+			robot = preload("res://scripts/enemies/sentinel.gd").new()
 
 		robot.position = spawn_position
 		add_child(robot)
@@ -495,15 +500,15 @@ func update_sentinels() -> void:
 			update_upgrade_hud()
 			continue
 
-		if fire_touches_position(robot.global_position):
+		if robot_destroyed_by_fire(robot):
 			sentinels.remove_at(i)
 			robot.set_physics_process(false)
 			robot.queue_free()
 
 			update_upgrade_hud()
 
-			add_score(SCORE_SENTINEL)
-			print("SENTINEL DESTROYED!")
+			add_score(800 if robot.is_in_group("titans") else (500 if robot.is_in_group("hunters") else SCORE_SENTINEL))
+			print("TITAN DESTROYED!" if robot.is_in_group("titans") else ("HUNTER DESTROYED!" if robot.is_in_group("hunters") else "SENTINEL DESTROYED!"))
 			continue
 
 	for robot in sentinels:
@@ -788,3 +793,30 @@ func add_result_label(
 func restart_level() -> void:
 
 	get_tree().call_deferred("reload_current_scene")
+
+
+
+func robot_destroyed_by_fire(robot: CharacterBody3D) -> bool:
+	if not robot.is_in_group("titans"):
+		return fire_touches_position(robot.global_position)
+
+	var point = Vector2(
+		robot.global_position.x,
+		robot.global_position.z
+	)
+
+	var now: int = Time.get_ticks_msec()
+
+	for zone in damage_zones:
+		if now >= int(zone["expires"]):
+			continue
+
+		var bounds: Rect2 = zone["bounds"]
+
+		if bounds.has_point(point):
+			var source_id: int = int(zone["source_id"])
+
+			if bool(robot.call("receive_blast", source_id)):
+				return true
+
+	return false
