@@ -14,6 +14,7 @@ var green_mat = make_material("#21D98A", 0.3)
 
 func _ready():
 	build_factory()
+	add_child(preload("res://scripts/components/factory_visuals.gd").new())
 	add_child(preload("res://scripts/systems/bomb_system.gd").new())
 	camera.global_position = camera_target()
 	camera.look_at(camera.global_position - CAMERA_OFFSET, Vector3.UP)
