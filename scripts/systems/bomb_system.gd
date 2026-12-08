@@ -118,30 +118,24 @@ func explode(center: Vector3) -> void:
 	create_flame(effect, Vector3.ZERO,
 		Vector3(1.1, 0.6, 1.1), fire_mat)
 
-	var space = get_world_3d().direct_space_state
-
 	for direction: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 
 		var reach = float(blast_range) + 0.45
 
-		var query = PhysicsRayQueryParameters3D.create(
-			center, center + direction * reach
-		)
+		var hit = find_blast_obstacle(center, direction, reach)
 
-		query.exclude = [ash.get_rid()]
-		query.collision_mask = 1
+		reach = float(hit["reach"])
 
-		var hit = space.intersect_ray(query)
+		var obstacle = hit["obstacle"] as StaticBody3D
 
-		if not hit.is_empty():
-			var hit_position: Vector3 = hit["position"]
-			reach = center.distance_to(hit_position)
-
-			var obstacle: Node = hit["collider"]
-
+		if is_instance_valid(obstacle):
 			if obstacle.is_in_group("destructible"):
 				if not obstacle.is_queued_for_deletion():
-					spawn_upgrade((obstacle as Node3D).global_position, effect.get_instance_id())
+					spawn_upgrade(
+						obstacle.global_position,
+						effect.get_instance_id()
+					)
+
 					obstacle.queue_free()
 					add_score(SCORE_CRATE)
 					print("CRATE DESTROYED!")
@@ -1007,3 +1001,106 @@ func chicken_piece(
 	instance.scale = dimensions
 
 	parent_node.add_child(instance)
+
+
+func find_blast_obstacle(
+	center: Vector3,
+	direction: Vector3,
+	maximum: float
+) -> Dictionary:
+
+	var reach: float = maximum
+	var obstacle: StaticBody3D = null
+
+	var half_width: float = 0.55
+	var along_x: bool = absf(direction.x) > 0.5
+
+	for node in get_parent().get_children():
+
+		if not node is StaticBody3D:
+			continue
+
+		var body = node as StaticBody3D
+
+		if (body.collision_layer & 1) == 0:
+			continue
+
+		for child in body.get_children():
+
+			var collision = child as CollisionShape3D
+
+			if collision == null or collision.disabled:
+				continue
+
+			var shape = collision.shape as BoxShape3D
+
+			if shape == null:
+				continue
+
+			var local_box = AABB(
+				-shape.size * 0.5,
+				shape.size
+			)
+
+			var bounds: AABB = collision.global_transform * local_box
+
+			var low: Vector3 = bounds.position
+			var high: Vector3 = bounds.end
+
+			# Ignore the floor and objects above the blast.
+			if center.y < low.y or center.y > high.y:
+				continue
+
+			var lateral: float
+			var lateral_min: float
+			var lateral_max: float
+
+			var entry: float
+			var exit: float
+
+			if along_x:
+				lateral = center.z
+				lateral_min = low.z
+				lateral_max = high.z
+
+				if direction.x > 0.0:
+					entry = low.x - center.x
+					exit = high.x - center.x
+				else:
+					entry = center.x - high.x
+					exit = center.x - low.x
+
+			else:
+				lateral = center.x
+				lateral_min = low.x
+				lateral_max = high.x
+
+				if direction.z > 0.0:
+					entry = low.z - center.z
+					exit = high.z - center.z
+				else:
+					entry = center.z - high.z
+					exit = center.z - low.z
+
+			# Check the entire width of the flame.
+			if lateral + half_width <= lateral_min:
+				continue
+
+			if lateral - half_width >= lateral_max:
+				continue
+
+			if exit <= 0.0:
+				continue
+
+			entry = maxf(entry, 0.0)
+
+			if entry > reach:
+				continue
+
+			reach = entry
+			obstacle = body
+
+	return {
+		"reach": reach,
+		"obstacle": obstacle
+	}
