@@ -127,6 +127,7 @@ func build_factory():
 			)
 
 	# Destructible cargo crates
+	var cargo_mesh: ArrayMesh = preload("res://scripts/components/cargo_crate.gd").build_mesh()
 
 	for col in range(15):
 		for row in range(15):
@@ -154,25 +155,18 @@ func build_factory():
 
 			var crate = solid(
 				pos,
-				Vector3(1.20, 1.30, 1.20),
+				Vector3(1.85, 1.30, 1.24),
 				crate_mat
 			)
 
 			crate.add_to_group("destructible")
 
-			visual(
-				crate,
-				Vector3(0, 0.5, 0),
-				Vector3(1.20, 0.16, 1.20),
-				dark_mat
-			)
+			var cargo_model = crate.get_child(0) as MeshInstance3D
+			cargo_model.mesh = cargo_mesh
+			# CARGO_SIZE_V2
+			cargo_model.scale = Vector3(1.5416667, 1.0, 1.0333333)
+			cargo_model.name = "IndustrialCargo"
 
-			visual(
-				crate,
-				Vector3(0, -0.5, 0),
-				Vector3(1.20, 0.16, 1.20),
-				dark_mat
-			)
 
 	# Extraction platform
 
