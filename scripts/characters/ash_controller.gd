@@ -147,7 +147,7 @@ func _physics_process(delta: float) -> void:
 
         play_animation("Running" if running else "walking_2_inplace")
     else:
-        play_animation("Combat_Stance")
+        play_animation("Idle")
 
     move_and_slide()
 

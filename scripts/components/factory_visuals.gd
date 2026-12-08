@@ -248,7 +248,7 @@ func create_walls() -> void:
 
         part(
             "dark",
-            Vector3(x, 1.85, 0),
+            Vector3(x, 0.70, 0),
             Vector3(0.46, 0.10, 24)
         )
 
@@ -271,7 +271,7 @@ func create_walls() -> void:
 
             part(
                 "pipe",
-                Vector3(x, y, 0),
+                Vector3(x, y * 0.4, 0),
                 Vector3(0.08, 0.12, 23)
             )
 
@@ -288,7 +288,7 @@ func create_walls() -> void:
 
             part(
                 "steel",
-                Vector3(x, 1.91, i),
+                Vector3(x, 0.76, i),
                 Vector3(0.45, 0.12, 0.18)
             )
 

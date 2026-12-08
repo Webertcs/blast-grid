@@ -32,8 +32,8 @@ func camera_target() -> Vector3:
 	var half_width = camera.size * aspect * 0.5
 	var half_depth = camera.size * 0.5 / 0.8
 
-	var limit_x = maxf(12.0 - half_width, 0.0)
-	var limit_z = maxf(12.0 - half_depth, 0.0)
+	var limit_x = maxf(12.8 - half_width, 0.0)
+	var limit_z = maxf(12.65 - half_depth, 0.0)
 
 	var target = ash.global_position
 	target.x = clampf(target.x, -limit_x, limit_x)
@@ -81,10 +81,18 @@ func build_factory():
 		visual(self, Vector3(i, 0.012, 0), Vector3(0.025, 0.015, 24), dark_mat)
 		visual(self, Vector3(0, 0.012, i), Vector3(24, 0.015, 0.025), dark_mat)
 
-	# Perimeter walls
+	# Perimeter walls - WALL_VISIBILITY_V2
 	solid(Vector3(0, 0.9, -11.8), Vector3(24, 1.8, 0.4), steel_mat)
-	solid(Vector3(-11.8, 0.9, 0), Vector3(0.4, 1.8, 24), steel_mat)
-	solid(Vector3(11.8, 0.9, 0), Vector3(0.4, 1.8, 24), steel_mat)
+	var wall_left = solid(Vector3(-11.8, 0.9, 0), Vector3(0.4, 1.8, 24), steel_mat)
+	var mesh_left = wall_left.get_child(0) as MeshInstance3D
+	var box_left = mesh_left.mesh as BoxMesh
+	box_left.size.y = 0.65
+	mesh_left.position.y = -0.575
+	var wall_right = solid(Vector3(11.8, 0.9, 0), Vector3(0.4, 1.8, 24), steel_mat)
+	var mesh_right = wall_right.get_child(0) as MeshInstance3D
+	var box_right = mesh_right.mesh as BoxMesh
+	box_right.size.y = 0.65
+	mesh_right.position.y = -0.575
 	solid(Vector3(0, 0.3, 11.8), Vector3(24, 0.6, 0.4), steel_mat)
 
 	# Safety markings
