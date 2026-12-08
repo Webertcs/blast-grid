@@ -12,6 +12,21 @@ var pending_explosions: Array[Vector3] = []
 var placed_bombs: Dictionary = {}
 var sentinels: Array[CharacterBody3D] = []
 
+const SENTINEL_SHOT_RANGE = 7.0
+const SENTINEL_SHOT_SPEED = 7.0
+const SENTINEL_CHARGE_TIME = 1.0
+const SENTINEL_SHOT_COOLDOWN = 4.0
+
+var sentinel_cooldown: float = 1.5
+var sentinel_charge_left: float = 0.0
+var sentinel_aim: Vector3 = Vector3.ZERO
+var sentinel_warning: Label3D
+
+var sentinel_shot: MeshInstance3D
+var sentinel_shot_direction: Vector3 = Vector3.ZERO
+var sentinel_shot_remaining: float = 0.0
+
+
 var exit_unlocked: bool = false
 var level_completed: bool = false
 var exit_material: StandardMaterial3D
@@ -50,6 +65,9 @@ func _physics_process(_delta: float) -> void:
 
 	if not game_over:
 		update_sentinels()
+
+	if not game_over:
+		update_sentinel_weapon(_delta)
 
 	if not game_over:
 		check_fire_damage()
@@ -351,6 +369,7 @@ func receive_damage() -> void:
 		ash.call("start_action", "Hit_Reaction", 0.9, true)
 
 func finish_game() -> void:
+	clear_sentinel_weapon()
 	for robot in sentinels:
 		if is_instance_valid(robot):
 			robot.set_physics_process(false)
@@ -588,6 +607,7 @@ func check_level_victory() -> void:
 
 
 func finish_level() -> void:
+	clear_sentinel_weapon()
 	if level_completed or game_over:
 		return
 
@@ -1104,3 +1124,253 @@ func find_blast_obstacle(
 		"reach": reach,
 		"obstacle": obstacle
 	}
+
+
+
+func update_sentinel_weapon(delta: float) -> void:
+	update_sentinel_projectile(delta)
+
+	if game_over:
+		return
+
+	sentinel_cooldown = maxf(
+		sentinel_cooldown - delta, 0.0
+	)
+
+	var shooter: CharacterBody3D = null
+
+	for robot in sentinels:
+		if not is_instance_valid(robot):
+			continue
+
+		if robot.is_queued_for_deletion():
+			continue
+
+		if robot.get_script().resource_path == "res://scripts/enemies/sentinel.gd":
+			shooter = robot
+			break
+
+	if shooter == null:
+		sentinel_charge_left = 0.0
+		remove_sentinel_warning()
+		return
+
+	if sentinel_charge_left > 0.0:
+		sentinel_charge_left -= delta
+
+		if is_instance_valid(sentinel_warning):
+			sentinel_warning.visible = (
+				fmod(sentinel_charge_left, 0.2) < 0.12
+			)
+
+		if sentinel_charge_left <= 0.0:
+			remove_sentinel_warning()
+			fire_sentinel_projectile(shooter)
+			sentinel_cooldown = SENTINEL_SHOT_COOLDOWN
+			shooter.set_physics_process(true)
+
+		return
+
+	if sentinel_cooldown > 0.0:
+		return
+
+	var origin = shooter.global_position
+	origin.y = 0.45
+
+	var offset = ash.global_position - origin
+	offset.y = 0.0
+
+	if offset.length() < 1.2:
+		return
+
+	if offset.length() > SENTINEL_SHOT_RANGE:
+		return
+
+	var aim: Vector3
+
+	if absf(offset.x) >= absf(offset.z):
+		if absf(offset.z) > 0.30:
+			return
+
+		aim = Vector3.RIGHT if offset.x > 0.0 else Vector3.LEFT
+	else:
+		if absf(offset.x) > 0.30:
+			return
+
+		aim = Vector3.BACK if offset.z > 0.0 else Vector3.FORWARD
+
+	var target_distance = offset.dot(aim)
+
+	var hit = sentinel_ray(
+		origin,
+		origin + aim * (target_distance + 0.1)
+	)
+
+	if hit.is_empty():
+		return
+
+	if hit.get("collider") != ash:
+		return
+
+	sentinel_aim = aim
+	sentinel_charge_left = SENTINEL_CHARGE_TIME
+
+	shooter.velocity = Vector3.ZERO
+	shooter.set_physics_process(false)
+
+	var visual = shooter.get("visual_model") as Node3D
+
+	if is_instance_valid(visual):
+		visual.rotation.y = atan2(aim.x, aim.z)
+
+	create_sentinel_warning(shooter)
+
+	print("SENTINEL: TARGET LOCKED!")
+
+
+func sentinel_ray(
+	origin: Vector3,
+	destination: Vector3
+) -> Dictionary:
+
+	var query = PhysicsRayQueryParameters3D.create(
+		origin,
+		destination,
+		1
+	)
+
+	query.hit_from_inside = true
+
+	return get_world_3d().direct_space_state.intersect_ray(
+		query
+	)
+
+
+func create_sentinel_warning(
+	shooter: CharacterBody3D
+) -> void:
+
+	remove_sentinel_warning()
+
+	sentinel_warning = Label3D.new()
+	sentinel_warning.text = "!"
+	sentinel_warning.font_size = 72
+	sentinel_warning.pixel_size = 0.008
+	sentinel_warning.modulate = Color("#FF3030")
+	sentinel_warning.outline_size = 12
+	sentinel_warning.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+
+	shooter.add_child(sentinel_warning)
+
+	sentinel_warning.position = Vector3(
+		0.0, 0.75, 0.0
+	)
+
+
+func remove_sentinel_warning() -> void:
+	if is_instance_valid(sentinel_warning):
+		sentinel_warning.queue_free()
+
+	sentinel_warning = null
+
+
+func fire_sentinel_projectile(
+	shooter: CharacterBody3D
+) -> void:
+
+	remove_sentinel_projectile()
+
+	var sphere = SphereMesh.new()
+	sphere.radius = 0.12
+	sphere.height = 0.24
+	sphere.radial_segments = 12
+	sphere.rings = 6
+
+	var material = StandardMaterial3D.new()
+	material.albedo_color = Color("#FF2525")
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.emission_enabled = true
+	material.emission = Color("#FF2020")
+	material.emission_energy_multiplier = 3.0
+
+	sphere.material = material
+
+	sentinel_shot = MeshInstance3D.new()
+	sentinel_shot.mesh = sphere
+
+	add_child(sentinel_shot)
+
+	var origin = shooter.global_position
+	origin.y = 0.45
+
+	sentinel_shot.global_position = origin
+
+	sentinel_shot_direction = sentinel_aim
+	sentinel_shot_remaining = SENTINEL_SHOT_RANGE
+
+	sentinel_shot.rotation.y = atan2(
+		sentinel_aim.x,
+		sentinel_aim.z
+	)
+
+	sentinel_shot.scale = Vector3(
+		0.8, 0.8, 1.8
+	)
+
+	print("SENTINEL: FIRE!")
+
+
+func update_sentinel_projectile(delta: float) -> void:
+	if not is_instance_valid(sentinel_shot):
+		return
+
+	var origin = sentinel_shot.global_position
+
+	var distance = minf(
+		SENTINEL_SHOT_SPEED * delta,
+		sentinel_shot_remaining
+	)
+
+	if distance <= 0.0:
+		remove_sentinel_projectile()
+		return
+
+	var destination = (
+		origin + sentinel_shot_direction * distance
+	)
+
+	var hit = sentinel_ray(origin, destination)
+
+	if not hit.is_empty():
+		var hit_ash = hit.get("collider") == ash
+
+		remove_sentinel_projectile()
+
+		if hit_ash:
+			print("SENTINEL: ASH HIT!")
+			receive_damage()
+		else:
+			print("SENTINEL: SHOT BLOCKED!")
+
+		return
+
+	sentinel_shot.global_position = destination
+
+	sentinel_shot_remaining -= distance
+
+	if sentinel_shot_remaining <= 0.0:
+		remove_sentinel_projectile()
+
+
+func remove_sentinel_projectile() -> void:
+	if is_instance_valid(sentinel_shot):
+		sentinel_shot.queue_free()
+
+	sentinel_shot = null
+	sentinel_shot_remaining = 0.0
+
+
+func clear_sentinel_weapon() -> void:
+	sentinel_charge_left = 0.0
+	remove_sentinel_warning()
+	remove_sentinel_projectile()
