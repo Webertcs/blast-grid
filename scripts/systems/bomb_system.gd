@@ -170,16 +170,17 @@ func explode(center: Vector3) -> void:
 	effect.queue_free()
 
 func create_flame(parent_node: Node3D, at: Vector3,
-		dimensions: Vector3, mat: Material) -> void:
+		dimensions: Vector3, _mat: Material) -> void:
 
-	var flame = MeshInstance3D.new()
-	var mesh = BoxMesh.new()
-	mesh.size = dimensions
-	mesh.material = mat
-	flame.mesh = mesh
-	flame.position = at
-	parent_node.add_child(flame)
-	register_fire(parent_node.global_position + at, dimensions, parent_node.get_instance_id())
+	register_fire(
+		parent_node.global_position + at,
+		dimensions,
+		parent_node.get_instance_id()
+	)
+
+	preload("res://scripts/components/blast_flame.gd").create(
+		parent_node, at, dimensions
+	)
 
 
 var pickups: Array[Node3D] = []
