@@ -5,6 +5,8 @@ const SPEED = 2.0
 var direction: Vector3 = Vector3.FORWARD
 var turn_timer: float = 0.0
 var visual_model: Node3D
+var walk_animator: AnimationPlayer
+var walk_animation: StringName = &""
 
 
 func _ready() -> void:
@@ -31,6 +33,20 @@ func _ready() -> void:
 
     direction = directions[randi_range(0, 3)]
     turn_timer = randf_range(1.8, 3.0)
+    set_process(is_instance_valid(walk_animator))
+
+
+func _process(_delta: float) -> void:
+    if not is_instance_valid(walk_animator):
+        return
+
+    var moving = is_physics_processing() and get_real_velocity().length_squared() > 0.01
+
+    if moving:
+        if not walk_animator.is_playing():
+            walk_animator.play(walk_animation)
+    elif walk_animator.is_playing():
+        walk_animator.pause()
 
 
 func _physics_process(delta: float) -> void:
@@ -136,6 +152,10 @@ func add_part(mesh: Mesh, at: Vector3) -> void:
 
 func install_sentinel_model() -> bool:
     var resource_path = "res://assets/enemies/sentinel/sentinel.glb"
+    var animated_path = "res://assets/enemies/sentinel/sentinel_animated.glb"
+
+    if ResourceLoader.exists(animated_path):
+        resource_path = animated_path
 
     if not ResourceLoader.exists(resource_path):
         push_warning("SENTINEL model not imported.")
@@ -207,6 +227,37 @@ func install_sentinel_model() -> bool:
         -center.z * model_scale
     )
 
+    configure_walk_animation(robot)
+
     print("SENTINEL 3D MODEL READY!")
 
     return true
+
+
+func configure_walk_animation(robot: Node3D) -> void:
+    var animator = robot.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+    if animator == null:
+        return
+
+    for clip in animator.get_animation_list():
+        if String(clip).to_lower().contains("walk"):
+            walk_animation = clip
+            break
+
+    if walk_animation == &"":
+        for clip in animator.get_animation_list():
+            if clip != &"RESET":
+                walk_animation = clip
+                break
+
+    if walk_animation == &"":
+        return
+
+    var walk = animator.get_animation(walk_animation)
+    walk.loop_mode = Animation.LOOP_LINEAR
+    walk_animator = animator
+    walk_animator.play(walk_animation)
+    walk_animator.advance(0.0)
+    walk_animator.pause()
+    print("SENTINEL WALK ANIMATION READY: ", walk_animation)
