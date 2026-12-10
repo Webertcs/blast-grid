@@ -2,6 +2,9 @@ extends "res://scripts/enemies/sentinel.gd"
 
 const TITAN_SPEED = 1.3
 const MAX_ARMOR = 3
+const TITAN_MODEL_YAW_DEGREES = 0.0
+
+var armor_label_height: float = 0.95
 
 var armor: int = MAX_ARMOR
 var received_blasts: Dictionary = {}
@@ -21,10 +24,12 @@ func _ready() -> void:
             if sphere != null:
                 sphere.radius = 0.52
 
-    customize_titan()
+    if not install_titan_model():
+        customize_titan()
+    set_process(is_instance_valid(walk_animator))
 
     armor_label = Label3D.new()
-    armor_label.position = Vector3(0, 0.95, 0)
+    armor_label.position = Vector3(0, armor_label_height, 0)
     armor_label.font_size = 40
     armor_label.pixel_size = 0.008
     armor_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -142,3 +147,92 @@ func customize_titan() -> void:
     top_armor.material = steel
 
     add_part(top_armor, Vector3(0, 0.32, -0.08))
+
+
+func install_titan_model() -> bool:
+    var resource_path = "res://assets/enemies/titan/titan_animated.glb"
+    if not ResourceLoader.exists(resource_path):
+        resource_path = "res://assets/enemies/titan/titan.glb"
+
+    if not ResourceLoader.exists(resource_path):
+        push_warning("TITAN model not imported; using fallback.")
+        return false
+
+    var scene = load(resource_path) as PackedScene
+    if scene == null:
+        return false
+
+    var robot = scene.instantiate() as Node3D
+    if robot == null:
+        return false
+
+    var old_parts = visual_model.get_children()
+    var holder = Node3D.new()
+    visual_model.add_child(holder)
+
+    var pivot = Node3D.new()
+    holder.add_child(pivot)
+    pivot.rotation_degrees.y = TITAN_MODEL_YAW_DEGREES
+    pivot.add_child(robot)
+
+    var bounds = AABB()
+    var found = false
+    var meshes = robot.find_children("*", "MeshInstance3D", true, false)
+    if robot is MeshInstance3D:
+        meshes.append(robot)
+
+    for node in meshes:
+        var mesh_node = node as MeshInstance3D
+        if mesh_node.mesh == null:
+            continue
+        var relative = holder.global_transform.affine_inverse() * mesh_node.global_transform
+        var local_bounds = relative * mesh_node.get_aabb()
+        if not found:
+            bounds = local_bounds
+            found = true
+        else:
+            bounds = bounds.merge(local_bounds)
+
+    var largest = maxf(bounds.size.x, bounds.size.z)
+    if not found or largest < 0.001:
+        holder.queue_free()
+        return false
+
+    var model_scale = minf(1.00 / largest, 1.50 / maxf(bounds.size.y, 0.001))
+    holder.scale = Vector3.ONE * model_scale
+    var center = bounds.get_center()
+    holder.position = Vector3(
+        -center.x * model_scale,
+        -0.53 - bounds.position.y * model_scale,
+        -center.z * model_scale
+    )
+
+    armor_label_height = maxf(0.95, -0.53 + bounds.size.y * model_scale + 0.28)
+
+    for part in old_parts:
+        visual_model.remove_child(part)
+        part.queue_free()
+
+    configure_titan_walk(robot)
+    print("TITAN 3D MODEL READY: ", resource_path)
+    return true
+
+
+func configure_titan_walk(robot: Node3D) -> void:
+    var players = robot.find_children("*", "AnimationPlayer", true, false)
+    for node in players:
+        var animator = node as AnimationPlayer
+        for clip in animator.get_animation_list():
+            if not String(clip).to_lower().contains("walk"):
+                continue
+            walk_animation = clip
+            var walk = animator.get_animation(clip)
+            walk.loop_mode = Animation.LOOP_LINEAR
+            walk_animator = animator
+            walk_animator.play(walk_animation)
+            walk_animator.advance(0.0)
+            walk_animator.pause()
+            print("TITAN WALK ANIMATION READY: ", walk_animation)
+            return
+
+    push_warning("TITAN walk animation not found; model remains static.")
