@@ -116,11 +116,74 @@ func place_bomb() -> void:
 	add_child(bomb)
 	bomb.global_position = center
 
-	var blink = bomb.create_tween().set_loops(4)
-	blink.tween_property(mat, "emission_energy_multiplier", 2.0, 0.25)
-	blink.tween_property(mat, "emission_energy_multiplier", 0.1, 0.25)
+	if install_bomb_visual(bomb):
+		bomb.mesh = null
+	else:
+		var blink = bomb.create_tween().set_loops(4)
+		blink.tween_property(mat, "emission_energy_multiplier", 2.0, 0.25)
+		blink.tween_property(mat, "emission_energy_multiplier", 0.1, 0.25)
 
 	placed_bombs[bomb] = FUSE_TIME
+
+func install_bomb_visual(bomb: MeshInstance3D) -> bool:
+	var path = "res://assets/items/bomb/bomb.glb"
+	if not ResourceLoader.exists(path):
+		return false
+
+	var packed = load(path) as PackedScene
+	if packed == null:
+		return false
+
+	var model = packed.instantiate() as Node3D
+	if model == null:
+		return false
+
+	var holder = Node3D.new()
+	bomb.add_child(holder)
+	holder.add_child(model)
+
+	var bounds = AABB()
+	var found = false
+	var meshes = model.find_children("*", "MeshInstance3D", true, false)
+	if model is MeshInstance3D:
+		meshes.append(model)
+
+	for node in meshes:
+		var part = node as MeshInstance3D
+		if part.mesh == null:
+			continue
+		var relative = holder.global_transform.affine_inverse() * part.global_transform
+		var local_bounds = relative * part.get_aabb()
+		if found:
+			bounds = bounds.merge(local_bounds)
+		else:
+			bounds = local_bounds
+			found = true
+
+	var width = maxf(bounds.size.x, bounds.size.z)
+	if not found or width < 0.001 or bounds.size.y < 0.001:
+		holder.queue_free()
+		return false
+
+	var factor = minf(0.72 / width, 0.82 / bounds.size.y)
+	holder.scale = Vector3.ONE * factor
+	var midpoint = bounds.get_center()
+	holder.position = Vector3(
+		-midpoint.x * factor,
+		-bomb.position.y - bounds.position.y * factor,
+		-midpoint.z * factor
+	)
+
+	# A local visual pulse only; the existing fuse and explosion remain authoritative.
+	var glow = OmniLight3D.new()
+	glow.name = "BombWarningLight"
+	glow.light_color = Color("#FF481C")
+	glow.light_energy = 0.25
+	glow.omni_range = 1.6
+	glow.position = Vector3(0, 0.3, 0)
+	bomb.add_child(glow)
+	return true
+
 
 func explode(center: Vector3) -> void:
 	var effect = Node3D.new()
@@ -486,6 +549,12 @@ func update_bomb_fuses(delta: float) -> void:
 		var remaining: float = float(placed_bombs[bomb]) - delta
 
 		placed_bombs[bomb] = remaining
+
+		var glow = bomb.get_node_or_null("BombWarningLight") as OmniLight3D
+		if is_instance_valid(glow):
+			var elapsed = clampf(FUSE_TIME - remaining, 0.0, FUSE_TIME)
+			var pulse = 0.5 + 0.5 * sin(TAU * (1.5 * elapsed + 1.0 * elapsed * elapsed))
+			glow.light_energy = lerpf(0.2, 2.0, pulse)
 
 		if remaining <= 0.0:
 			queue_bomb_explosion(bomb)
