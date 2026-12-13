@@ -41,34 +41,34 @@ func _draw() -> void:
 	var w = size.x
 	if w < 40.0:
 		return
-	var margin = 10.0
-	var gap = 6.0
+	var margin = 8.0
+	var gap = 5.0
 	if w >= 900.0:
 		# Reserve the right side for the independent Nitro HUD.
-		var available = minf(w - 258.0 - margin, 810.0)
+		var available = minf(w - 218.0 - margin, 620.0)
 		var unit = (available - gap * 5.0) / 7.0
 		var x = margin
 		for i in range(6):
 			var cw = unit * (1.65 if i == 4 else (1.35 if i == 5 else 1.0))
-			draw_card(Rect2(x, 12.0, cw, 62.0), i)
+			draw_card(Rect2(x, 8.0, cw, 46.0), i)
 			x += cw + gap
 	else:
 		# Phones and small windows: four counters, followed by score and time.
 		var cw = (w - margin * 2.0 - gap * 3.0) / 4.0
 		for i in range(4):
-			draw_card(Rect2(margin + (cw + gap) * i, 10.0, cw, 58.0), i)
-		var nitro_width = minf(224.0, w * 0.44)
-		var left_width = w - nitro_width - margin - 16.0 - gap
+			draw_card(Rect2(margin + (cw + gap) * i, 8.0, cw, 46.0), i)
+		var nitro_width = minf(180.0, w * 0.44)
+		var left_width = w - nitro_width - margin - 8.0 - gap
 		var score_width = (left_width - gap) * 0.56
-		draw_card(Rect2(margin, 76.0, score_width, 62.0), 4)
-		draw_card(Rect2(margin + score_width + gap, 76.0, left_width - score_width - gap, 62.0), 5)
+		draw_card(Rect2(margin, 60.0, score_width, 46.0), 4)
+		draw_card(Rect2(margin + score_width + gap, 60.0, left_width - score_width - gap, 46.0), 5)
 
 func draw_card(r: Rect2, index: int) -> void:
 	var x = r.position.x
 	var y = r.position.y
 	var w = r.size.x
 	var h = r.size.y
-	var cut = minf(8.0, w * 0.12)
+	var cut = minf(6.0, w * 0.12)
 	var accent: Color = ACCENTS[index]
 	var pulse = pulses[index]
 	var border = Color("#516B7D").lerp(accent, 0.42 + pulse * 0.58)
@@ -84,23 +84,23 @@ func draw_card(r: Rect2, index: int) -> void:
 	draw_line(Vector2(x + cut, y), Vector2(x + w * 0.52, y), accent, 2.0, true)
 	draw_line(Vector2(x + 4, y + h - 4), Vector2(x + w * 0.25, y + h - 4), Color(accent, 0.52), 1.0, true)
 	var font = ThemeDB.fallback_font
-	var label_size = 12 if w >= 86.0 else 10
+	var label_size = 11 if w >= 86.0 else 10
 	var label = String(LABELS[index])
 	var label_width = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x
 	var use_icon = w >= label_width + 27.0
 	if use_icon:
-		draw_symbol(Vector2(x + (w - label_width - 16.0) * 0.5 + 6.0, y + 14.0), index, accent)
+		draw_symbol(Vector2(x + (w - label_width - 16.0) * 0.5 + 6.0, y + 11.0), index, accent)
 	var label_x = x + (w - label_width) * 0.5 + (8.0 if use_icon else 0.0)
-	draw_string(font, Vector2(label_x, y + 18.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, label_size, Color("#B9CDDB"))
+	draw_string(font, Vector2(label_x, y + 14.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, label_size, Color("#B9CDDB"))
 	var value = values[index]
-	var value_size = 26 if index < 4 else 23
+	var value_size = 20 if index < 4 else 18
 	while value_size > 11 and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size).x > w - 10.0:
 		value_size -= 1
 	var value_width = font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size).x
 	var ink = Color("#F3F7FC").lerp(accent, pulse)
 	if index == 0 and value.to_int() <= 1:
 		ink = accent
-	draw_string(font, Vector2(x + (w - value_width) * 0.5, y + h - 13.0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, ink)
+	draw_string(font, Vector2(x + (w - value_width) * 0.5, y + h - 9.0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, ink)
 
 func draw_symbol(p: Vector2, index: int, ink: Color) -> void:
 	# Small original vector icons; no external textures or fonts.
