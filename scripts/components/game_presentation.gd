@@ -89,6 +89,16 @@ func cue(key: String) -> void:
 			voice.play()
 			return
 
+func set_run_paused(value: bool) -> void:
+	if is_instance_valid(touch):
+		if value:
+			touch.reset_input()
+			touch.hide()
+			touch.set_process_input(false)
+		else:
+			touch.show()
+			touch.set_process_input(true)
+
 func end_run(won: bool) -> void:
 	if is_instance_valid(touch):
 		touch.reset_input()
@@ -225,6 +235,6 @@ func robot_burst(at: Vector3, kind: int) -> void:
 		flash.shadow_enabled = false
 		root.add_child(flash)
 		root.create_tween().tween_property(flash, "light_energy", 0.0, 0.25)
-	await get_tree().create_timer(1.25).timeout
+	await get_tree().create_timer(1.25, false).timeout
 	if is_instance_valid(root):
 		root.queue_free()
