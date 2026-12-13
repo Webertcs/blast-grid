@@ -13,6 +13,8 @@ var yellow_mat = make_material("#E6B632", 0.2)
 var green_mat = make_material("#21D98A", 0.3)
 
 func _ready():
+	if bool(preload("res://scripts/components/game_progress.gd").setting("low_fx", OS.has_feature("mobile"))):
+		$DirectionalLight3D.shadow_enabled = false
 	build_factory()
 	add_child(preload("res://scripts/components/factory_visuals.gd").new())
 	add_child(preload("res://scripts/systems/bomb_system.gd").new())
