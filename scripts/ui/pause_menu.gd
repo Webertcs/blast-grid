@@ -18,6 +18,18 @@ func _ready() -> void:
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pause_button = make_button("Ⅱ  PAUSA", toggle_pause)
+	pause_button.custom_minimum_size.y = 34.0
+	pause_button.add_theme_font_size_override("font_size", 12)
+	var compact_style = panel_style(Color("#253747"), Color("#617585"))
+	compact_style.content_margin_top = 4
+	compact_style.content_margin_bottom = 4
+	compact_style.content_margin_left = 6
+	compact_style.content_margin_right = 6
+	pause_button.add_theme_stylebox_override("normal", compact_style)
+	var hover_style = compact_style.duplicate() as StyleBoxFlat
+	hover_style.border_color = Color("#F4C64F")
+	pause_button.add_theme_stylebox_override("hover", hover_style)
+	pause_button.add_theme_stylebox_override("pressed", hover_style)
 	root.add_child(pause_button)
 	pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	get_viewport().size_changed.connect(layout_button)
@@ -86,11 +98,11 @@ func add_label(parent: Control, value: String, font_size: int, color: Color) -> 
 
 func layout_button() -> void:
 	var w = get_viewport().get_visible_rect().size.x
-	var top = 82.0 if w >= 900.0 else 146.0
-	pause_button.offset_left = -142.0
-	pause_button.offset_right = -16.0
+	var top = 60.0 if w >= 900.0 else 112.0
+	pause_button.offset_left = -110.0
+	pause_button.offset_right = -8.0
 	pause_button.offset_top = top
-	pause_button.offset_bottom = top + 44.0
+	pause_button.offset_bottom = top + 34.0
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
