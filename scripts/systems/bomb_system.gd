@@ -4,6 +4,9 @@ const Progress = preload("res://scripts/components/game_progress.gd")
 const Presentation = preload("res://scripts/components/game_presentation.gd")
 var presentation
 var hud_panel: PanelContainer
+var pause_menu
+var gameplay_clock: float = 0.0
+var last_hud_second: int = -1
 
 const FUSE_TIME = 2.0
 const FLAME_WIDTH = 1.1
@@ -55,7 +58,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if event.physical_keycode == KEY_SPACE:
 				bomb_requested = true
 
+func clock_msec() -> int:
+	return int(gameplay_clock * 1000.0)
+
 func _physics_process(_delta: float) -> void:
+	gameplay_clock += _delta
 	if bomb_requested:
 		bomb_requested = false
 		place_bomb()
@@ -79,6 +86,9 @@ func _physics_process(_delta: float) -> void:
 		if not game_over:
 			update_pickups(_delta)
 			mission_time += _delta
+			if int(mission_time) != last_hud_second:
+				last_hud_second = int(mission_time)
+				update_upgrade_hud()
 			check_level_victory()
 
 func place_bomb() -> void:
@@ -247,7 +257,7 @@ func explode(center: Vector3) -> void:
 	light.omni_range = 5.0
 	effect.add_child(light)
 
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.4, false).timeout
 
 	effect.queue_free()
 
@@ -303,6 +313,8 @@ func _ready() -> void:
 	hud_panel.add_child(upgrade_hud)
 	presentation = Presentation.new()
 	add_child(presentation)
+	pause_menu = preload("res://scripts/ui/pause_menu.gd").new()
+	add_child(pause_menu)
 	get_viewport().size_changed.connect(refresh_hud_layout)
 	choose_chicken_crate()
 	spawn_sentinels()
@@ -318,7 +330,8 @@ func refresh_hud_layout() -> void:
 func update_upgrade_hud() -> void:
 	var narrow = get_viewport().get_visible_rect().size.x < 700.0
 	var format = "VIDAS %d   BOMBAS %d\nALCANCE %d   ROBÔS %d\nPONTOS %06d" if narrow else "VIDAS %d   |   BOMBAS %d   |   ALCANCE %d   |   ROBÔS %d\nPONTOS %06d"
-	upgrade_hud.text = format % [lives, max_bombs, blast_range, sentinels.size(), score]
+	var time_text = "  |  %02d:%02d" % [floori(mission_time / 60.0), int(mission_time) % 60]
+	upgrade_hud.text = (format % [lives, max_bombs, blast_range, sentinels.size(), score]) + time_text
 
 func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var kind: int = next_upgrade % 2
@@ -332,7 +345,7 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var pickup = Node3D.new()
 	pickup.set_meta("kind", kind)
 	pickup.set_meta("source_id", source_id)
-	pickup.set_meta("available_at", Time.get_ticks_msec() + 500)
+	pickup.set_meta("available_at", clock_msec() + 500)
 
 	add_child(pickup)
 	pickup.global_position = Vector3(at.x, 0.5, at.z)
@@ -483,7 +496,7 @@ func update_pickups(delta: float) -> void:
 			print("POWER UP DESTROYED!")
 			continue
 
-		if Time.get_ticks_msec() < int(pickup.get_meta("available_at")):
+		if clock_msec() < int(pickup.get_meta("available_at")):
 			continue
 
 		var distance = ash.global_position - pickup.global_position
@@ -525,11 +538,11 @@ func register_fire(center: Vector3, dimensions: Vector3, source_id: int) -> void
 	damage_zones.append({
 		"bounds": Rect2(point - half, half * 2.0),
 		"source_id": source_id,
-		"expires": Time.get_ticks_msec() + 400
+		"expires": clock_msec() + 400
 	})
 
 func check_fire_damage() -> void:
-	var now: int = Time.get_ticks_msec()
+	var now: int = clock_msec()
 	var point = Vector2(ash.global_position.x, ash.global_position.z)
 
 	for i in range(damage_zones.size() - 1, -1, -1):
@@ -550,7 +563,7 @@ func receive_damage() -> void:
 	if game_over:
 		return
 
-	var now: int = Time.get_ticks_msec()
+	var now: int = clock_msec()
 
 	if now < invulnerable_until:
 		return
@@ -568,6 +581,7 @@ func receive_damage() -> void:
 		ash.call("start_action", "Hit_Reaction", 0.9, true)
 
 func finish_game() -> void:
+	pause_menu.end_run()
 	presentation.end_run(false)
 	clear_sentinel_weapon()
 	for robot in sentinels:
@@ -606,7 +620,7 @@ func fire_touches_position(
 ) -> bool:
 
 	var point = Vector2(at.x, at.z)
-	var now = Time.get_ticks_msec()
+	var now = clock_msec()
 
 	for zone in damage_zones:
 		if now >= int(zone["expires"]):
@@ -821,6 +835,7 @@ func finish_level() -> void:
 
 	calculate_final_score()
 	Progress.save_result(score, stars, mission_time)
+	pause_menu.end_run()
 	presentation.end_run(true)
 	level_completed = true
 	game_over = true
@@ -891,7 +906,7 @@ func calculate_final_score() -> void:
 
 func show_result_screen(won: bool) -> void:
 
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 
 	var layer = CanvasLayer.new()
 	layer.layer = 30
@@ -1068,7 +1083,7 @@ func robot_destroyed_by_fire(robot: CharacterBody3D) -> bool:
 		robot.global_position.z
 	)
 
-	var now: int = Time.get_ticks_msec()
+	var now: int = clock_msec()
 
 	for zone in damage_zones:
 		if now >= int(zone["expires"]):
