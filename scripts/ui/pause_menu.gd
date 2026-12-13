@@ -86,7 +86,7 @@ func add_label(parent: Control, value: String, font_size: int, color: Color) -> 
 
 func layout_button() -> void:
 	var w = get_viewport().get_visible_rect().size.x
-	var top = 92.0 if w >= 850.0 else (150.0 if w >= 700.0 else 174.0)
+	var top = 82.0 if w >= 900.0 else 146.0
 	pause_button.offset_left = -142.0
 	pause_button.offset_right = -16.0
 	pause_button.offset_top = top
