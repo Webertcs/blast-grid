@@ -165,7 +165,7 @@ func install_bomb_visual(bomb: MeshInstance3D) -> bool:
 		holder.queue_free()
 		return false
 
-	var factor = minf(0.72 / width, 0.82 / bounds.size.y)
+	var factor = minf(0.72 / width, 0.82 / bounds.size.y) * 0.88
 	holder.scale = Vector3.ONE * factor
 	var midpoint = bounds.get_center()
 	holder.position = Vector3(
@@ -316,7 +316,8 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	model.mesh = mesh
 	pickup.add_child(model)
 
-	if install_pickup_visual(pickup, kind):
+	var has_imported_visual = install_pickup_visual(pickup, kind)
+	if has_imported_visual:
 		model.hide()
 	elif kind == 2:
 		model.hide()
@@ -328,7 +329,9 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	if kind == 2:
 		label.text = "VIDA +1"
 		label.modulate = Color("#71FF98")
-	label.position = Vector3(0, 0.65, 0)
+	# Keep the label above the raised, bobbing model.
+	var label_height = 1.70 if has_imported_visual else 0.65
+	label.position = Vector3(0, label_height, 0)
 	label.font_size = 40
 	label.pixel_size = 0.008
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -388,13 +391,17 @@ func install_pickup_visual(pickup: Node3D, kind: int) -> bool:
 		holder.queue_free()
 		return false
 
-	var target_width = 0.74 if kind == 2 else 0.65
-	var factor = minf(target_width / width, 0.65 / bounds.size.y)
+	# The factory pillars occlude ground-level items from the tilted camera.
+	# Raise only the visual; collection and fire checks use the unchanged root.
+	var target_width = 0.95 if kind == 2 else 0.78
+	var max_height = 0.82
+	var extra_lift = 1.15 if kind == 2 else 1.05
+	var factor = minf(target_width / width, max_height / bounds.size.y)
 	var midpoint = bounds.get_center()
 	holder.scale = Vector3.ONE * factor
 	holder.position = Vector3(
 		-midpoint.x * factor,
-		-midpoint.y * factor,
+		-midpoint.y * factor + extra_lift,
 		-midpoint.z * factor
 	)
 	holder.set_meta("base_y", holder.position.y)
@@ -402,8 +409,8 @@ func install_pickup_visual(pickup: Node3D, kind: int) -> bool:
 	# Decorative ring only. No physics body or change to the pickup position.
 	var ring = MeshInstance3D.new()
 	var torus = TorusMesh.new()
-	torus.inner_radius = 0.30
-	torus.outer_radius = 0.37
+	torus.inner_radius = 0.43 if kind == 2 else 0.37
+	torus.outer_radius = 0.50 if kind == 2 else 0.44
 	torus.rings = 24
 	torus.ring_segments = 8
 	var ring_mat = StandardMaterial3D.new()
@@ -414,7 +421,7 @@ func install_pickup_visual(pickup: Node3D, kind: int) -> bool:
 	ring_mat.emission_energy_multiplier = 1.2
 	torus.material = ring_mat
 	ring.mesh = torus
-	ring.position.y = -0.45
+	ring.position.y = 0.48
 	pickup.add_child(ring)
 
 	print("PICKUP 3D READY: ", path)
@@ -431,7 +438,7 @@ func update_pickups(delta: float) -> void:
 		if is_instance_valid(visual):
 			var phase = float(pickup.get_meta("visual_phase", 0.0)) + delta * TAU * 1.1
 			pickup.set_meta("visual_phase", fposmod(phase, TAU))
-			visual.position.y = float(visual.get_meta("base_y")) + sin(phase) * 0.10
+			visual.position.y = float(visual.get_meta("base_y")) + sin(phase) * 0.16
 
 		if fire_touches_position(
 			pickup.global_position,
