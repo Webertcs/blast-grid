@@ -105,6 +105,8 @@ func show_home() -> void:
 	action("CONFIGURAÇÕES", show_settings)
 	heading("WASD / SETAS   •   ESPAÇO   •   SHIFT   •   Q", 13, MUTED)
 	heading("ESC: PAUSA  •  Teclado e controles de toque", 13, MUTED)
+	if DisplayMode.supported():
+		heading("F11: TELA CHEIA", 13, MUTED)
 
 func visual_card(callback: Callable, height: float, active: bool, locked: bool = false) -> VBoxContainer:
 	var button = make_button("", callback, locked, active)
@@ -263,6 +265,8 @@ func add_ash_portrait(parent: Control) -> void:
 func show_settings() -> void:
 	clear_page()
 	heading("CONFIGURAÇÕES", 30, GOLD)
+	if DisplayMode.supported():
+		action("TELA CHEIA / JANELA (F11)", DisplayMode.toggle_fullscreen)
 	for setting_data in [["music", "Trilha sonora", true], ["sfx", "Efeitos sonoros", true], ["touch", "Mostrar controles de toque no PC", false], ["low_fx", "Efeitos reduzidos", OS.has_feature("mobile")]]:
 		var key = String(setting_data[0])
 		var toggle = CheckButton.new()
