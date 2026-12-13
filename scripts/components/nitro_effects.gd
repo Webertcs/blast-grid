@@ -19,7 +19,7 @@ func create_trail() -> void:
     trail = CPUParticles3D.new()
 
     trail.emitting = false
-    trail.amount = 48
+    trail.amount = 20 if bool(preload("res://scripts/components/game_progress.gd").setting("low_fx", OS.has_feature("mobile"))) else 48
     trail.lifetime = 0.40
     trail.local_coords = false
 
@@ -163,8 +163,10 @@ func update_layout() -> void:
 
     var top: float = 16.0
 
-    if screen_width < 850.0:
-        top = 48.0
+    if screen_width < 700.0:
+        top = 100.0
+    elif screen_width < 850.0:
+        top = 76.0
 
     panel.offset_top = top
     panel.offset_bottom = top + 70.0
