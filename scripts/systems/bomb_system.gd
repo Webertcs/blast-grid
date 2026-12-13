@@ -3,7 +3,7 @@ extends Node3D
 const Progress = preload("res://scripts/components/game_progress.gd")
 const Presentation = preload("res://scripts/components/game_presentation.gd")
 var presentation
-var hud_panel: PanelContainer
+var tactical_hud
 var pause_menu
 var gameplay_clock: float = 0.0
 var last_hud_second: int = -1
@@ -278,60 +278,27 @@ func create_flame(parent_node: Node3D, at: Vector3,
 var pickups: Array[Node3D] = []
 var next_upgrade: int = 0
 var chicken_position: Vector3 = Vector3.INF
-var upgrade_hud: Label
 
 func _ready() -> void:
 	var layer = CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
 
-	var root = Control.new()
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(root)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hud_panel = PanelContainer.new()
-	hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(hud_panel)
-	hud_panel.position = Vector2(12, 12)
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.09, 0.13, 0.92)
-	style.border_color = Color("#596772")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	hud_panel.add_theme_stylebox_override("panel", style)
-	upgrade_hud = Label.new()
-	upgrade_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	upgrade_hud.add_theme_font_size_override("font_size", 18)
-	upgrade_hud.add_theme_color_override("font_shadow_color", Color.BLACK)
-	upgrade_hud.add_theme_constant_override("shadow_offset_x", 2)
-	upgrade_hud.add_theme_constant_override("shadow_offset_y", 2)
-
-	hud_panel.add_child(upgrade_hud)
+	tactical_hud = preload("res://scripts/ui/tactical_hud.gd").new()
+	layer.add_child(tactical_hud)
+	tactical_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	presentation = Presentation.new()
 	add_child(presentation)
 	pause_menu = preload("res://scripts/ui/pause_menu.gd").new()
 	add_child(pause_menu)
-	get_viewport().size_changed.connect(refresh_hud_layout)
 	choose_chicken_crate()
 	spawn_sentinels()
 	setup_exit()
 	update_upgrade_hud()
-	refresh_hud_layout()
-
-func refresh_hud_layout() -> void:
-	var w = get_viewport().get_visible_rect().size.x
-	upgrade_hud.add_theme_font_size_override("font_size", 14 if w < 700.0 else 18)
-	update_upgrade_hud()
 
 func update_upgrade_hud() -> void:
-	var narrow = get_viewport().get_visible_rect().size.x < 700.0
-	var format = "VIDAS %d   BOMBAS %d\nALCANCE %d   ROBÔS %d\nPONTOS %06d" if narrow else "VIDAS %d   |   BOMBAS %d   |   ALCANCE %d   |   ROBÔS %d\nPONTOS %06d"
-	var time_text = "  |  %02d:%02d" % [floori(mission_time / 60.0), int(mission_time) % 60]
-	upgrade_hud.text = (format % [lives, max_bombs, blast_range, sentinels.size(), score]) + time_text
+	if is_instance_valid(tactical_hud):
+		tactical_hud.set_snapshot(lives, max_bombs, blast_range, sentinels.size(), score, mission_time)
 
 func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var kind: int = next_upgrade % 2
@@ -599,7 +566,7 @@ func finish_game() -> void:
 	if animator != null and animator.has_animation("Dead"):
 		animator.play("Dead", 0.1)
 
-	upgrade_hud.text += "  |  GAME OVER"
+	update_upgrade_hud()
 	print("GAME OVER")
 
 	for bomb in placed_bombs.keys():
