@@ -1,13 +1,14 @@
 extends Control
 
 const Progress = preload("res://scripts/components/game_progress.gd")
+const GOLD = Color("#F4C64F")
+const MUTED = Color("#A9B8C8")
+const ASH_PATH = "res://assets/characters/ash/ash.glb"
 var content: VBoxContainer
+var page_margin: MarginContainer
 
 func _ready() -> void:
-	var bg = ColorRect.new()
-	bg.color = Color("#101923")
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resized.connect(queue_redraw)
 	var scroll = ScrollContainer.new()
 	add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -16,82 +17,249 @@ func _ready() -> void:
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(center)
-	var margin = MarginContainer.new()
+	page_margin = MarginContainer.new()
 	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 16)
-	center.add_child(margin)
+		page_margin.add_theme_constant_override("margin_" + edge, 18)
+	center.add_child(page_margin)
 	content = VBoxContainer.new()
-	content.add_theme_constant_override("separation", 12)
-	margin.add_child(content)
+	content.add_theme_constant_override("separation", 10)
+	page_margin.add_child(content)
+	resized.connect(refresh_width)
+	refresh_width()
 	show_home()
+
+func refresh_width() -> void:
+	content.custom_minimum_size.x = clampf(size.x - 48.0, 260.0, 470.0)
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#101923"))
+	var step = 56
+	for x in range(0, int(size.x) + step, step):
+		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(0.33, 0.45, 0.56, 0.08))
+	for y in range(0, int(size.y) + step, step):
+		draw_line(Vector2(0, y), Vector2(size.x, y), Color(0.33, 0.45, 0.56, 0.08))
+	draw_rect(Rect2(0, 0, size.x, 7), GOLD)
+	draw_rect(Rect2(0, size.y - 7, size.x, 7), GOLD)
+	for x in range(0, int(size.x), 42):
+		draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x+16, 0), Vector2(x+8, 7), Vector2(x-8, 7)]), Color("#273441"))
+		draw_colored_polygon(PackedVector2Array([Vector2(x, size.y-7), Vector2(x+16, size.y-7), Vector2(x+8, size.y), Vector2(x-8, size.y)]), Color("#273441"))
 
 func clear_page() -> void:
 	for node in content.get_children():
 		content.remove_child(node)
 		node.queue_free()
 
-func heading(value: String, size: int, color: Color = Color.WHITE) -> Label:
+func make_label(value: String, font_size: int, color: Color = Color.WHITE) -> Label:
 	var label = Label.new()
 	label.text = value
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+func heading(value: String, font_size: int, color: Color = Color.WHITE) -> Label:
+	var label = make_label(value, font_size, color)
 	content.add_child(label)
 	return label
 
-func action(value: String, callback: Callable, disabled: bool = false) -> Button:
+func style_box(fill: Color, edge: Color, thickness: int = 1) -> StyleBoxFlat:
+	var style = StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(thickness)
+	style.set_corner_radius_all(9)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	return style
+
+func make_button(value: String, callback: Callable, disabled: bool = false, primary: bool = false) -> Button:
 	var button = Button.new()
 	button.text = value
-	button.custom_minimum_size = Vector2(280, 48)
-	button.add_theme_font_size_override("font_size", 19)
+	button.custom_minimum_size = Vector2(0, 46)
+	button.add_theme_font_size_override("font_size", 18)
 	button.disabled = disabled
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color("#253747")
-	style.border_color = Color("#D9A933")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	button.add_theme_stylebox_override("normal", style)
-	var hover = style.duplicate() as StyleBoxFlat
-	hover.bg_color = Color("#3A5062")
-	button.add_theme_stylebox_override("hover", hover)
+	var base = Color("#31465A") if primary else Color("#202F3D")
+	button.add_theme_stylebox_override("normal", style_box(base, GOLD if primary else Color("#52667A"), 2 if primary else 1))
+	button.add_theme_stylebox_override("hover", style_box(Color("#3B5369"), GOLD, 2))
+	button.add_theme_stylebox_override("pressed", style_box(Color("#17232D"), GOLD, 2))
+	button.add_theme_stylebox_override("focus", style_box(Color(0,0,0,0), Color.WHITE, 2))
+	button.add_theme_stylebox_override("disabled", style_box(Color("#18232D"), Color("#374652")))
 	button.pressed.connect(callback)
+	return button
+
+func action(value: String, callback: Callable, disabled: bool = false, primary: bool = false) -> Button:
+	var button = make_button(value, callback, disabled, primary)
 	content.add_child(button)
 	return button
 
 func show_home() -> void:
 	clear_page()
-	heading("BLAST GRID", 42, Color("#FACC15"))
-	heading("OPERAÇÃO INDUSTRIAL", 18, Color("#A9B8C8"))
-	action("JOGAR", show_levels)
+	heading("BLAST GRID", 48, GOLD)
+	heading("OPERAÇÃO INDUSTRIAL  /  SETOR 01", 17, MUTED)
+	add_thumbnail(content, false, 126)
+	action("JOGAR", show_levels, false, true)
 	action("PERSONAGENS", show_characters)
 	action("CONFIGURAÇÕES", show_settings)
-	heading("WASD / setas • ESPAÇO • SHIFT • Q", 14, Color("#A9B8C8"))
-	heading("Controles de toque disponíveis", 14, Color("#A9B8C8"))
+	heading("WASD / SETAS   •   ESPAÇO   •   SHIFT   •   Q", 13, MUTED)
+	heading("Teclado e controles de toque", 13, MUTED)
+
+func visual_card(callback: Callable, height: float, active: bool, locked: bool = false) -> VBoxContainer:
+	var button = make_button("", callback, locked, active)
+	button.custom_minimum_size.y = height
+	content.add_child(button)
+	var column = VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 4)
+	button.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.offset_left = 12
+	column.offset_right = -12
+	column.offset_top = 9
+	column.offset_bottom = -9
+	return column
+
+func add_thumbnail(parent: Control, laboratory: bool, height: float) -> void:
+	# A stylized map illustration, not a screenshot of a playable level.
+	var bg = "#152D38" if laboratory else "#263645"
+	var edge = "#407F83" if laboratory else "#526B80"
+	var accent = "#71DDD4" if laboratory else "#F4C64F"
+	var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="128" viewBox="0 0 440 128"><rect width="440" height="128" rx="7" fill="'+bg+'"/>'
+	for x in range(8, 440, 40):
+		svg += '<path d="M%d 0V128" stroke="#607080" stroke-opacity=".23"/>' % x
+	for y in range(8, 128, 24):
+		svg += '<path d="M0 %dH440" stroke="#607080" stroke-opacity=".23"/>' % y
+	for x in range(21, 440, 80):
+		for y in [20, 70]:
+			svg += '<rect x="%d" y="%d" width="38" height="36" rx="3" fill="#18232F" stroke="%s" stroke-width="2"/>' % [x,y,edge]
+			svg += '<rect x="%d" y="%d" width="20" height="17" fill="%s"/><rect x="%d" y="%d" width="16" height="3" fill="%s"/>' % [x+9,y+6,edge,x+11,y+28,accent]
+	svg += '<path d="M0 4H440M0 124H440" stroke="'+accent+'" stroke-width="4" stroke-dasharray="22 12"/></svg>'
+	var img = Image.new()
+	var thumb = TextureRect.new()
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	thumb.custom_minimum_size.y = height
+	if img.load_svg_from_string(svg) == OK:
+		thumb.texture = ImageTexture.create_from_image(img)
+	parent.add_child(thumb)
 
 func show_levels() -> void:
 	clear_page()
-	heading("SELEÇÃO DE FASES", 28, Color("#FACC15"))
+	heading("SELEÇÃO DE FASES", 30, GOLD)
 	var cfg = Progress.load_data()
 	var completed = bool(cfg.get_value("factory", "completed", false))
 	var stars = clampi(int(cfg.get_value("factory", "stars", 0)), 0, 3)
-	heading("01  /  FÁBRICA INDUSTRIAL", 20)
-	heading("★".repeat(stars) + "☆".repeat(3-stars) + "  |  %06d" % int(cfg.get_value("factory", "score", 0)), 20, Color("#FACC15"))
-	action("REJOGAR" if completed else "INICIAR FASE", start_factory)
-	action("02  /  LABORATÓRIO SECRETO\nEM DESENVOLVIMENTO", func(): pass, true)
+	var first = visual_card(start_factory, 190, true)
+	add_thumbnail(first, false, 86)
+	first.add_child(make_label("01  /  FÁBRICA INDUSTRIAL", 20))
+	first.add_child(make_label("★".repeat(stars) + "☆".repeat(3-stars) + "   |   %06d" % int(cfg.get_value("factory", "score", 0)), 18, GOLD))
+	first.add_child(make_label("REJOGAR  ›" if completed else "INICIAR FASE  ›", 16, GOLD))
+	var next = visual_card(func(): pass, 142, false, true)
+	add_thumbnail(next, true, 68)
+	next.add_child(make_label("02  /  LABORATÓRIO SECRETO", 18, MUTED))
+	next.add_child(make_label("BLOQUEADO • EM DESENVOLVIMENTO", 13, MUTED))
 	action("VOLTAR", show_home)
 
 func show_characters() -> void:
 	clear_page()
-	heading("PERSONAGENS", 30, Color("#FACC15"))
-	heading("ASH BLACKWOOD", 26)
-	heading("NITRO — velocidade temporária", 17, Color("#A9B8C8"))
-	action("SELECIONAR ASH", show_levels)
-	action("OUTROS PERSONAGENS — EM BREVE", func(): pass, true)
+	heading("SELEÇÃO DE PERSONAGENS", 28, GOLD)
+	var selected = String(Progress.setting("character", "ash")) == "ash"
+	var card = visual_card(select_ash, 310, selected)
+	add_ash_portrait(card)
+	card.add_child(make_label("ASH BLACKWOOD", 25))
+	card.add_child(make_label("NITRO  /  VELOCIDADE TEMPORÁRIA", 15, MUTED))
+	card.add_child(make_label("SELECIONADO  •  TOQUE PARA JOGAR  ›" if selected else "SELECIONAR ASH  ›", 15, GOLD))
+	var locked = visual_card(func(): pass, 65, false, true)
+	locked.add_child(make_label("NOVOS PERSONAGENS  /  BLOQUEADOS", 15, MUTED))
 	action("VOLTAR", show_home)
+
+func select_ash() -> void:
+	Progress.save_setting("character", "ash")
+	show_levels()
+
+func add_ash_portrait(parent: Control) -> void:
+	var picture = TextureRect.new()
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size.y = 212
+	parent.add_child(picture)
+	if not ResourceLoader.exists(ASH_PATH):
+		picture.hide()
+		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
+		return
+	var packed = load(ASH_PATH) as PackedScene
+	if packed == null:
+		picture.hide()
+		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
+		return
+	var viewport = SubViewport.new()
+	viewport.size = Vector2i(420, 240)
+	viewport.own_world_3d = true
+	viewport.gui_disable_input = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	picture.add_child(viewport)
+	var stage = Node3D.new()
+	viewport.add_child(stage)
+	var world = WorldEnvironment.new()
+	var env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#182833")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#CCDDF5")
+	env.ambient_light_energy = 0.8
+	world.environment = env
+	stage.add_child(world)
+	var model = packed.instantiate() as Node3D
+	if model == null:
+		picture.hide()
+		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
+		return
+	stage.add_child(model)
+	var animator = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if animator != null and animator.has_animation("Idle"):
+		animator.play("Idle")
+		animator.advance(0.0)
+		animator.pause()
+	var bounds = AABB()
+	var found = false
+	var meshes = model.find_children("*", "MeshInstance3D", true, false)
+	if model is MeshInstance3D:
+		meshes.append(model)
+	for node in meshes:
+		var part = node as MeshInstance3D
+		if part.mesh == null:
+			continue
+		var box = part.global_transform * part.get_aabb()
+		bounds = bounds.merge(box) if found else box
+		found = true
+	var target = bounds.get_center() if found else Vector3(0, 0.9, 0)
+	var extent = maxf(0.1, maxf(bounds.size.y, maxf(bounds.size.x, bounds.size.z))) if found else 1.8
+	var camera = Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = extent * 1.22
+	camera.far = maxf(100.0, extent * 10.0)
+	stage.add_child(camera)
+	camera.position = target + Vector3(0.32, 0.10, 1.0).normalized() * extent * 2.8
+	camera.look_at(target, Vector3.UP)
+	camera.make_current()
+	var key = DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-32, -25, 0)
+	key.light_energy = 2.0
+	stage.add_child(key)
+	var rim = DirectionalLight3D.new()
+	rim.rotation_degrees = Vector3(-30, 155, 0)
+	rim.light_color = Color("#EBA35A")
+	rim.light_energy = 1.4
+	stage.add_child(rim)
+	picture.texture = viewport.get_texture()
 
 func show_settings() -> void:
 	clear_page()
-	heading("CONFIGURAÇÕES", 30, Color("#FACC15"))
+	heading("CONFIGURAÇÕES", 30, GOLD)
 	for setting_data in [["music", "Trilha sonora", true], ["sfx", "Efeitos sonoros", true], ["touch", "Mostrar controles de toque no PC", false], ["low_fx", "Efeitos reduzidos", OS.has_feature("mobile")]]:
 		var key = String(setting_data[0])
 		var toggle = CheckButton.new()
