@@ -99,7 +99,10 @@ func create_hud() -> void:
     var background = StyleBoxFlat.new()
     background.bg_color = Color(0.06, 0.09, 0.13, 0.92)
 
-    background.set_corner_radius_all(8)
+    background.set_corner_radius_all(4)
+    background.border_color = Color("#4A9980")
+    background.set_border_width_all(1)
+    background.border_width_top = 2
 
     background.content_margin_left = 12.0
     background.content_margin_right = 12.0
@@ -161,15 +164,14 @@ func create_hud() -> void:
 func update_layout() -> void:
     var screen_width: float = get_viewport().get_visible_rect().size.x
 
-    var top: float = 16.0
-
-    if screen_width < 700.0:
-        top = 100.0
-    elif screen_width < 850.0:
-        top = 76.0
-
+    var compact = screen_width < 900.0
+    var top = 76.0 if compact else 12.0
+    var panel_width = minf(224.0, screen_width * 0.44) if compact else 224.0
+    panel.offset_left = -16.0 - panel_width
+    panel.offset_right = -16.0
     panel.offset_top = top
-    panel.offset_bottom = top + 70.0
+    panel.offset_bottom = top + 62.0
+    status_label.add_theme_font_size_override("font_size", 12 if panel_width < 180.0 else 15)
 
 
 func _process(_delta: float) -> void:
