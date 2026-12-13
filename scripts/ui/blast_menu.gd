@@ -104,7 +104,7 @@ func show_home() -> void:
 	action("PERSONAGENS", show_characters)
 	action("CONFIGURAÇÕES", show_settings)
 	heading("WASD / SETAS   •   ESPAÇO   •   SHIFT   •   Q", 13, MUTED)
-	heading("Teclado e controles de toque", 13, MUTED)
+	heading("ESC: PAUSA  •  Teclado e controles de toque", 13, MUTED)
 
 func visual_card(callback: Callable, height: float, active: bool, locked: bool = false) -> VBoxContainer:
 	var button = make_button("", callback, locked, active)
@@ -152,10 +152,13 @@ func show_levels() -> void:
 	var cfg = Progress.load_data()
 	var completed = bool(cfg.get_value("factory", "completed", false))
 	var stars = clampi(int(cfg.get_value("factory", "stars", 0)), 0, 3)
-	var first = visual_card(start_factory, 190, true)
+	var first = visual_card(start_factory, 220, true)
 	add_thumbnail(first, false, 86)
 	first.add_child(make_label("01  /  FÁBRICA INDUSTRIAL", 20))
 	first.add_child(make_label("★".repeat(stars) + "☆".repeat(3-stars) + "   |   %06d" % int(cfg.get_value("factory", "score", 0)), 18, GOLD))
+	var best = float(cfg.get_value("factory", "time", 0.0))
+	var best_text = "%02d:%02d" % [floori(best / 60.0), int(best) % 60] if completed else "--:--"
+	first.add_child(make_label("MELHOR TEMPO  /  " + best_text, 14, MUTED))
 	first.add_child(make_label("REJOGAR  ›" if completed else "INICIAR FASE  ›", 16, GOLD))
 	var next = visual_card(func(): pass, 142, false, true)
 	add_thumbnail(next, true, 68)
@@ -167,7 +170,7 @@ func show_characters() -> void:
 	clear_page()
 	heading("SELEÇÃO DE PERSONAGENS", 28, GOLD)
 	var selected = String(Progress.setting("character", "ash")) == "ash"
-	var card = visual_card(select_ash, 310, selected)
+	var card = visual_card(select_ash, 335, selected)
 	add_ash_portrait(card)
 	card.add_child(make_label("ASH BLACKWOOD", 25))
 	card.add_child(make_label("NITRO  /  VELOCIDADE TEMPORÁRIA", 15, MUTED))
