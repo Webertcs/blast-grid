@@ -11,12 +11,15 @@ config_version=5
 [application]
 
 config/name="BlastGrid"
-run/main_scene="uid://ca7y2bn0swy8d"
+run/main_scene="res://scenes/ui/blast_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
 [display]
 
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/handheld/orientation=0
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
