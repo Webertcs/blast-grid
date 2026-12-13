@@ -104,10 +104,10 @@ func create_hud() -> void:
     background.set_border_width_all(1)
     background.border_width_top = 2
 
-    background.content_margin_left = 12.0
-    background.content_margin_right = 12.0
-    background.content_margin_top = 8.0
-    background.content_margin_bottom = 8.0
+    background.content_margin_left = 8.0
+    background.content_margin_right = 8.0
+    background.content_margin_top = 4.0
+    background.content_margin_bottom = 4.0
 
     panel.add_theme_stylebox_override(
         "panel", background
@@ -115,6 +115,7 @@ func create_hud() -> void:
 
     var column = VBoxContainer.new()
     column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    column.add_theme_constant_override("separation", 3)
     panel.add_child(column)
 
     status_label = Label.new()
@@ -134,7 +135,7 @@ func create_hud() -> void:
     energy_bar.show_percentage = false
 
     energy_bar.custom_minimum_size = Vector2(
-        0.0, 14.0
+        0.0, 10.0
     )
 
     energy_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -165,13 +166,13 @@ func update_layout() -> void:
     var screen_width: float = get_viewport().get_visible_rect().size.x
 
     var compact = screen_width < 900.0
-    var top = 76.0 if compact else 12.0
-    var panel_width = minf(224.0, screen_width * 0.44) if compact else 224.0
-    panel.offset_left = -16.0 - panel_width
-    panel.offset_right = -16.0
+    var top = 60.0 if compact else 8.0
+    var panel_width = minf(180.0, screen_width * 0.44) if compact else 180.0
+    panel.offset_left = -8.0 - panel_width
+    panel.offset_right = -8.0
     panel.offset_top = top
-    panel.offset_bottom = top + 62.0
-    status_label.add_theme_font_size_override("font_size", 12 if panel_width < 180.0 else 15)
+    panel.offset_bottom = top + 46.0
+    status_label.add_theme_font_size_override("font_size", 11 if panel_width < 150.0 else 13)
 
 
 func _process(_delta: float) -> void:
