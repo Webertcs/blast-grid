@@ -1,5 +1,10 @@
 extends Node3D
 
+const Progress = preload("res://scripts/components/game_progress.gd")
+const Presentation = preload("res://scripts/components/game_presentation.gd")
+var presentation
+var hud_panel: PanelContainer
+
 const FUSE_TIME = 2.0
 const FLAME_WIDTH = 1.1
 
@@ -124,6 +129,7 @@ func place_bomb() -> void:
 		blink.tween_property(mat, "emission_energy_multiplier", 0.1, 0.25)
 
 	placed_bombs[bomb] = FUSE_TIME
+	presentation.cue("place")
 
 func install_bomb_visual(bomb: MeshInstance3D) -> bool:
 	var path = "res://assets/items/bomb/bomb.glb"
@@ -186,6 +192,7 @@ func install_bomb_visual(bomb: MeshInstance3D) -> bool:
 
 
 func explode(center: Vector3) -> void:
+	presentation.cue("blast")
 	var effect = Node3D.new()
 	add_child(effect)
 	effect.global_position = center
@@ -268,23 +275,50 @@ func _ready() -> void:
 	layer.layer = 10
 	add_child(layer)
 
+	var root = Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_panel = PanelContainer.new()
+	hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hud_panel)
+	hud_panel.position = Vector2(12, 12)
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.09, 0.13, 0.92)
+	style.border_color = Color("#596772")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	hud_panel.add_theme_stylebox_override("panel", style)
 	upgrade_hud = Label.new()
-	upgrade_hud.position = Vector2(16, 12)
-	upgrade_hud.add_theme_font_size_override("font_size", 22)
+	upgrade_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	upgrade_hud.add_theme_font_size_override("font_size", 18)
 	upgrade_hud.add_theme_color_override("font_shadow_color", Color.BLACK)
 	upgrade_hud.add_theme_constant_override("shadow_offset_x", 2)
 	upgrade_hud.add_theme_constant_override("shadow_offset_y", 2)
 
-	layer.add_child(upgrade_hud)
+	hud_panel.add_child(upgrade_hud)
+	presentation = Presentation.new()
+	add_child(presentation)
+	get_viewport().size_changed.connect(refresh_hud_layout)
 	choose_chicken_crate()
 	spawn_sentinels()
 	setup_exit()
 	update_upgrade_hud()
+	refresh_hud_layout()
+
+func refresh_hud_layout() -> void:
+	var w = get_viewport().get_visible_rect().size.x
+	upgrade_hud.add_theme_font_size_override("font_size", 14 if w < 700.0 else 18)
+	update_upgrade_hud()
 
 func update_upgrade_hud() -> void:
-	upgrade_hud.text = "VIDAS: %d  |  BOMBAS: %d  |  ALCANCE: %d  |  ROBOS: %d\nPONTOS: %06d" % [
-		lives, max_bombs, blast_range, sentinels.size(), score
-	]
+	var narrow = get_viewport().get_visible_rect().size.x < 700.0
+	var format = "VIDAS %d   BOMBAS %d\nALCANCE %d   ROBÔS %d\nPONTOS %06d" if narrow else "VIDAS %d   |   BOMBAS %d   |   ALCANCE %d   |   ROBÔS %d\nPONTOS %06d"
+	upgrade_hud.text = format % [lives, max_bombs, blast_range, sentinels.size(), score]
 
 func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var kind: int = next_upgrade % 2
@@ -462,6 +496,7 @@ func update_pickups(delta: float) -> void:
 				continue
 
 			add_score(SCORE_PICKUP)
+			presentation.cue("pickup")
 
 			if kind == 0:
 				max_bombs = mini(max_bombs + 1, 5)
@@ -521,6 +556,7 @@ func receive_damage() -> void:
 		return
 
 	lives -= 1
+	presentation.cue("damage")
 	invulnerable_until = now + 1500
 
 	update_upgrade_hud()
@@ -532,6 +568,7 @@ func receive_damage() -> void:
 		ash.call("start_action", "Hit_Reaction", 0.9, true)
 
 func finish_game() -> void:
+	presentation.end_run(false)
 	clear_sentinel_weapon()
 	for robot in sentinels:
 		if is_instance_valid(robot):
@@ -718,6 +755,8 @@ func update_sentinels() -> void:
 			continue
 
 		if robot_destroyed_by_fire(robot):
+			var kind = 2 if robot.is_in_group("titans") else (1 if robot.is_in_group("hunters") else 0)
+			presentation.robot_burst(robot.global_position, kind)
 			sentinels.remove_at(i)
 			robot.set_physics_process(false)
 			robot.queue_free()
@@ -781,6 +820,8 @@ func finish_level() -> void:
 		return
 
 	calculate_final_score()
+	Progress.save_result(score, stars, mission_time)
+	presentation.end_run(true)
 	level_completed = true
 	game_over = true
 
@@ -889,7 +930,7 @@ func show_result_screen(won: bool) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var column = VBoxContainer.new()
-	column.custom_minimum_size.x = 310
+	column.custom_minimum_size.x = minf(310.0, get_viewport().get_visible_rect().size.x - 72.0)
 	column.add_theme_constant_override("separation", 12)
 
 	panel.add_child(column)
@@ -982,7 +1023,11 @@ func show_result_screen(won: bool) -> void:
 	column.add_child(retry)
 
 	retry.pressed.connect(restart_level)
-
+	var menu = Button.new()
+	menu.text = "MENU PRINCIPAL"
+	menu.custom_minimum_size.y = 46
+	menu.pressed.connect(func(): get_tree().change_scene_to_file(Progress.MENU))
+	column.add_child(menu)
 	retry.grab_focus()
 
 
@@ -1486,6 +1531,7 @@ func fire_sentinel_projectile(
 		0.8, 0.8, 1.8
 	)
 
+	presentation.cue("shot")
 	print("SENTINEL: FIRE!")
 
 
