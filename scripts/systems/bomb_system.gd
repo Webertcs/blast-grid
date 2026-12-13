@@ -316,7 +316,9 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	model.mesh = mesh
 	pickup.add_child(model)
 
-	if kind == 2:
+	if install_pickup_visual(pickup, kind):
+		model.hide()
+	elif kind == 2:
 		model.hide()
 		create_chicken(pickup)
 
@@ -334,11 +336,102 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 
 	pickups.append(pickup)
 
+func install_pickup_visual(pickup: Node3D, kind: int) -> bool:
+	var path = "res://assets/items/capacity/capacity.glb"
+	var accent = Color("#38C8FF")
+	if kind == 1:
+		path = "res://assets/items/range/range.glb"
+		accent = Color("#FF941F")
+	elif kind == 2:
+		path = "res://assets/items/chicken/chicken.glb"
+		accent = Color("#4ADE80")
+
+	if not ResourceLoader.exists(path):
+		return false
+
+	var packed = load(path) as PackedScene
+	if packed == null:
+		return false
+
+	var robot = packed.instantiate()
+	if not robot is Node3D:
+		robot.free()
+		return false
+	var asset = robot as Node3D
+
+	var holder = Node3D.new()
+	holder.name = "PickupVisual"
+	pickup.add_child(holder)
+	holder.add_child(asset)
+
+	var bounds = AABB()
+	var found = false
+	var meshes = asset.find_children("*", "MeshInstance3D", true, false)
+	if asset is MeshInstance3D:
+		meshes.append(asset)
+
+	for node in meshes:
+		var part = node as MeshInstance3D
+		if part.mesh == null:
+			continue
+		var relative = holder.global_transform.affine_inverse() * part.global_transform
+		var local_bounds = relative * part.get_aabb()
+		if found:
+			bounds = bounds.merge(local_bounds)
+		else:
+			bounds = local_bounds
+			found = true
+
+	var width = maxf(bounds.size.x, bounds.size.z)
+	if not found or width < 0.001 or bounds.size.y < 0.001:
+		pickup.remove_child(holder)
+		holder.queue_free()
+		return false
+
+	var target_width = 0.74 if kind == 2 else 0.65
+	var factor = minf(target_width / width, 0.65 / bounds.size.y)
+	var midpoint = bounds.get_center()
+	holder.scale = Vector3.ONE * factor
+	holder.position = Vector3(
+		-midpoint.x * factor,
+		-midpoint.y * factor,
+		-midpoint.z * factor
+	)
+	holder.set_meta("base_y", holder.position.y)
+
+	# Decorative ring only. No physics body or change to the pickup position.
+	var ring = MeshInstance3D.new()
+	var torus = TorusMesh.new()
+	torus.inner_radius = 0.30
+	torus.outer_radius = 0.37
+	torus.rings = 24
+	torus.ring_segments = 8
+	var ring_mat = StandardMaterial3D.new()
+	ring_mat.albedo_color = accent
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.emission_enabled = true
+	ring_mat.emission = accent
+	ring_mat.emission_energy_multiplier = 1.2
+	torus.material = ring_mat
+	ring.mesh = torus
+	ring.position.y = -0.45
+	pickup.add_child(ring)
+
+	print("PICKUP 3D READY: ", path)
+	return true
+
+
 func update_pickups(delta: float) -> void:
 	for i in range(pickups.size() - 1, -1, -1):
 		var pickup: Node3D = pickups[i]
 
 		pickup.rotate_y(delta * 2.0)
+
+		var visual = pickup.get_node_or_null("PickupVisual") as Node3D
+		if is_instance_valid(visual):
+			var phase = float(pickup.get_meta("visual_phase", 0.0)) + delta * TAU * 1.1
+			pickup.set_meta("visual_phase", fposmod(phase, TAU))
+			visual.position.y = float(visual.get_meta("base_y")) + sin(phase) * 0.10
 
 		if fire_touches_position(
 			pickup.global_position,
