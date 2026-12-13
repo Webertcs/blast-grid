@@ -6,7 +6,7 @@ const RATE = 16000
 var clips: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var music: AudioStreamPlayer
-var touch: Control
+var touch
 var low_fx: bool = false
 
 func _ready() -> void:
@@ -30,7 +30,7 @@ func _ready() -> void:
 		layer.layer = 15
 		add_child(layer)
 		touch = TouchUI.new()
-		touch.setup(get_parent().ash, get_parent())
+		touch.setup(get_parent().get("ash") as CharacterBody3D, get_parent())
 		layer.add_child(touch)
 		touch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -43,7 +43,7 @@ func make_stream(bytes: PackedByteArray, looping: bool = false) -> AudioStreamWA
 	if looping:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_begin = 0
-		stream.loop_end = bytes.size() / 2
+		stream.loop_end = int(bytes.size() * 0.5)
 	return stream
 
 func synth_effect(duration: float, start_hz: float, end_hz: float, noise: float) -> AudioStreamWAV:
