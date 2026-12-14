@@ -1,8 +1,22 @@
 extends "res://scripts/enemies/sentinel.gd"
 
-const MAX_ARMOR = 8
+const MAX_ARMOR = 12
 const COLOSSUS_MODEL_YAW_DEGREES = 0.0
-const ATTACK_RADIUS = 2.2
+const ATTACK_RADIUS = 2.7
+const CANNON_RANGE = 8.0
+var grid = AStarGrid2D.new()
+var waypoint: Vector3 = Vector3.INF
+var previous_cell = Vector2i(999,999)
+var blocked_cell = Vector2i(999,999)
+var stalled_time: float = 0.0
+var chasing = true
+var attack_kind = 0
+var attack_count = 0
+var aim = Vector3.FORWARD
+var beam: MeshInstance3D
+var beam_mat: StandardMaterial3D
+var flash_left = 0.0
+var cannon_core: MeshInstance3D
 var armor: int = MAX_ARMOR
 var received_blasts: Dictionary = {}
 var target: CharacterBody3D
@@ -37,7 +51,13 @@ func _ready() -> void:
     if not install_colossus_model():
         visual_model.scale = Vector3(1.4,1.9,1.4)
     set_process(is_instance_valid(walk_animator))
+    grid.region = Rect2i(-7,-7,15,15)
+    grid.cell_size = Vector2(1.55,1.55)
+    grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+    grid.update()
+    make_cannon()
     make_attack_ring()
+    make_beam()
     make_hp_panel()
     print("COLOSSUS READY! ARMOR: ", armor)
 
@@ -111,7 +131,7 @@ func update_hp() -> void:
     if is_instance_valid(hp_bar):
         hp_bar.value = armor
         hp_label.text = "COLOSSUS X-01  |  %d/%d" % [armor,MAX_ARMOR]
-        if armor <= 4:
+        if armor <= 6:
             hp_label.text += "  •  FASE 2"
 
 func receive_blast(source_id: int) -> bool:
@@ -119,6 +139,7 @@ func receive_blast(source_id: int) -> bool:
         return false
     received_blasts[source_id] = true
     armor = maxi(0,armor-1)
+    play_boss_sound("boss_hit")
     update_hp()
     return armor == 0
 
@@ -129,50 +150,329 @@ func horizontal_distance() -> float:
     offset.y = 0
     return offset.length()
 
+func play_boss_sound(key: String) -> void:
+    var audio = get_parent().get("presentation")
+    if is_instance_valid(audio):
+        audio.cue(key)
+
+func make_cannon() -> void:
+    var mount = Node3D.new()
+    visual_model.add_child(mount)
+    mount.position = Vector3(0.48,0.55,0.18)
+    var shell = StandardMaterial3D.new()
+    shell.albedo_color = Color("#303B46")
+    shell.metallic = 0.75
+    var barrel = CylinderMesh.new()
+    barrel.top_radius = 0.15
+    barrel.bottom_radius = 0.19
+    barrel.height = 0.65
+    barrel.radial_segments = 12
+    barrel.material = shell
+    var part = MeshInstance3D.new()
+    part.mesh = barrel
+    part.rotation.x = PI*0.5
+    mount.add_child(part)
+    var core = CylinderMesh.new()
+    core.top_radius = 0.105
+    core.bottom_radius = 0.105
+    core.height = 0.08
+    var core_mat = StandardMaterial3D.new()
+    core_mat.albedo_color = Color("#FF7945")
+    core_mat.emission_enabled = true
+    core_mat.emission = Color("#FF4825")
+    core_mat.emission_energy_multiplier = 2.5
+    core.material = core_mat
+    cannon_core = MeshInstance3D.new()
+    cannon_core.mesh = core
+    cannon_core.rotation.x = PI*0.5
+    cannon_core.position.z = 0.36
+    mount.add_child(cannon_core)
+
+func make_beam() -> void:
+    beam = MeshInstance3D.new()
+    var mesh = BoxMesh.new()
+    mesh.size = Vector3.ONE
+    beam_mat = StandardMaterial3D.new()
+    beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    beam_mat.albedo_color = Color(1,0.15,0.07,0.6)
+    mesh.material = beam_mat
+    beam.mesh = mesh
+    beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(beam)
+    beam.hide()
+
+func beam_length() -> float:
+    var origin = global_position
+    var query = PhysicsRayQueryParameters3D.create(origin,origin+aim*CANNON_RANGE,1,[get_rid(),target.get_rid()])
+    var hit = get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return CANNON_RANGE
+    return minf(CANNON_RANGE,origin.distance_to(hit["position"]))
+
+func show_beam(firing: bool) -> void:
+    var length = beam_length()
+    beam.position = aim*length*0.5 + Vector3(0,-0.31,0)
+    beam.rotation.y = atan2(aim.x,aim.z)
+    beam.scale = Vector3(0.48 if firing else 0.22,0.13 if firing else 0.03,length)
+    beam_mat.albedo_color = Color(1,0.78,0.25,0.95) if firing else Color(1,0.15,0.07,0.6)
+    beam.show()
+
 func clear_attack() -> void:
     if is_instance_valid(ring):
         ring.hide()
+    if is_instance_valid(beam):
+        beam.hide()
     if is_instance_valid(hp_layer):
         hp_layer.hide()
 
+func begin_attack(kind: int, offset: Vector3) -> void:
+    attack_kind = kind
+    attack_count += 1
+    attack_left = 0.95 if armor <= 6 else 1.25
+    velocity = Vector3.ZERO
+    aim = offset.normalized()
+    if aim == Vector3.ZERO:
+        aim = direction
+    visual_model.rotation.y = atan2(aim.x,aim.z)
+    play_boss_sound("boss_charge")
+    if kind == 1:
+        show_beam(false)
+        hp_label.text = "COLOSSUS  |  CANHÃO DE ENERGIA!"
+    else:
+        ring.show()
+        ring_material.albedo_color = Color(1,0.22,0.12,0.82)
+        hp_label.text = "COLOSSUS  |  ONDA DE IMPACTO!"
+
+func execute_attack() -> void:
+    cooldown = 1.6 if armor <= 6 else 2.6
+    flash_left = 0.30
+    var offset = target.global_position-global_position
+    offset.y = 0.0
+    var damage = false
+    if attack_kind == 1:
+        show_beam(true)
+        play_boss_sound("boss_cannon")
+        var along = offset.dot(aim)
+        damage = along >= 0.0 and along < beam_length() and (offset-aim*along).length() < 0.65
+    else:
+        ring_material.albedo_color = Color(1,0.75,0.15,0.95)
+        ring.show()
+        play_boss_sound("boss_impact")
+        if horizontal_distance() < ATTACK_RADIUS and has_clear_path():
+            damage = true
+    update_hp()
+    if damage:
+        get_parent().call("receive_damage")
+
 func _physics_process(delta: float) -> void:
-    if armor <= 0:
+    if armor <= 0 or not is_instance_valid(target):
         return
+    if flash_left > 0.0:
+        flash_left = maxf(0.0,flash_left-delta)
+        if flash_left == 0.0:
+            beam.hide()
+            ring.hide()
     cooldown = maxf(0.0,cooldown-delta)
-    if attack_left > 0:
-        attack_left -= delta
+    if attack_left > 0.0:
+        attack_left = maxf(0.0,attack_left-delta)
         velocity = Vector3.ZERO
         move_and_slide()
-        if attack_left > 0:
-            ring_material.albedo_color.a = 0.35+0.55*absf(sin(attack_left*13.0))
-            return
-        ring.hide()
-        cooldown = 2.2 if armor <= 4 else 3.5
-        # A pillar/wall can shield the player from this fictional energy pulse.
-        if horizontal_distance() < ATTACK_RADIUS and is_instance_valid(target):
-            var origin = global_position+Vector3(0,0.15,0)
-            var destination = target.global_position+Vector3(0,0.7,0)
-            var query = PhysicsRayQueryParameters3D.create(origin,destination,1,[get_rid()])
-            var hit = get_world_3d().direct_space_state.intersect_ray(query)
-            if hit.is_empty() or hit.get("collider") == target:
-                get_parent().call("receive_damage")
-        update_hp()
+        if attack_left == 0.0:
+            execute_attack()
         return
-    if cooldown <= 0.0 and horizontal_distance() <= ATTACK_RADIUS:
-        attack_left = 1.25
-        velocity = Vector3.ZERO
-        ring.show()
-        hp_label.text = "COLOSSUS  |  AFASTE-SE!"
-        return
-    var offset = corners[corner]-global_position
+    var offset = target.global_position-global_position
     offset.y = 0.0
-    if offset.length() < 0.20:
-        corner = (corner+1)%corners.size()
-        return
-    direction = offset.normalized()
-    velocity = direction*(2.1 if armor <= 4 else 1.45)
+    var distance = offset.length()
+    if cooldown <= 0.0 and flash_left <= 0.0:
+        if distance < ATTACK_RADIUS and has_clear_path() and attack_count%2==0:
+            begin_attack(2,offset)
+            return
+        if distance <= CANNON_RANGE and distance > 0.1 and has_clear_path():
+            begin_attack(1,offset)
+            return
+        if distance < ATTACK_RADIUS and has_clear_path():
+            begin_attack(2,offset)
+            return
+    var speed = 3.4 if armor <= 6 else 2.55
+    var desired = Vector3.ZERO
+    if distance < 1.05 and has_clear_path():
+        desired = offset.normalized()
+        waypoint = Vector3.INF
+    else:
+        if waypoint != Vector3.INF and global_position.distance_to(waypoint) < 0.08:
+            waypoint = Vector3.INF
+            blocked_cell = Vector2i(999,999)
+        if waypoint == Vector3.INF:
+            choose_waypoint()
+        if waypoint != Vector3.INF:
+            var next = waypoint-global_position
+            next.y = 0.0
+            desired = next.normalized()
+            speed = minf(speed,next.length()/maxf(delta,0.001))
+    var before = global_position
+    velocity = desired*speed
     move_and_slide()
-    visual_model.rotation.y = lerp_angle(visual_model.rotation.y,atan2(direction.x,direction.z),minf(delta*7.0,1.0))
+    if desired.length_squared() > 0.01:
+        visual_model.rotation.y = lerp_angle(visual_model.rotation.y,atan2(desired.x,desired.z),minf(delta*10.0,1.0))
+        stalled_time = stalled_time+delta if before.distance_to(global_position)<0.001 else 0.0
+        if stalled_time > 0.5:
+            if waypoint != Vector3.INF:
+                blocked_cell = Vector2i(roundi(waypoint.x/1.55),roundi(waypoint.z/1.55))
+            waypoint = Vector3.INF
+            stalled_time = 0.0
+
+func refresh_obstacles() -> void:
+    grid.fill_solid_region(grid.region, false)
+
+    for x in range(-6, 7, 2):
+        for z in range(-6, 7, 2):
+            grid.set_point_solid(Vector2i(x, z), true)
+
+    for crate in get_tree().get_nodes_in_group("destructible"):
+        if not is_instance_valid(crate):
+            continue
+
+        if crate.is_queued_for_deletion():
+            continue
+
+        var cell = Vector2i(
+            roundi(crate.global_position.x / 1.55),
+            roundi(crate.global_position.z / 1.55)
+        )
+
+        if grid.region.has_point(cell):
+            grid.set_point_solid(cell, true)
+
+
+func choose_waypoint() -> void:
+    refresh_obstacles()
+
+    var start: Vector2i = nearest_open_cell(global_position)
+
+    var center = Vector3(
+        start.x * 1.55,
+        global_position.y,
+        start.y * 1.55
+    )
+
+    # Center the robot before turning.
+    if global_position.distance_to(center) > 0.08:
+        waypoint = center
+        return
+
+    if chasing:
+        var finish: Vector2i = nearest_open_cell(target.global_position)
+        var path = grid.get_id_path(start, finish, true)
+
+        if path.size() > 1:
+            var next: Vector2i = path[1]
+
+            if next != blocked_cell:
+                previous_cell = start
+
+                waypoint = Vector3(
+                    next.x * 1.55,
+                    global_position.y,
+                    next.y * 1.55
+                )
+
+                return
+
+    # Patrol if no usable route exists.
+    var options: Array[Vector2i] = []
+
+    for step in [
+        Vector2i.LEFT,
+        Vector2i.RIGHT,
+        Vector2i.UP,
+        Vector2i.DOWN
+    ]:
+        var cell: Vector2i = start + step
+
+        if not grid.region.has_point(cell):
+            continue
+
+        if grid.is_point_solid(cell):
+            continue
+
+        if cell == blocked_cell:
+            continue
+
+        options.append(cell)
+
+    if options.size() > 1:
+        options.erase(previous_cell)
+
+    if options.is_empty():
+        blocked_cell = Vector2i(999, 999)
+        return
+
+    var chosen: Vector2i = options.pick_random()
+
+    previous_cell = start
+
+    waypoint = Vector3(
+        chosen.x * 1.55,
+        global_position.y,
+        chosen.y * 1.55
+    )
+
+
+func nearest_open_cell(at: Vector3) -> Vector2i:
+    var best = Vector2i.ZERO
+    var best_distance: float = INF
+
+    for x in range(-7, 8):
+        for z in range(-7, 8):
+            var cell = Vector2i(x, z)
+
+            if grid.is_point_solid(cell):
+                continue
+
+            var point = Vector2(x * 1.55, z * 1.55)
+
+            var distance = point.distance_squared_to(
+                Vector2(at.x, at.z)
+            )
+
+            if distance < best_distance:
+                best_distance = distance
+                best = cell
+
+    return best
+
+
+func has_clear_path() -> bool:
+    var offset: Vector3 = target.global_position - global_position
+    offset.y = 0.0
+
+    if offset.length() < 0.01:
+        return true
+
+    var heading = offset.normalized()
+
+    var side = Vector3(
+        -heading.z, 0.0, heading.x
+    )
+
+    var space = get_world_3d().direct_space_state
+
+    for lane in [-0.43, 0.0, 0.43]:
+        var origin = global_position + side * lane
+
+        var query = PhysicsRayQueryParameters3D.create(
+            origin,
+            origin + offset,
+            1,
+            [get_rid(), target.get_rid()]
+        )
+
+        if not space.intersect_ray(query).is_empty():
+            return false
+
+    return true
+
 
 func install_colossus_model() -> bool:
     var resource_path = "res://assets/enemies/colossus/colossus_animated.glb"
