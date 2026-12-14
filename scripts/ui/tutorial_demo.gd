@@ -12,7 +12,6 @@ var exit_pad: Node3D
 var trail: Node3D
 var caption: Label
 var last_clip: String = ""
-var nitro_material: StandardMaterial3D
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,7 +91,7 @@ func _ready() -> void:
 	trail = Node3D.new()
 	actor.add_child(trail)
 	for i in range(3):
-		box(trail,Vector3(-0.65-float(i)*0.40,0.65+float(i)*0.17,0),Vector3(0.65,0.045,0.045),Color("#65DFFF"),true)
+		box(trail,Vector3(0,0.65+float(i)*0.17,-0.65-float(i)*0.40),Vector3(0.045,0.045,0.65),Color("#65DFFF"),true)
 	texture = viewport.get_texture()
 	apply_frame(0.0)
 
