@@ -279,7 +279,8 @@ func create_flame(parent_node: Node3D, at: Vector3,
 
 var pickups: Array[Node3D] = []
 var next_upgrade: int = 0
-var chicken_position: Vector3 = Vector3.INF
+const CHICKEN_COUNT = 2
+var chicken_positions: Array[Vector3] = []
 
 func _ready() -> void:
 	var layer = CanvasLayer.new()
@@ -305,10 +306,12 @@ func update_upgrade_hud() -> void:
 func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var kind: int = next_upgrade % 2
 
-	if chicken_position != Vector3.INF and at.distance_to(chicken_position) < 0.05:
-		kind = 2
-		chicken_position = Vector3.INF
-	else:
+	for i in range(chicken_positions.size()):
+		if at.distance_to(chicken_positions[i]) < 0.05:
+			kind = 2
+			chicken_positions.remove_at(i)
+			break
+	if kind != 2:
 		next_upgrade += 1
 
 	var pickup = Node3D.new()
@@ -1167,14 +1170,13 @@ func find_bomb_cell() -> Vector3:
 
 func choose_chicken_crate() -> void:
 	var crates = get_tree().get_nodes_in_group("destructible")
-
-	if crates.is_empty():
-		return
-
-	var chosen = crates.pick_random() as Node3D
-	chicken_position = chosen.global_position
-
-	print("CHICKEN HIDDEN!")
+	chicken_positions.clear()
+	crates.shuffle()
+	for i in range(mini(CHICKEN_COUNT, crates.size())):
+		var chosen = crates[i] as Node3D
+		if is_instance_valid(chosen):
+			chicken_positions.append(chosen.global_position)
+	print("CHICKENS HIDDEN: ", chicken_positions.size())
 
 
 func create_chicken(parent_node: Node3D) -> void:
