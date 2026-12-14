@@ -64,44 +64,42 @@ func synth_effect(duration: float, start_hz: float, end_hz: float, noise: float)
 	return make_stream(bytes)
 
 func synth_music() -> AudioStreamWAV:
-	# Original 128 BPM industrial / electronic action theme.
-	# Eight bars, exactly 15 seconds, seamless beat-aligned loop.
-	# Shared sample data; no external downloads or licensed tracks.
+	# Original cinematic suspense score: 80 BPM, eight bars (24 seconds).
+	# Low drones, muted heartbeat percussion and dissonant industrial textures.
 	if is_instance_valid(factory_music):
 		return factory_music
-	var roots: Array[float] = [55.0, 55.0, 65.406, 49.0, 55.0, 73.416, 65.406, 49.0]
-	var riffs: Array[int] = [0, 7, 12, 7, 0, 3, 7, 10, 0, 7, 12, 15, 12, 7, 3, 7]
+	var roots: Array[float] = [55.0, 55.0, 58.2705, 55.0, 43.6535, 43.6535, 41.2034, 55.0]
 	var rng = RandomNumberGenerator.new()
-	rng.seed = 2801
-	var count = 240000
+	rng.seed = 4801
+	var count = RATE * 24
 	var bytes = PackedByteArray()
 	bytes.resize(count * 2)
-	var previous_noise = 0.0
+	var noise_low = 0.0
 	for i in range(count):
 		var t = float(i) / RATE
-		var beat_index = floori(float(i) / 7500.0)
-		var bar_index = floori(float(beat_index) / 4.0)
-		var beat = float(i % 7500) / RATE
-		var eighth = float(i % 3750) / RATE
-		var eighth_index = floori(float(i) / 3750.0)
+		var bar_index = floori(t / 3.0)
+		var bar_time = fposmod(t, 3.0)
+		var beat = fposmod(t, 0.75)
+		var beat_index = floori(t / 0.75)
 		var root = roots[bar_index]
+		var prev_root = roots[posmod(bar_index - 1, roots.size())]
+		var blend = smoothstep(0.0, 0.65, bar_time)
+		var current = sin(TAU * root * t) * 0.60 + sin(TAU * root * 2.0 * t) * 0.20 + sin(TAU * root * 2.013 * t) * 0.14
+		var previous = sin(TAU * prev_root * t) * 0.60 + sin(TAU * prev_root * 2.0 * t) * 0.20 + sin(TAU * prev_root * 2.013 * t) * 0.14
+		var drone = lerpf(previous, current, blend)
+		var tension = sin(TAU * 116.541 * t) * 0.54 + sin(TAU * 155.563 * t) * 0.24 + sin(TAU * 117.2 * t) * 0.22
+		var swell = 0.3 + 0.7 * pow(sin(PI * bar_time / 3.0), 2.0)
+		var pulse = sin(TAU * (49.0 * beat + 2.2 * (1.0 - exp(-beat * 32.0)))) * exp(-beat * 12.0) * minf(beat * 140.0, 1.0)
+		var heartbeat = pulse * (1.0 if beat_index % 4 == 0 else (0.58 if beat_index % 4 == 1 else 0.12))
 		var noise = rng.randf_range(-1.0, 1.0)
-		var high_noise = (noise - previous_noise) * 0.5
-		previous_noise = noise
-		var kick = sin(TAU * (46.0 * beat + 3.2 * (1.0 - exp(-beat * 37.0)))) * exp(-beat * 15.0) * minf(beat * 500.0, 1.0)
-		var snare = 0.0
-		if beat_index % 2 == 1:
-			snare = (noise * 0.75 + sin(TAU * 165.0 * beat) * 0.25) * exp(-beat * 23.0) * minf(beat * 500.0, 1.0)
-		var hat = high_noise * exp(-eighth * (44.0 if eighth_index % 2 == 0 else 23.0)) * minf(eighth * 500.0, 1.0)
-		var bass_phase = TAU * root * eighth
-		var bass = (sin(bass_phase) * 0.65 + sin(bass_phase * 2.0) * 0.23 + sin(bass_phase * 3.0) * 0.12) * exp(-eighth * 5.0) * minf(eighth * 150.0, 1.0)
-		var lead_hz = root * 4.0 * pow(2.0, float(riffs[eighth_index % riffs.size()]) / 12.0)
-		var lead_phase = TAU * lead_hz * eighth
-		var lead = (sin(lead_phase) + 0.28 * sin(lead_phase * 2.0) + 0.13 * sin(lead_phase * 3.0)) * exp(-eighth * 9.0) * minf(eighth * 120.0, 1.0)
-		var v = kick * 0.42 + snare * 0.19 + hat * 0.12 + bass * 0.39 + lead * 0.18
-		# Taper at the loop boundary to avoid a sample discontinuity.
-		var edge = minf(1.0, minf(float(i), float(count - 1 - i)) / 80.0)
-		bytes.encode_s16(i * 2, int(tanh(v * 1.2) * edge * 30000.0))
+		noise_low = lerpf(noise_low, noise, 0.025)
+		var atmosphere = noise_low * (0.35 + 0.65 * swell)
+		var metallic = sin(TAU * 223.0 * beat) * sin(TAU * 317.0 * beat) * exp(-beat * 8.0) * minf(beat * 100.0, 1.0)
+		if beat_index % 8 != 6:
+			metallic = 0.0
+		var v = drone * 0.42 + tension * swell * 0.19 + heartbeat * 0.40 + atmosphere * 0.32 + metallic * 0.09
+		var edge = minf(1.0, minf(float(i), float(count - 1 - i)) / 2400.0)
+		bytes.encode_s16(i * 2, int(tanh(v * 1.15) * edge * 30000.0))
 	factory_music = make_stream(bytes, true)
 	return factory_music
 
