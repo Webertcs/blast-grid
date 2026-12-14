@@ -1,5 +1,15 @@
 extends TextureRect
-## Isolated, scripted 3D tutorial: no player input, damage or progress changes.
+## Safe interactive training stage. No effects on campaign progress.
+signal lesson_completed
+var completed = false
+var distance_done = 0.0
+var fuse = -1.0
+var flash_left = 0.0
+var nitro_left = 0.0
+var nitro_was_down = false
+var bomb_was_down = false
+var touch_keys: Dictionary = {}
+var message = ""
 var step: int = 0
 var elapsed: float = 0.0
 var actor: Node3D
@@ -17,7 +27,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	custom_minimum_size.y = 188
+	custom_minimum_size.y = 230
 	var viewport = SubViewport.new()
 	viewport.size = Vector2i(640, 300)
 	viewport.own_world_3d = true
@@ -41,9 +51,9 @@ func _ready() -> void:
 	stage.add_child(light)
 	var camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 4.6
+	camera.size = 4.2
 	stage.add_child(camera)
-	camera.position = Vector3(0,6.0,8.0)
+	camera.position = Vector3(0,7.0,9.0)
 	camera.look_at(Vector3(0,0.55,0), Vector3.UP)
 	camera.make_current()
 	box(stage, Vector3(0,-0.12,0), Vector3(8.6,0.24,4.0), Color("#354656"))
@@ -93,7 +103,7 @@ func _ready() -> void:
 	for i in range(3):
 		box(trail,Vector3(0,0.65+float(i)*0.17,-0.65-float(i)*0.40),Vector3(0.045,0.045,0.65),Color("#65DFFF"),true)
 	texture = viewport.get_texture()
-	apply_frame(0.0)
+	replay()
 
 func box(parent: Node3D, at: Vector3, dimensions: Vector3, color: Color, glow: bool = false) -> void:
 	var instance = MeshInstance3D.new()
@@ -141,17 +151,116 @@ func fitted_asset(parent: Node3D, path: String, height: float, width: float) -> 
 		pivot.position = Vector3(-center.x,-bounds.position.y,-center.z)*factor
 	return model
 
+func set_touch(key: String, down: bool) -> void:
+	touch_keys[key] = down
+
+func pressed(key: String, physical: int) -> bool:
+	return bool(touch_keys.get(key,false)) or Input.is_physical_key_pressed(physical)
+
 func replay() -> void:
 	elapsed = 0.0
+	distance_done = 0.0
+	fuse = -1.0
+	flash_left = 0.0
+	nitro_left = 0.0
 	last_clip = ""
-	if is_instance_valid(actor):
-		apply_frame(0.0)
+	completed = false
+	if not is_instance_valid(actor):
+		return
+	actor.position = Vector3(-2.5,0,0)
+	actor.rotation.y = PI*0.5
+	bomb.hide()
+	flame.hide()
+	barrier.hide()
+	rewards.visible = step == 4
+	for item in rewards.get_children():
+		item.show()
+	exit_pad.visible = step == 5
+	trail.hide()
+	play_clip("Idle")
+	message = ["Caminhe pelo cenário.","Corra usando SHIFT + direção.","Coloque uma bomba com ESPAÇO.","Mova-se e aperte Q.","Colete os três itens.","Caminhe até a saída verde."][step]
+
+func complete_lesson() -> void:
+	if completed:
+		return
+	completed = true
+	message = "MUITO BEM! Etapa concluída."
+	lesson_completed.emit()
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(actor):
 		return
-	elapsed = fposmod(elapsed+delta,5.0)
-	apply_frame(elapsed)
+	var x = float(pressed("right",KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(pressed("left",KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
+	var z = float(pressed("down",KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(pressed("up",KEY_W) or Input.is_physical_key_pressed(KEY_UP))
+	var heading = Vector3(x,0,z).normalized()
+	var running = pressed("run",KEY_SHIFT)
+	var nitro_down = pressed("nitro",KEY_Q)
+	var bomb_down = pressed("bomb",KEY_SPACE)
+	if step == 3 and not completed and nitro_down and not nitro_was_down and heading != Vector3.ZERO:
+		nitro_left = 2.0
+	nitro_was_down = nitro_down
+	var speed = 10.0 if nitro_left > 0.0 else (6.0 if running else 3.5)
+	var before = actor.position
+	var at = before + heading * speed * delta
+	at.x = clampf(at.x,-3.5,3.5)
+	at.z = clampf(at.z,-1.5,1.5)
+	actor.position = at
+	var travelled = at.distance_to(before)
+	if heading != Vector3.ZERO:
+		actor.rotation.y = atan2(heading.x,heading.z)
+	play_clip(("Running" if running or nitro_left > 0.0 else "walking_2_inplace") if travelled > 0.001 else "Idle")
+	trail.visible = nitro_left > 0.0 and travelled > 0.001
+	if not completed:
+		match step:
+			0,1,3:
+				if (step == 0 and not running) or (step == 1 and running) or (step == 3 and nitro_left > 0.0):
+					distance_done += travelled
+				if distance_done >= (1.5 if step == 3 else 2.0):
+					complete_lesson()
+			2:
+				if bomb_down and not bomb_was_down and fuse < 0.0 and flash_left <= 0.0:
+					bomb.position = actor.position
+					flame.position = bomb.position
+					bomb.show()
+					fuse = 2.0
+				if fuse >= 0.0:
+					fuse -= delta
+					message = "Saia da cruz de fogo!  %.1fs" % maxf(fuse,0.0)
+					if fuse <= 0.0:
+						fuse = -1.0
+						bomb.hide()
+						flame.show()
+						flash_left = 0.5
+						var d = actor.position-bomb.position
+						var unsafe = (absf(d.x)<0.48 and absf(d.z)<1.9) or (absf(d.z)<0.48 and absf(d.x)<2.1)
+						if unsafe:
+							message = "Você foi atingido. Tente outra vez!"
+						else:
+							complete_lesson()
+			4:
+				var remaining = 0
+				for item in rewards.get_children():
+					if item.visible:
+						var p = Vector2(item.position.x,item.position.z)
+						if p.distance_to(Vector2(at.x,at.z)) < 0.55:
+							item.hide()
+						else:
+							remaining += 1
+							item.rotation.y += delta*2.0
+				message = "Itens restantes: %d" % remaining
+				if remaining == 0:
+					complete_lesson()
+			5:
+				if Vector2(at.x,at.z).distance_to(Vector2(exit_pad.position.x,exit_pad.position.z)) < 0.5:
+					complete_lesson()
+	bomb_was_down = bomb_down
+	nitro_left = maxf(0.0,nitro_left-delta)
+	if flash_left > 0.0:
+		flash_left = maxf(0.0,flash_left-delta)
+		if flash_left == 0.0:
+			flame.hide()
+	if is_instance_valid(caption):
+		caption.text = message
 
 func play_clip(clip: String) -> void:
 	if not is_instance_valid(animator) or last_clip == clip:
@@ -161,56 +270,3 @@ func play_clip(clip: String) -> void:
 		animator.play(clip,0.12)
 		var anim = animator.get_animation(clip)
 		anim.loop_mode = Animation.LOOP_LINEAR
-
-func apply_frame(t: float) -> void:
-	bomb.visible = step == 2 and t >= 0.65 and t < 2.65
-	barrier.visible = step == 2
-	flame.visible = step == 2 and t >= 2.65 and t < 3.15
-	rewards.visible = step == 4
-	exit_pad.visible = step == 5
-	trail.visible = step == 3 and t >= 0.7 and t < 2.7
-	var at = Vector3(-2.5,0,0)
-	var direction = Vector3.RIGHT
-	var clip = "Idle"
-	var message = ""
-	match step:
-		0,1,3:
-			var duration = 2.5 if step == 0 else (1.65 if step == 1 else 1.0)
-			var u = clampf((t-0.7)/duration,0.0,1.0)
-			at.x = lerpf(-2.5,2.5,u)
-			if u > 0.0 and u < 1.0:
-				clip = "walking_2_inplace" if step == 0 else "Running"
-			message = ["WASD / SETAS — caminhar","SHIFT + DIREÇÃO — correr","","Q + DIREÇÃO — NITRO"][step]
-		2:
-			at.x = -2.1
-			if t < 0.65:
-				message = "ESPAÇO — colocar a bomba"
-			elif t < 1.45:
-				at.z = lerpf(0.0,1.5,clampf((t-0.65)/0.8,0.0,1.0))
-				direction = Vector3.BACK
-				clip = "Running"
-				message = "Afaste-se e saia da linha da explosão!"
-			elif t < 2.35:
-				at = Vector3(lerpf(-2.1,1.8,clampf((t-1.45)/0.9,0.0,1.0)),0,1.5)
-				clip = "Running"
-				message = "Procure um local seguro."
-			else:
-				at = Vector3(1.8,0,1.5)
-				message = "Pronto! ASH está fora do alcance."
-		4:
-			at.x = lerpf(-2.6,2.4,clampf((t-0.5)/3.5,0.0,1.0))
-			clip = "walking_2_inplace" if t > 0.5 and t < 4.0 else "Idle"
-			for i in range(rewards.get_child_count()):
-				var item = rewards.get_child(i) as Node3D
-				item.visible = at.x < item.position.x + 0.12
-				item.rotation.y = t*2.0
-			message = "Passe sobre os itens para coletar."
-		5:
-			at.x = lerpf(-2.5,2.4,clampf((t-0.6)/2.7,0.0,1.0))
-			clip = "walking_2_inplace" if t > 0.6 and t < 3.3 else "Idle"
-			message = "Saída verde — missão concluída!"
-	actor.position = at
-	actor.rotation.y = atan2(direction.x,direction.z)
-	play_clip(clip)
-	if is_instance_valid(caption):
-		caption.text = message
