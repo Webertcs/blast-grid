@@ -6,6 +6,7 @@ const MUTED = Color("#A9B8C8")
 const ASH_PATH = "res://assets/characters/ash/ash.glb"
 var content: VBoxContainer
 var page_margin: MarginContainer
+var wide_page: bool = false
 
 func _ready() -> void:
 	resized.connect(queue_redraw)
@@ -29,7 +30,7 @@ func _ready() -> void:
 	show_home()
 
 func refresh_width() -> void:
-	content.custom_minimum_size.x = clampf(size.x - 48.0, 260.0, 470.0)
+	content.custom_minimum_size.x = clampf(size.x - 48.0, 260.0, 670.0 if wide_page else 470.0)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#101923"))
@@ -45,6 +46,8 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(x, size.y-7), Vector2(x+16, size.y-7), Vector2(x+8, size.y), Vector2(x-8, size.y)]), Color("#273441"))
 
 func clear_page() -> void:
+	wide_page = false
+	refresh_width()
 	for node in content.get_children():
 		content.remove_child(node)
 		node.queue_free()
@@ -176,6 +179,8 @@ func mission_art(parent: Control, laboratory: bool) -> void:
 
 func show_levels() -> void:
 	clear_page()
+	wide_page = true
+	refresh_width()
 	heading("OPERAÇÃO BLAST GRID", 14, MUTED)
 	heading("SELEÇÃO DE MISSÕES", 30, GOLD)
 	var cfg = Progress.load_data()
@@ -187,7 +192,15 @@ func show_levels() -> void:
 	var first = VBoxContainer.new()
 	first.add_theme_constant_override("separation",5)
 	panel.add_child(first)
-	mission_art(first,false)
+	var hero = HBoxContainer.new()
+	hero.add_theme_constant_override("separation",6)
+	first.add_child(hero)
+	mission_art(hero,false)
+	if ResourceLoader.exists("res://assets/enemies/colossus/colossus_animated.glb"):
+		add_ash_portrait(hero,"res://assets/enemies/colossus/colossus_animated.glb",146.0)
+	for child in hero.get_children():
+		if child is Control:
+			child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	first.add_child(make_label("SETOR 01  /  AMEAÇA CRÍTICA", 13, GOLD))
 	first.add_child(make_label("FÁBRICA INDUSTRIAL", 25))
 	var objective = make_label("Elimine os seis robôs. Sobreviva ao COLOSSUS X-01.", 15, MUTED)
@@ -225,18 +238,18 @@ func select_ash() -> void:
 	Progress.save_setting("character", "ash")
 	show_levels()
 
-func add_ash_portrait(parent: Control) -> void:
+func add_ash_portrait(parent: Control, asset_path: String = ASH_PATH, height: float = 212.0) -> void:
 	var picture = TextureRect.new()
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.custom_minimum_size.y = 212
+	picture.custom_minimum_size.y = height
 	parent.add_child(picture)
-	if not ResourceLoader.exists(ASH_PATH):
+	if not ResourceLoader.exists(asset_path):
 		picture.hide()
 		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
 		return
-	var packed = load(ASH_PATH) as PackedScene
+	var packed = load(asset_path) as PackedScene
 	if packed == null:
 		picture.hide()
 		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
@@ -327,6 +340,8 @@ func launch_factory() -> void:
 
 func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	clear_page()
+	wide_page = true
+	refresh_width()
 	var titles = ["MOVIMENTO","CORRER","BOMBAS","NITRO","RECOMPENSAS","OBJETIVO"]
 	var instructions = [
 		"Use WASD ou as setas para caminhar. No celular, mova o controle circular.",
@@ -360,7 +375,8 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	for button in [back,replay,forward]:
 		button.focus_mode = Control.FOCUS_NONE
 	# On-screen controls also work with mouse; run is a toggle for one-finger use.
-	var controls = HBoxContainer.new()
+	var controls = GridContainer.new()
+	controls.columns = 4
 	content.add_child(controls)
 	for entry in [["←","left"],["↑","up"],["↓","down"],["→","right"],["CORRER","run"],["BOMBA","bomb"],["NITRO","nitro"]]:
 		var key = String(entry[1])
@@ -383,7 +399,7 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 		skip.button_pressed = not bool(Progress.setting("show_tutorial", true))
 		skip.toggled.connect(func(value: bool): Progress.save_setting("show_tutorial", not value))
 		content.add_child(skip)
-		action("COMEÇAR MISSÃO", launch_factory, false, true)
+		action("PULAR TUTORIAL / COMEÇAR MISSÃO", launch_factory, false, true)
 		action("VOLTAR", show_levels)
 	else:
 		action("JOGAR", show_levels, false, true)
