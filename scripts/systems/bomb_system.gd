@@ -828,9 +828,8 @@ func spawn_colossus() -> void:
 	add_child(boss)
 	sentinels.append(boss)
 	update_upgrade_hud()
-	presentation.cue("robot_titan")
-	if is_instance_valid(presentation.music):
-		presentation.music.pitch_scale = 1.12
+	presentation.cue("boss_arrival")
+	presentation.start_boss_music()
 	print("BOSS ARRIVAL: COLOSSUS X-01")
 
 func finish_level() -> void:
