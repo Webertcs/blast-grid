@@ -3,6 +3,7 @@ extends Node3D
 const Progress = preload("res://scripts/components/game_progress.gd")
 const TouchUI = preload("res://scripts/ui/touch_controls.gd")
 const RATE = 16000
+static var factory_music: AudioStreamWAV
 var clips: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var music: AudioStreamPlayer
@@ -22,7 +23,7 @@ func _ready() -> void:
 	if bool(Progress.setting("music", true)):
 		music = AudioStreamPlayer.new()
 		music.stream = synth_music()
-		music.volume_db = -23.0
+		music.volume_db = -10.0
 		add_child(music)
 		music.play()
 	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or bool(Progress.setting("touch", false)):
@@ -63,22 +64,46 @@ func synth_effect(duration: float, start_hz: float, end_hz: float, noise: float)
 	return make_stream(bytes)
 
 func synth_music() -> AudioStreamWAV:
-	# Original procedural eight-second industrial loop; no external media.
-	var notes = [55.0, 55.0, 65.406, 49.0, 55.0, 82.407, 65.406, 49.0]
+	# Original 128 BPM industrial / electronic action theme.
+	# Eight bars, exactly 15 seconds, seamless beat-aligned loop.
+	# Shared sample data; no external downloads or licensed tracks.
+	if is_instance_valid(factory_music):
+		return factory_music
+	var roots: Array[float] = [55.0, 55.0, 65.406, 49.0, 55.0, 73.416, 65.406, 49.0]
+	var riffs: Array[int] = [0, 7, 12, 7, 0, 3, 7, 10, 0, 7, 12, 15, 12, 7, 3, 7]
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 2801
+	var count = 240000
 	var bytes = PackedByteArray()
-	bytes.resize(RATE * 8 * 2)
-	for i in range(RATE * 8):
+	bytes.resize(count * 2)
+	var previous_noise = 0.0
+	for i in range(count):
 		var t = float(i) / RATE
-		var beat = fposmod(t, 0.5)
-		var bar = int(t) % notes.size()
-		var hz = float(notes[bar])
-		var bass = sin(TAU * hz * beat) * exp(-beat * 7.0) * minf(beat * 200.0, 1.0)
-		var kick = sin(TAU * (48.0 * beat + 4.0 * (1.0 - exp(-beat * 30.0)))) * exp(-beat * 16.0) * minf(beat * 300.0, 1.0)
-		var tick = fposmod(t + 0.25, 0.5)
-		var hat = sin(TAU * 2300.0 * tick) * sin(TAU * 3173.0 * tick) * exp(-tick * 70.0) * minf(tick * 400.0, 1.0)
-		var v = bass * 0.40 + kick * 0.35 + hat * 0.12
-		bytes.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 26000.0))
-	return make_stream(bytes, true)
+		var beat_index = floori(float(i) / 7500.0)
+		var bar_index = floori(float(beat_index) / 4.0)
+		var beat = float(i % 7500) / RATE
+		var eighth = float(i % 3750) / RATE
+		var eighth_index = floori(float(i) / 3750.0)
+		var root = roots[bar_index]
+		var noise = rng.randf_range(-1.0, 1.0)
+		var high_noise = (noise - previous_noise) * 0.5
+		previous_noise = noise
+		var kick = sin(TAU * (46.0 * beat + 3.2 * (1.0 - exp(-beat * 37.0)))) * exp(-beat * 15.0) * minf(beat * 500.0, 1.0)
+		var snare = 0.0
+		if beat_index % 2 == 1:
+			snare = (noise * 0.75 + sin(TAU * 165.0 * beat) * 0.25) * exp(-beat * 23.0) * minf(beat * 500.0, 1.0)
+		var hat = high_noise * exp(-eighth * (44.0 if eighth_index % 2 == 0 else 23.0)) * minf(eighth * 500.0, 1.0)
+		var bass_phase = TAU * root * eighth
+		var bass = (sin(bass_phase) * 0.65 + sin(bass_phase * 2.0) * 0.23 + sin(bass_phase * 3.0) * 0.12) * exp(-eighth * 5.0) * minf(eighth * 150.0, 1.0)
+		var lead_hz = root * 4.0 * pow(2.0, float(riffs[eighth_index % riffs.size()]) / 12.0)
+		var lead_phase = TAU * lead_hz * eighth
+		var lead = (sin(lead_phase) + 0.28 * sin(lead_phase * 2.0) + 0.13 * sin(lead_phase * 3.0)) * exp(-eighth * 9.0) * minf(eighth * 120.0, 1.0)
+		var v = kick * 0.42 + snare * 0.19 + hat * 0.12 + bass * 0.39 + lead * 0.18
+		# Taper at the loop boundary to avoid a sample discontinuity.
+		var edge = minf(1.0, minf(float(i), float(count - 1 - i)) / 80.0)
+		bytes.encode_s16(i * 2, int(tanh(v * 1.2) * edge * 30000.0))
+	factory_music = make_stream(bytes, true)
+	return factory_music
 
 func cue(key: String) -> void:
 	if not clips.has(key):
