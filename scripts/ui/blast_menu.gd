@@ -149,22 +149,61 @@ func add_thumbnail(parent: Control, laboratory: bool, height: float) -> void:
 		thumb.texture = ImageTexture.create_from_image(img)
 	parent.add_child(thumb)
 
+func mission_art(parent: Control, laboratory: bool) -> void:
+	# Original perspective illustration: industrial corridor / future laboratory.
+	var accent = "#58D5D4" if laboratory else "#F4B54B"
+	var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#101B29"/><stop offset="1" stop-color="#334455"/></linearGradient><radialGradient id="glow"><stop stop-color="'+accent+'" stop-opacity=".45"/><stop offset="1" stop-color="#172432" stop-opacity="0"/></radialGradient></defs><rect width="720" height="240" fill="#101923"/><path d="M0 0H720L420 85H300Z" fill="#233343"/><path d="M0 240H720L420 145H300Z" fill="#384858"/><path d="M0 0L300 85V145L0 240Z" fill="#263747"/><path d="M720 0L420 85V145L720 240Z" fill="#263747"/><rect x="300" y="85" width="120" height="60" fill="#101923" stroke="'+accent+'" stroke-width="3"/>'
+	for i in range(5):
+		var k = float(i)/5.0
+		var x = lerpf(18,276,k)
+		var y = lerpf(8,78,k)
+		var h = lerpf(222,74,k)
+		svg += '<path d="M%f %fV%fM%f %fV%f" stroke="#566A7B" stroke-width="%f"/>' % [x,y,y+h,720-x,y,y+h,lerpf(12,3,k)]
+		svg += '<path d="M%f %fV%fM%f %fV%f" stroke="%s" stroke-width="3"/>' % [x+8,y+8,y+h-8,712-x,y+8,y+h-8,accent]
+	for i in range(7):
+		var x = 50+i*103
+		svg += '<path d="M%d 240L360 145" stroke="#657787" stroke-opacity=".6"/>' % x
+	svg += '<ellipse cx="360" cy="118" rx="215" ry="115" fill="url(#glow)"/><path d="M0 230H720" stroke="'+accent+'" stroke-width="5" stroke-dasharray="27 17"/><path d="M0 0H720V240H0Z" fill="none" stroke="#607587" stroke-width="2"/></svg>'
+	var img = Image.new()
+	var art = TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.custom_minimum_size.y = 146 if not laboratory else 80
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if img.load_svg_from_string(svg) == OK:
+		art.texture = ImageTexture.create_from_image(img)
+	parent.add_child(art)
+
 func show_levels() -> void:
 	clear_page()
-	heading("SELEÇÃO DE FASES", 30, GOLD)
+	heading("OPERAÇÃO BLAST GRID", 14, MUTED)
+	heading("SELEÇÃO DE MISSÕES", 30, GOLD)
 	var cfg = Progress.load_data()
 	var completed = bool(cfg.get_value("factory", "completed", false))
 	var stars = clampi(int(cfg.get_value("factory", "stars", 0)), 0, 3)
-	var first = visual_card(start_factory, 220, true)
-	add_thumbnail(first, false, 86)
-	first.add_child(make_label("01  /  FÁBRICA INDUSTRIAL", 20))
-	first.add_child(make_label("★".repeat(stars) + "☆".repeat(3-stars) + "   |   %06d" % int(cfg.get_value("factory", "score", 0)), 18, GOLD))
+	var panel = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel",style_box(Color("#172633"),GOLD,2))
+	content.add_child(panel)
+	var first = VBoxContainer.new()
+	first.add_theme_constant_override("separation",5)
+	panel.add_child(first)
+	mission_art(first,false)
+	first.add_child(make_label("SETOR 01  /  AMEAÇA CRÍTICA", 13, GOLD))
+	first.add_child(make_label("FÁBRICA INDUSTRIAL", 25))
+	var objective = make_label("Elimine os seis robôs. Sobreviva ao COLOSSUS X-01.", 15, MUTED)
+	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	first.add_child(objective)
+	first.add_child(make_label("★".repeat(stars) + "☆".repeat(3-stars) + "   |   %06d" % int(cfg.get_value("factory", "score", 0)), 19, GOLD))
 	var best = float(cfg.get_value("factory", "time", 0.0))
 	var best_text = "%02d:%02d" % [floori(best / 60.0), int(best) % 60] if completed else "--:--"
 	first.add_child(make_label("MELHOR TEMPO  /  " + best_text, 14, MUTED))
-	first.add_child(make_label("REJOGAR  ›" if completed else "INICIAR FASE  ›", 16, GOLD))
-	var next = visual_card(func(): pass, 142, false, true)
-	add_thumbnail(next, true, 68)
+	first.add_child(make_button("REJOGAR MISSÃO  ›" if completed else "INICIAR MISSÃO  ›",start_factory,false,true))
+	var locked = PanelContainer.new()
+	locked.add_theme_stylebox_override("panel",style_box(Color("#141F29"),Color("#42656C")))
+	content.add_child(locked)
+	var next = VBoxContainer.new()
+	locked.add_child(next)
+	mission_art(next,true)
 	next.add_child(make_label("02  /  LABORATÓRIO SECRETO", 18, MUTED))
 	next.add_child(make_label("BLOQUEADO • EM DESENVOLVIMENTO", 13, MUTED))
 	action("VOLTAR", show_home)
@@ -292,7 +331,7 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	var instructions = [
 		"Use WASD ou as setas para caminhar. No celular, mova o controle circular.",
 		"Segure SHIFT e uma direção para correr. No celular, use CORRER junto do controle circular.",
-		"Aperte ESPAÇO ou toque em BOMBA. Você tem dois segundos para sair da linha da explosão. Afaste-se ou proteja-se atrás de uma parede.",
+		"Aperte ESPAÇO ou toque em BOMBA. Você tem dois segundos para sair da cruz de fogo. Mude de direção antes da explosão.",
 		"Aperte Q enquanto se movimenta, ou toque em NITRO com uma direção. O impulso dura dois segundos e precisa recarregar.",
 		"Cubo laranja: +1 alcance. Cubo azul: +1 bomba. Frango: +1 vida. Caminhe sobre o item para coletar.",
 		"Elimine os seis robôs e depois o COLOSSUS. Vá até a saída quando ficar verde. ESC ou PAUSA interrompe a partida."
@@ -311,12 +350,33 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	nav.add_theme_constant_override("separation", 6)
 	content.add_child(nav)
 	var back = make_button("ANTERIOR", func(): show_tutorial(before_run, lesson-1), lesson==0)
-	var replay = make_button("REPETIR", demo.replay)
-	var forward = make_button("PRÓXIMO", func(): show_tutorial(before_run, lesson+1), lesson==5, true)
+	var replay = make_button("REPETIR", func(): show_tutorial(before_run, lesson))
+	var forward = make_button("PRÓXIMO", func(): show_tutorial(before_run, lesson+1), true, true)
 	for button in [back,replay,forward]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 13)
 		nav.add_child(button)
+	demo.lesson_completed.connect(func(): forward.disabled = lesson==5)
+	for button in [back,replay,forward]:
+		button.focus_mode = Control.FOCUS_NONE
+	# On-screen controls also work with mouse; run is a toggle for one-finger use.
+	var controls = HBoxContainer.new()
+	content.add_child(controls)
+	for entry in [["←","left"],["↑","up"],["↓","down"],["→","right"],["CORRER","run"],["BOMBA","bomb"],["NITRO","nitro"]]:
+		var key = String(entry[1])
+		var control = Button.new()
+		control.text = entry[0]
+		control.focus_mode = Control.FOCUS_NONE
+		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		control.custom_minimum_size.y = 38
+		control.add_theme_font_size_override("font_size", 11)
+		if key == "run" or key == "nitro":
+			control.toggle_mode = true
+			control.toggled.connect(func(value: bool): demo.set_touch(key,value))
+		else:
+			control.button_down.connect(func(): demo.set_touch(key,true))
+			control.button_up.connect(func(): demo.set_touch(key,false))
+		controls.add_child(control)
 	if before_run:
 		var skip = CheckButton.new()
 		skip.text = "Não mostrar nas próximas partidas"
