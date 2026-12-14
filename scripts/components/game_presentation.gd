@@ -4,6 +4,7 @@ const Progress = preload("res://scripts/components/game_progress.gd")
 const TouchUI = preload("res://scripts/ui/touch_controls.gd")
 const RATE = 16000
 static var factory_music: AudioStreamWAV
+static var boss_music: AudioStreamWAV
 var clips: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var music: AudioStreamPlayer
@@ -15,14 +16,18 @@ func _ready() -> void:
 	if bool(Progress.setting("sfx", true)):
 		for spec in [["place", 0.12, 440.0, 180.0, 0.0], ["blast", 0.40, 110.0, 35.0, 0.75], ["pickup", 0.18, 500.0, 980.0, 0.0], ["damage", 0.23, 190.0, 65.0, 0.25], ["robot", 0.46, 210.0, 45.0, 0.58], ["robot_hunter", 0.58, 330.0, 40.0, 0.62], ["robot_titan", 0.80, 105.0, 30.0, 0.62], ["shot", 0.15, 720.0, 140.0, 0.10], ["win", 0.65, 330.0, 880.0, 0.0]]:
 			clips[spec[0]] = synth_effect(float(spec[1]), float(spec[2]), float(spec[3]), float(spec[4]))
-		for i in range(6):
+		for spec in [["boss_charge",0.85,95.0,680.0,0.10],["boss_cannon",0.42,760.0,48.0,0.38],["boss_impact",0.70,92.0,28.0,0.52],["boss_arrival",1.1,180.0,45.0,0.23],["boss_hit",0.18,240.0,85.0,0.40]]:
+			clips[spec[0]] = synth_effect(float(spec[1]),float(spec[2]),float(spec[3]),float(spec[4]))
+		for i in range(8):
 			var voice = AudioStreamPlayer.new()
 			voice.volume_db = -13.0
 			add_child(voice)
 			voices.append(voice)
 	if bool(Progress.setting("music", true)):
 		music = AudioStreamPlayer.new()
-		music.stream = synth_music()
+		music.stream = synth_music(false)
+		# Cache the separate final battle theme before the fight.
+		boss_music = synth_music(true)
 		music.volume_db = -10.0
 		add_child(music)
 		music.play()
@@ -63,45 +68,69 @@ func synth_effect(duration: float, start_hz: float, end_hz: float, noise: float)
 		bytes.encode_s16(i * 2, int(clampf(value, -1.0, 1.0) * 23000.0))
 	return make_stream(bytes)
 
-func synth_music() -> AudioStreamWAV:
-	# Original cinematic suspense score: 80 BPM, eight bars (24 seconds).
-	# Low drones, muted heartbeat percussion and dissonant industrial textures.
-	if is_instance_valid(factory_music):
+func synth_music(boss: bool = false) -> AudioStreamWAV:
+	# Two original, beat-aligned minor-key action tracks. No external music.
+	if boss and is_instance_valid(boss_music):
+		return boss_music
+	if not boss and is_instance_valid(factory_music):
 		return factory_music
-	var roots: Array[float] = [55.0, 55.0, 58.2705, 55.0, 43.6535, 43.6535, 41.2034, 55.0]
+	var bpm = 150.0 if boss else 120.0
+	var beat_samples = roundi(RATE*60.0/bpm)
+	var sixteenth_samples = int(beat_samples/4)
+	var count = beat_samples*32
+	var roots = [45,45,41,43,45,48,41,40] if boss else [45,45,48,43,41,41,43,40]
+	var bass_riff = [0,0,0,12,0,7,0,0,0,0,12,0,7,0,0,3] if boss else [0,0,7,0,0,0,12,0,0,0,7,0,0,3,7,0]
 	var rng = RandomNumberGenerator.new()
-	rng.seed = 4801
-	var count = RATE * 24
+	rng.seed = 9102 if boss else 4201
 	var bytes = PackedByteArray()
-	bytes.resize(count * 2)
-	var noise_low = 0.0
+	bytes.resize(count*2)
+	var previous_noise = 0.0
+	var bass_phase = 0.0
+	var brass_phase = 0.0
 	for i in range(count):
-		var t = float(i) / RATE
-		var bar_index = floori(t / 3.0)
-		var bar_time = fposmod(t, 3.0)
-		var beat = fposmod(t, 0.75)
-		var beat_index = floori(t / 0.75)
-		var root = roots[bar_index]
-		var prev_root = roots[posmod(bar_index - 1, roots.size())]
-		var blend = smoothstep(0.0, 0.65, bar_time)
-		var current = sin(TAU * root * t) * 0.60 + sin(TAU * root * 2.0 * t) * 0.20 + sin(TAU * root * 2.013 * t) * 0.14
-		var previous = sin(TAU * prev_root * t) * 0.60 + sin(TAU * prev_root * 2.0 * t) * 0.20 + sin(TAU * prev_root * 2.013 * t) * 0.14
-		var drone = lerpf(previous, current, blend)
-		var tension = sin(TAU * 116.541 * t) * 0.54 + sin(TAU * 155.563 * t) * 0.24 + sin(TAU * 117.2 * t) * 0.22
-		var swell = 0.3 + 0.7 * pow(sin(PI * bar_time / 3.0), 2.0)
-		var pulse = sin(TAU * (49.0 * beat + 2.2 * (1.0 - exp(-beat * 32.0)))) * exp(-beat * 12.0) * minf(beat * 140.0, 1.0)
-		var heartbeat = pulse * (1.0 if beat_index % 4 == 0 else (0.58 if beat_index % 4 == 1 else 0.12))
-		var noise = rng.randf_range(-1.0, 1.0)
-		noise_low = lerpf(noise_low, noise, 0.025)
-		var atmosphere = noise_low * (0.35 + 0.65 * swell)
-		var metallic = sin(TAU * 223.0 * beat) * sin(TAU * 317.0 * beat) * exp(-beat * 8.0) * minf(beat * 100.0, 1.0)
-		if beat_index % 8 != 6:
-			metallic = 0.0
-		var v = drone * 0.42 + tension * swell * 0.19 + heartbeat * 0.40 + atmosphere * 0.32 + metallic * 0.09
-		var edge = minf(1.0, minf(float(i), float(count - 1 - i)) / 2400.0)
-		bytes.encode_s16(i * 2, int(tanh(v * 1.15) * edge * 30000.0))
-	factory_music = make_stream(bytes, true)
-	return factory_music
+		var beat_index = int(i/beat_samples)
+		var bar = int(beat_index/4)
+		var beat = float(i%beat_samples)/RATE
+		var step = int(i/sixteenth_samples)
+		var tick = float(i%sixteenth_samples)/RATE
+		var root = 440.0*pow(2.0,(float(roots[bar])-69.0)/12.0)
+		var noise = rng.randf_range(-1.0,1.0)
+		var high_noise = (noise-previous_noise)*0.5
+		previous_noise = noise
+		var kick = sin(TAU*(48.0*beat+2.8*(1.0-exp(-beat*42.0))))*exp(-beat*15.0)*minf(beat*400.0,1.0)
+		var snare = 0.0
+		if beat_index%2==1:
+			snare = (noise*0.74+sin(TAU*175.0*beat)*0.26)*exp(-beat*20.0)*minf(beat*500.0,1.0)
+		var hat = high_noise*exp(-tick*(35.0 if step%2==0 else 57.0))*minf(tick*500.0,1.0)
+		var bass_hz = root*0.5*pow(2.0,float(bass_riff[step%16])/12.0)
+		bass_phase = fposmod(bass_phase+TAU*bass_hz/RATE,TAU)
+		var bass = (sin(bass_phase)*0.62+sin(bass_phase*2.0)*0.24+sin(bass_phase*3.0)*0.14)*minf(tick*140.0,1.0)*exp(-tick*6.0)
+		var third = 3.0 if roots[bar] == 45 or roots[bar] == 40 else 4.0
+		var chord = sin(TAU*root*2.0*i/RATE)*0.45+sin(TAU*root*2.0*pow(2.0,third/12.0)*i/RATE)*0.25+sin(TAU*root*3.0*i/RATE)*0.30
+		var stab = minf(beat*35.0,1.0)*exp(-beat*(7.0 if boss else 10.0))
+		var melody_note = [0,7,3,10,0,7,5,3][int(beat_index/2)%8]
+		var lead_hz = root*2.0*pow(2.0,float(melody_note)/12.0)
+		brass_phase = fposmod(brass_phase+TAU*lead_hz/RATE,TAU)
+		var brass = (sin(brass_phase)+0.38*sin(brass_phase*2.0)+0.18*sin(brass_phase*3.0))*stab
+		var accent = 1.0 if beat_index%4==0 or beat_index%4==2 else 0.48
+		var v = kick*0.37+snare*0.24+hat*0.15+bass*0.34+chord*stab*accent*(0.28 if boss else 0.18)+brass*accent*(0.23 if boss else 0.13)
+		var edge = minf(1.0,minf(float(i),float(count-1-i))/120.0)
+		bytes.encode_s16(i*2,int(tanh(v*1.25)*edge*30000.0))
+	var track = make_stream(bytes,true)
+	if boss:
+		boss_music = track
+	else:
+		factory_music = track
+	return track
+
+func start_boss_music() -> void:
+	if not is_instance_valid(music):
+		return
+	music.stop()
+	music.stream = synth_music(true)
+	music.pitch_scale = 1.0
+	music.volume_db = -8.0
+	music.play()
 
 func cue(key: String) -> void:
 	if not clips.has(key):
@@ -109,6 +138,7 @@ func cue(key: String) -> void:
 	for voice in voices:
 		if not voice.playing:
 			voice.stream = clips[key]
+			voice.volume_db = -7.0 if key.begins_with("boss_") else -13.0
 			voice.play()
 			return
 
