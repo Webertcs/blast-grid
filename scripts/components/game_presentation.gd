@@ -25,9 +25,7 @@ func _ready() -> void:
 			voices.append(voice)
 	if bool(Progress.setting("music", true)):
 		music = AudioStreamPlayer.new()
-		music.stream = synth_music(false)
-		# Cache the separate final battle theme before the fight.
-		boss_music = synth_music(true)
+		music.stream = load_music(false)
 		music.volume_db = -10.0
 		add_child(music)
 		music.play()
@@ -123,11 +121,34 @@ func synth_music(boss: bool = false) -> AudioStreamWAV:
 		factory_music = track
 	return track
 
+func load_music(boss: bool) -> AudioStream:
+	var stem = "res://assets/audio/music/" + ("boss" if boss else "factory")
+	for extension in [".ogg", ".mp3", ".wav"]:
+		var path = stem + extension
+		if not ResourceLoader.exists(path):
+			continue
+		var track = load(path) as AudioStream
+		if track == null:
+			continue
+		track = track.duplicate() as AudioStream
+		if track is AudioStreamOggVorbis:
+			track.loop = true
+		elif track is AudioStreamMP3:
+			track.loop = true
+		elif track is AudioStreamWAV:
+			track.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			track.loop_begin = 0
+			track.loop_end = roundi(track.get_length() * track.mix_rate)
+		print("EXTERNAL MUSIC READY: ", path)
+		return track
+	print("EXTERNAL MUSIC NOT FOUND: ", stem, " (using original fallback)")
+	return synth_music(boss)
+
 func start_boss_music() -> void:
 	if not is_instance_valid(music):
 		return
 	music.stop()
-	music.stream = synth_music(true)
+	music.stream = load_music(true)
 	music.pitch_scale = 1.0
 	music.volume_db = -8.0
 	music.play()
