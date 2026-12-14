@@ -142,6 +142,7 @@ func _physics_process(delta: float) -> void:
     if attack_left > 0:
         attack_left -= delta
         velocity = Vector3.ZERO
+        move_and_slide()
         if attack_left > 0:
             ring_material.albedo_color.a = 0.35+0.55*absf(sin(attack_left*13.0))
             return
@@ -149,9 +150,9 @@ func _physics_process(delta: float) -> void:
         cooldown = 2.2 if armor <= 4 else 3.5
         # A pillar/wall can shield the player from this fictional energy pulse.
         if horizontal_distance() < ATTACK_RADIUS and is_instance_valid(target):
-            var from = global_position+Vector3(0,0.15,0)
-            var to = target.global_position+Vector3(0,0.7,0)
-            var query = PhysicsRayQueryParameters3D.create(from,to,1,[get_rid()])
+            var origin = global_position+Vector3(0,0.15,0)
+            var destination = target.global_position+Vector3(0,0.7,0)
+            var query = PhysicsRayQueryParameters3D.create(origin,destination,1,[get_rid()])
             var hit = get_world_3d().direct_space_state.intersect_ray(query)
             if hit.is_empty() or hit.get("collider") == target:
                 get_parent().call("receive_damage")
