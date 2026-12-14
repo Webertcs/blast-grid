@@ -29,6 +29,7 @@ var sentinel_cooldown: float = 1.5
 var sentinel_charge_left: float = 0.0
 var sentinel_aim: Vector3 = Vector3.ZERO
 var sentinel_warning: Label3D
+var charging_sentinel: CharacterBody3D
 
 var sentinel_shot: MeshInstance3D
 var sentinel_shot_direction: Vector3 = Vector3.ZERO
@@ -703,28 +704,29 @@ func queue_bomb_explosion(bomb: MeshInstance3D) -> void:
 
 
 func spawn_sentinels() -> void:
+	# Six distinct, open grid cells; leave the ASH spawn and exit clear.
 	var positions: Array[Vector3] = [
 		Vector3(-10.85, 0.55, -4.65),
 		Vector3(4.65, 0.55, -10.85),
-		Vector3(10.85, 0.55, 4.65)
+		Vector3(10.85, 0.55, 4.65),
+		Vector3(10.85, 0.55, -4.65),
+		Vector3(-4.65, 0.55, -1.55),
+		Vector3(4.65, 0.55, 10.85)
 	]
-
-	for spawn_position in positions:
+	for i in range(positions.size()):
 		var robot: CharacterBody3D
-		if spawn_position == positions[1]:
-			robot = preload("res://scripts/enemies/hunter.gd").new()
-			robot.set("target", ash)
-		elif spawn_position == positions[2]:
-			robot = preload("res://scripts/enemies/titan.gd").new()
-		else:
-			robot = preload("res://scripts/enemies/sentinel.gd").new()
-
-		robot.position = spawn_position
+		match i % 3:
+			1:
+				robot = preload("res://scripts/enemies/hunter.gd").new()
+				robot.set("target", ash)
+			2:
+				robot = preload("res://scripts/enemies/titan.gd").new()
+			_:
+				robot = preload("res://scripts/enemies/sentinel.gd").new()
+		robot.position = positions[i]
 		add_child(robot)
 		sentinels.append(robot)
-
-	print("SENTINELS READY: ", sentinels.size())
-
+	print("ROBOTS READY: ", sentinels.size(), " (2 SENTINEL / 2 HUNTER / 2 TITAN)")
 
 func update_sentinels() -> void:
 	for i in range(sentinels.size() - 1, -1, -1):
@@ -1325,104 +1327,84 @@ func find_blast_obstacle(
 
 func update_sentinel_weapon(delta: float) -> void:
 	update_sentinel_projectile(delta)
-
 	if game_over:
 		return
+	sentinel_cooldown = maxf(sentinel_cooldown - delta, 0.0)
 
-	sentinel_cooldown = maxf(
-		sentinel_cooldown - delta, 0.0
-	)
-
-	var shooter: CharacterBody3D = null
-
-	for robot in sentinels:
-		if not is_instance_valid(robot):
-			continue
-
-		if robot.is_queued_for_deletion():
-			continue
-
-		if robot.get_script().resource_path == "res://scripts/enemies/sentinel.gd":
-			shooter = robot
-			break
-
-	if shooter == null:
-		sentinel_charge_left = 0.0
-		remove_sentinel_warning()
-		return
-
+	# Keep the same robot during its wind-up. Never transfer a charged shot
+	# to another robot if the original shooter is destroyed.
 	if sentinel_charge_left > 0.0:
+		if not is_instance_valid(charging_sentinel) or charging_sentinel.is_queued_for_deletion():
+			sentinel_charge_left = 0.0
+			remove_sentinel_warning()
+			charging_sentinel = null
+			return
 		sentinel_charge_left -= delta
-
 		if is_instance_valid(sentinel_warning):
-			sentinel_warning.visible = (
-				fmod(sentinel_charge_left, 0.2) < 0.12
-			)
-
+			sentinel_warning.visible = fmod(sentinel_charge_left, 0.2) < 0.12
 		if sentinel_charge_left <= 0.0:
 			remove_sentinel_warning()
-			fire_sentinel_projectile(shooter)
+			fire_sentinel_projectile(charging_sentinel)
 			sentinel_cooldown = SENTINEL_SHOT_COOLDOWN
-			shooter.set_physics_process(true)
-
+			charging_sentinel.set_physics_process(true)
+			charging_sentinel = null
 		return
 
 	if sentinel_cooldown > 0.0:
 		return
 
+	# Both Sentinels can fire; use a shared cooldown to keep the six-enemy
+	# encounter fair and retain the existing single-projectile system.
+	var shooter: CharacterBody3D = null
+	var best_distance = INF
+	var best_aim = Vector3.ZERO
+	for robot in sentinels:
+		if not is_instance_valid(robot) or robot.is_queued_for_deletion():
+			continue
+		if robot.get_script().resource_path != "res://scripts/enemies/sentinel.gd":
+			continue
+		var aim = sentinel_target_direction(robot)
+		if aim == Vector3.ZERO:
+			continue
+		var distance = robot.global_position.distance_squared_to(ash.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			shooter = robot
+			best_aim = aim
+
+	if shooter == null:
+		return
+	charging_sentinel = shooter
+	sentinel_aim = best_aim
+	sentinel_charge_left = SENTINEL_CHARGE_TIME
+	shooter.velocity = Vector3.ZERO
+	shooter.set_physics_process(false)
+	var visual = shooter.get("visual_model") as Node3D
+	if is_instance_valid(visual):
+		visual.rotation.y = atan2(best_aim.x, best_aim.z)
+	create_sentinel_warning(shooter)
+	print("SENTINEL: TARGET LOCKED!")
+
+func sentinel_target_direction(shooter: CharacterBody3D) -> Vector3:
 	var origin = shooter.global_position
 	origin.y = 0.45
-
 	var offset = ash.global_position - origin
 	offset.y = 0.0
-
-	if offset.length() < 1.2:
-		return
-
-	if offset.length() > SENTINEL_SHOT_RANGE:
-		return
-
+	if offset.length() < 1.2 or offset.length() > SENTINEL_SHOT_RANGE:
+		return Vector3.ZERO
 	var aim: Vector3
-
 	if absf(offset.x) >= absf(offset.z):
 		if absf(offset.z) > 0.30:
-			return
-
+			return Vector3.ZERO
 		aim = Vector3.RIGHT if offset.x > 0.0 else Vector3.LEFT
 	else:
 		if absf(offset.x) > 0.30:
-			return
-
+			return Vector3.ZERO
 		aim = Vector3.BACK if offset.z > 0.0 else Vector3.FORWARD
-
-	var target_distance = offset.dot(aim)
-
-	var hit = sentinel_ray(
-		origin,
-		origin + aim * (target_distance + 0.1)
-	)
-
-	if hit.is_empty():
-		return
-
-	if hit.get("collider") != ash:
-		return
-
-	sentinel_aim = aim
-	sentinel_charge_left = SENTINEL_CHARGE_TIME
-
-	shooter.velocity = Vector3.ZERO
-	shooter.set_physics_process(false)
-
-	var visual = shooter.get("visual_model") as Node3D
-
-	if is_instance_valid(visual):
-		visual.rotation.y = atan2(aim.x, aim.z)
-
-	create_sentinel_warning(shooter)
-
-	print("SENTINEL: TARGET LOCKED!")
-
+	var hit = sentinel_ray(origin, origin + aim * (offset.dot(aim) + 0.1))
+	if hit.is_empty() or hit.get("collider") != ash:
+		return Vector3.ZERO
+	return aim
 
 func sentinel_ray(
 	origin: Vector3,
@@ -1569,5 +1551,8 @@ func remove_sentinel_projectile() -> void:
 
 func clear_sentinel_weapon() -> void:
 	sentinel_charge_left = 0.0
+	if is_instance_valid(charging_sentinel) and not charging_sentinel.is_queued_for_deletion():
+		charging_sentinel.set_physics_process(true)
+	charging_sentinel = null
 	remove_sentinel_warning()
 	remove_sentinel_projectile()
