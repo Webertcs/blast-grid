@@ -8,6 +8,7 @@ var flash_left = 0.0
 var nitro_left = 0.0
 var nitro_was_down = false
 var bomb_was_down = false
+var bomb_requested = false
 var touch_keys: Dictionary = {}
 var message = ""
 var step: int = 0
@@ -153,6 +154,8 @@ func fitted_asset(parent: Node3D, path: String, height: float, width: float) -> 
 
 func set_touch(key: String, down: bool) -> void:
 	touch_keys[key] = down
+	if key == "bomb" and down:
+		bomb_requested = true
 
 func pressed(key: String, physical: int) -> bool:
 	return bool(touch_keys.get(key,false)) or Input.is_physical_key_pressed(physical)
@@ -196,7 +199,7 @@ func _process(delta: float) -> void:
 	var running = pressed("run",KEY_SHIFT)
 	var nitro_down = pressed("nitro",KEY_Q)
 	var bomb_down = pressed("bomb",KEY_SPACE)
-	if step == 3 and not completed and nitro_down and not nitro_was_down and heading != Vector3.ZERO:
+	if step == 3 and not completed and nitro_left <= 0.0 and nitro_down and (not nitro_was_down or bool(touch_keys.get("nitro",false))) and heading != Vector3.ZERO:
 		nitro_left = 2.0
 	nitro_was_down = nitro_down
 	var speed = 10.0 if nitro_left > 0.0 else (6.0 if running else 3.5)
@@ -218,7 +221,7 @@ func _process(delta: float) -> void:
 				if distance_done >= (1.5 if step == 3 else 2.0):
 					complete_lesson()
 			2:
-				if bomb_down and not bomb_was_down and fuse < 0.0 and flash_left <= 0.0:
+				if ((bomb_down and not bomb_was_down) or bomb_requested) and fuse < 0.0 and flash_left <= 0.0:
 					bomb.position = actor.position
 					flame.position = bomb.position
 					bomb.show()
@@ -253,6 +256,7 @@ func _process(delta: float) -> void:
 			5:
 				if Vector2(at.x,at.z).distance_to(Vector2(exit_pad.position.x,exit_pad.position.z)) < 0.5:
 					complete_lesson()
+	bomb_requested = false
 	bomb_was_down = bomb_down
 	nitro_left = maxf(0.0,nitro_left-delta)
 	if flash_left > 0.0:
