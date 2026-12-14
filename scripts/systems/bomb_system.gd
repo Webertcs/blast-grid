@@ -37,6 +37,7 @@ var sentinel_shot_remaining: float = 0.0
 
 
 var exit_unlocked: bool = false
+var boss_spawned: bool = false
 var level_completed: bool = false
 var exit_material: StandardMaterial3D
 var mission_time: float = 0.0
@@ -46,7 +47,7 @@ const SCORE_PICKUP = 100
 const SCORE_SENTINEL = 300
 const SCORE_VICTORY = 500
 const SCORE_LIFE = 200
-const TARGET_TIME = 120
+const TARGET_TIME = 240
 
 var score: int = 0
 var stars: int = 0
@@ -556,6 +557,8 @@ func finish_game() -> void:
 		if is_instance_valid(robot):
 			robot.set_physics_process(false)
 			robot.velocity = Vector3.ZERO
+			if robot.is_in_group("colossus"):
+				robot.call("clear_attack")
 	game_over = true
 	ash.velocity = Vector3.ZERO
 	ash.set_physics_process(false)
@@ -746,15 +749,19 @@ func update_sentinels() -> void:
 
 			update_upgrade_hud()
 
-			add_score(800 if robot.is_in_group("titans") else (500 if robot.is_in_group("hunters") else SCORE_SENTINEL))
-			print("TITAN DESTROYED!" if robot.is_in_group("titans") else ("HUNTER DESTROYED!" if robot.is_in_group("hunters") else "SENTINEL DESTROYED!"))
+			if robot.is_in_group("colossus"):
+				add_score(2500)
+				print("COLOSSUS DEFEATED!")
+			else:
+				add_score(800 if robot.is_in_group("titans") else (500 if robot.is_in_group("hunters") else SCORE_SENTINEL))
+				print("TITAN DESTROYED!" if robot.is_in_group("titans") else ("HUNTER DESTROYED!" if robot.is_in_group("hunters") else "SENTINEL DESTROYED!"))
 			continue
 
 	for robot in sentinels:
 		var distance = robot.global_position - ash.global_position
 		distance.y = 0.0
 
-		if distance.length() < 0.95:
+		if distance.length() < (1.05 if robot.is_in_group("colossus") else 0.95):
 			receive_damage()
 
 			if game_over:
@@ -781,7 +788,11 @@ func check_level_victory() -> void:
 	if game_over or level_completed:
 		return
 
-	if not exit_unlocked and sentinels.is_empty():
+	if not boss_spawned and sentinels.is_empty():
+		spawn_colossus()
+		return
+
+	if boss_spawned and not exit_unlocked and sentinels.is_empty():
 		exit_unlocked = true
 		set_exit_color(Color("#21D98A"))
 
@@ -796,6 +807,31 @@ func check_level_victory() -> void:
 		if absf(position_on_map.z + 10.85) <= 0.65:
 			finish_level()
 
+
+func spawn_colossus() -> void:
+	boss_spawned = true
+	clear_sentinel_weapon()
+	var boss = preload("res://scripts/enemies/colossus.gd").new()
+	var choices: Array[Vector3] = [
+		Vector3(-10.85,0.55,-10.85), Vector3(10.85,0.55,-10.85),
+		Vector3(10.85,0.55,10.85), Vector3(-10.85,0.55,10.85)
+	]
+	var best = choices[0]
+	var best_distance = -1.0
+	for point in choices:
+		var distance = point.distance_squared_to(ash.global_position)
+		if distance > best_distance:
+			best = point
+			best_distance = distance
+	boss.position = best
+	boss.target = ash
+	add_child(boss)
+	sentinels.append(boss)
+	update_upgrade_hud()
+	presentation.cue("robot_titan")
+	if is_instance_valid(presentation.music):
+		presentation.music.pitch_scale = 1.12
+	print("BOSS ARRIVAL: COLOSSUS X-01")
 
 func finish_level() -> void:
 	clear_sentinel_weapon()
