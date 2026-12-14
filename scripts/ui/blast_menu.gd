@@ -102,7 +102,7 @@ func show_home() -> void:
 	add_thumbnail(content, false, 126)
 	action("JOGAR", show_levels, false, true)
 	action("PERSONAGENS", show_characters)
-	action("COMO JOGAR", func(): show_tutorial(false))
+	action("TUTORIAL", func(): show_tutorial(false))
 	action("CONFIGURAÇÕES", show_settings)
 	heading("WASD / SETAS   •   ESPAÇO   •   SHIFT   •   Q", 13, MUTED)
 	heading("ESC: PAUSA  •  Teclado e controles de toque", 13, MUTED)
@@ -286,34 +286,40 @@ func start_factory() -> void:
 func launch_factory() -> void:
 	get_tree().change_scene_to_file(Progress.FACTORY)
 
-func tutorial_card(title: String, body: String, accent: Color) -> void:
-	var panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", style_box(Color("#182733"), accent))
-	content.add_child(panel)
-	var column = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 3)
-	panel.add_child(column)
-	var label = make_label(title, 17, accent)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	column.add_child(label)
-	var description = make_label(body, 15)
-	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(description)
-
-func show_tutorial(before_run: bool) -> void:
+func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	clear_page()
-	heading("COMO JOGAR", 30, GOLD)
-	heading("MISSÃO 01 / FÁBRICA INDUSTRIAL", 15, MUTED)
-	tutorial_card("01  /  MOVIMENTE O ASH", "Use as setas ou WASD para andar. Segure SHIFT para correr. No celular, use o controle circular e o botão CORRER.", Color("#9BD7FF"))
-	tutorial_card("02  /  COLOQUE BOMBAS", "Aperte ESPAÇO ou toque em BOMBA. Afaste-se antes da explosão! Destrua as caixas amarelas e os robôs.", Color("#F4C64F"))
-	tutorial_card("03  /  PEGUE RECOMPENSAS", "Cubo laranja: aumenta o alcance. Cubo azul: aumenta a quantidade de bombas. Frango assado: recupera uma vida.", Color("#FFB454"))
-	tutorial_card("04  /  USE O NITRO", "Aperte Q ou toque em NITRO quando estiver pronto para ganhar velocidade por alguns segundos.", Color("#57E5A1"))
-	tutorial_card("05  /  COMPLETE A MISSÃO", "Derrote os seis robôs, desvie dos disparos e vá até a saída quando ela ficar verde. Você começa com três vidas.", Color("#C5ACFF"))
-	tutorial_card("06  /  PAUSA", "Aperte ESC ou toque em PAUSA para parar a partida e continuar quando quiser.", MUTED)
+	var titles = ["MOVIMENTO","CORRER","BOMBAS","NITRO","RECOMPENSAS","OBJETIVO"]
+	var instructions = [
+		"Use WASD ou as setas para caminhar. No celular, mova o controle circular.",
+		"Segure SHIFT e uma direção para correr. No celular, use CORRER junto do controle circular.",
+		"Aperte ESPAÇO ou toque em BOMBA. Você tem dois segundos para sair da linha da explosão. Afaste-se ou proteja-se atrás de uma parede.",
+		"Aperte Q enquanto se movimenta, ou toque em NITRO com uma direção. O impulso dura dois segundos e precisa recarregar.",
+		"Cubo laranja: +1 alcance. Cubo azul: +1 bomba. Frango: +1 vida. Caminhe sobre o item para coletar.",
+		"Elimine os seis robôs e depois o COLOSSUS. Vá até a saída quando ficar verde. ESC ou PAUSA interrompe a partida."
+	]
+	heading("TUTORIAL", 30, GOLD)
+	heading("APRENDA A JOGAR COM ASH  /  %02d DE 06" % (lesson+1), 14, MUTED)
+	heading(titles[lesson], 24, GOLD)
+	var demo = preload("res://scripts/ui/tutorial_demo.gd").new()
+	demo.step = lesson
+	content.add_child(demo)
+	var status = heading("", 14, Color("#9BD7FF"))
+	demo.caption = status
+	var description = heading(instructions[lesson], 16)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var nav = HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 6)
+	content.add_child(nav)
+	var back = make_button("ANTERIOR", func(): show_tutorial(before_run, lesson-1), lesson==0)
+	var replay = make_button("REPETIR", demo.replay)
+	var forward = make_button("PRÓXIMO", func(): show_tutorial(before_run, lesson+1), lesson==5, true)
+	for button in [back,replay,forward]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 13)
+		nav.add_child(button)
 	if before_run:
 		var skip = CheckButton.new()
-		skip.text = "Não mostrar antes das próximas partidas"
+		skip.text = "Não mostrar nas próximas partidas"
 		skip.button_pressed = not bool(Progress.setting("show_tutorial", true))
 		skip.toggled.connect(func(value: bool): Progress.save_setting("show_tutorial", not value))
 		content.add_child(skip)
@@ -322,4 +328,3 @@ func show_tutorial(before_run: bool) -> void:
 	else:
 		action("JOGAR", show_levels, false, true)
 		action("VOLTAR", show_home)
-
