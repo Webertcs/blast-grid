@@ -163,7 +163,7 @@ func update_hp() -> void:
         hp_bar.value = armor
         hp_label.text = "COLOSSUS X-01  |  %d/%d" % [armor,MAX_ARMOR]
         if armor <= 4:
-            hp_label.text += "  •  FÚRIA TOTAL"
+            hp_label.text += "  •  FULL RAGE"
         elif armor <= 8:
             hp_label.text += "  •  INFERNO"
 
@@ -530,14 +530,14 @@ func begin_attack(kind: int, offset: Vector3) -> void:
     if kind == 3:
         draw_inferno_warning()
         play_boss_sound("boss_ignite")
-        hp_label.text = "COLOSSUS  |  INFERNO — AFASTE-SE!"
+        hp_label.text = "COLOSSUS  |  INFERNO — STAY BACK!"
     elif kind == 1:
         show_beam(false)
-        hp_label.text = "COLOSSUS  |  CANHÃO DE ENERGIA!"
+        hp_label.text = "COLOSSUS  |  ENERGY CANNON!"
     else:
         ring.show()
         ring_material.albedo_color = Color(1,0.22,0.12,0.82)
-        hp_label.text = "COLOSSUS  |  ONDA DE IMPACTO!"
+        hp_label.text = "COLOSSUS  |  SHOCKWAVE!"
 
 func execute_attack() -> void:
     if attack_kind == 3:
@@ -549,7 +549,7 @@ func execute_attack() -> void:
         inferno_light.visible = not inferno_low
         if is_instance_valid(inferno_voice):
             inferno_voice.play()
-        hp_label.text = "COLOSSUS  |  INFERNO ATIVO!"
+        hp_label.text = "COLOSSUS  |  INFERNO ACTIVE!"
         return
     cooldown = 1.6 if combat_stage()==3 else 2.6
     flash_left = 0.30
