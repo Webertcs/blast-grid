@@ -543,7 +543,8 @@ func receive_damage() -> void:
 		return
 
 	lives -= 1
-	presentation.cue("damage")
+	if lives > 0:
+		presentation.cue("damage")
 	invulnerable_until = now + 1500
 
 	update_upgrade_hud()
