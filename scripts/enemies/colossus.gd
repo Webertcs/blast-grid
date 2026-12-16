@@ -11,6 +11,8 @@ const INFERNO_HALF_ANGLE = 0.38
 const INFERNO_DURATION = 2.1
 var inferno_left: float = 0.0
 var inferno_clock: float = 0.0
+var inferno_hit: bool = false
+var visual_reaches: Array[float] = []
 var inferno_root: Node3D
 var inferno_light: OmniLight3D
 var inferno_warning: MeshInstance3D
@@ -327,7 +329,8 @@ func draw_puffs(puffs: Array[Sprite3D], smoke: bool, embers: bool = false) -> vo
         var phase = fposmod(inferno_clock*(2.1 if smoke else (4.0 if embers else 2.8))+float(i)*0.618034,1.0)
         var spread = sin(float(i)*2.39996+inferno_clock*2.6)*INFERNO_HALF_ANGLE*phase
         var heading = aim.rotated(Vector3.UP,spread)
-        var lane = inferno_reach(heading)
+        var lane_index = clampi(roundi((spread/INFERNO_HALF_ANGLE+1.0)*6.0),0,12)
+        var lane = visual_reaches[lane_index]
         var distance = lerpf(0.38,INFERNO_RANGE,phase)
         if distance > lane or inferno_clock < phase*0.24:
             sprite.hide()
@@ -369,15 +372,22 @@ func update_inferno(delta: float) -> void:
         angle = rotate_toward(angle,desired,delta*0.70)
         aim = Vector3(sin(angle),0,cos(angle))
         visual_model.rotation.y = angle
+    visual_reaches.clear()
+    for i in range(13):
+        var ray_angle = lerpf(-INFERNO_HALF_ANGLE,INFERNO_HALF_ANGLE,float(i)/12.0)
+        visual_reaches.append(inferno_reach(aim.rotated(Vector3.UP,ray_angle)))
     draw_puffs(inferno_puffs,false)
     draw_puffs(inferno_smoke,true)
     draw_puffs(inferno_embers,false,true)
     inferno_light.position = aim*minf(1.8,inferno_reach(aim)*0.5)+Vector3(0,0.5,0)
     inferno_light.light_energy = 2.2+0.6*sin(inferno_clock*34.0)
     var distance = offset.length()
-    if distance > 0.01 and distance <= INFERNO_RANGE and aim.dot(offset.normalized()) >= cos(INFERNO_HALF_ANGLE):
+    if not inferno_hit and distance > 0.01 and distance <= INFERNO_RANGE and aim.dot(offset.normalized()) >= cos(INFERNO_HALF_ANGLE):
         if distance <= inferno_reach(offset.normalized())+0.02:
+            inferno_hit = true
             get_parent().call("receive_damage")
+            if inferno_left <= 0.0:
+                return
     if inferno_left <= 0.0:
         stop_inferno()
         cooldown = 1.55 if combat_stage()==3 else 2.3
@@ -436,6 +446,7 @@ func execute_attack() -> void:
     if attack_kind == 3:
         inferno_warning.hide()
         inferno_clock = 0.0
+        inferno_hit = false
         inferno_left = INFERNO_DURATION
         inferno_root.show()
         inferno_light.visible = not inferno_low
@@ -490,10 +501,11 @@ func _physics_process(delta: float) -> void:
     offset.y = 0.0
     var distance = offset.length()
     if cooldown <= 0.0 and flash_left <= 0.0:
-        if combat_stage() >= 2 and distance <= INFERNO_RANGE and distance > 0.1 and has_clear_path() and (attack_count%3!=1):
+        var want_flame = attack_count%2==0 if combat_stage()==2 else attack_count%3==0
+        if combat_stage() >= 2 and distance <= INFERNO_RANGE and distance > 0.1 and has_clear_path() and want_flame:
             begin_attack(3,offset)
             return
-        if combat_stage()==3 and distance < ATTACK_RADIUS and has_clear_path() and attack_count%2==0:
+        if combat_stage()==3 and distance < ATTACK_RADIUS and has_clear_path() and attack_count%3==1:
             begin_attack(2,offset)
             return
         if distance <= CANNON_RANGE and distance > 0.1 and has_clear_path():
