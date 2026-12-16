@@ -35,9 +35,9 @@ func _draw() -> void:
 	draw_circle(pad(), r, Color(0.07, 0.12, 0.18, 0.65))
 	draw_arc(pad(), r, 0.0, TAU, 48, Color("#9AAFC1"), 2.0, true)
 	draw_circle(pad() + direction * r * 0.62, r * 0.32, Color("#8DA8BD"))
-	draw_action(bomb_button(), r * 0.68, "BOMBA", Color("#FACC15"))
+	draw_action(bomb_button(), r * 0.68, "BOMB", Color("#FACC15"))
 	draw_action(nitro_button(), r * 0.57, "NITRO", Color("#57E5A1"))
-	draw_action(run_button(), r * 0.57, "CORRER", Color("#9AAFC1"))
+	draw_action(run_button(), r * 0.57, "RUN", Color("#9AAFC1"))
 
 func draw_action(at: Vector2, r: float, title: String, accent: Color) -> void:
 	draw_circle(at, r, Color(0.07, 0.12, 0.18, 0.78))
