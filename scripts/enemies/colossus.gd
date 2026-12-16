@@ -4,6 +4,25 @@ const MAX_ARMOR = 12
 const COLOSSUS_MODEL_YAW_DEGREES = 0.0
 const ATTACK_RADIUS = 2.7
 const CANNON_RANGE = 8.0
+const FireFX = preload("res://scripts/components/blast_flame.gd")
+const Progress = preload("res://scripts/components/game_progress.gd")
+const INFERNO_RANGE = 4.8
+const INFERNO_HALF_ANGLE = 0.38
+const INFERNO_DURATION = 2.1
+var inferno_left: float = 0.0
+var inferno_clock: float = 0.0
+var inferno_root: Node3D
+var inferno_light: OmniLight3D
+var inferno_warning: MeshInstance3D
+var inferno_puffs: Array[Sprite3D] = []
+var inferno_smoke: Array[Sprite3D] = []
+var inferno_embers: Array[Sprite3D] = []
+var inferno_low: bool = false
+var last_stage: int = 1
+var stage_light: OmniLight3D
+var fury_smoke: Array[Sprite3D] = []
+var fury_clock: float = 0.0
+var inferno_voice: AudioStreamPlayer
 var grid = AStarGrid2D.new()
 var waypoint: Vector3 = Vector3.INF
 var previous_cell = Vector2i(999,999)
@@ -59,6 +78,7 @@ func _ready() -> void:
     make_attack_ring()
     make_beam()
     make_hp_panel()
+    make_inferno()
     print("COLOSSUS READY! ARMOR: ", armor)
 
 func make_attack_ring() -> void:
@@ -131,8 +151,10 @@ func update_hp() -> void:
     if is_instance_valid(hp_bar):
         hp_bar.value = armor
         hp_label.text = "COLOSSUS X-01  |  %d/%d" % [armor,MAX_ARMOR]
-        if armor <= 6:
-            hp_label.text += "  •  FASE 2"
+        if armor <= 4:
+            hp_label.text += "  •  FÚRIA TOTAL"
+        elif armor <= 8:
+            hp_label.text += "  •  INFERNO"
 
 func receive_blast(source_id: int) -> bool:
     if received_blasts.has(source_id):
@@ -140,6 +162,10 @@ func receive_blast(source_id: int) -> bool:
     received_blasts[source_id] = true
     armor = maxi(0,armor-1)
     play_boss_sound("boss_hit")
+    if armor > 0 and combat_stage() != last_stage:
+        last_stage = combat_stage()
+        cooldown = minf(cooldown,0.5)
+        play_boss_sound("boss_stage")
     update_hp()
     return armor == 0
 
@@ -218,7 +244,165 @@ func show_beam(firing: bool) -> void:
     beam_mat.albedo_color = Color(1,0.78,0.25,0.95) if firing else Color(1,0.15,0.07,0.6)
     beam.show()
 
+func combat_stage() -> int:
+    return 3 if armor <= 4 else (2 if armor <= 8 else 1)
+
+func make_inferno() -> void:
+    inferno_low = bool(Progress.setting("low_fx",OS.has_feature("mobile")))
+    inferno_root = Node3D.new()
+    add_child(inferno_root)
+    for i in range(20 if inferno_low else 55):
+        inferno_puffs.append(FireFX.make_puff(inferno_root))
+    for i in range(6 if inferno_low else 18):
+        inferno_smoke.append(FireFX.make_puff(inferno_root,true))
+    for i in range(8 if inferno_low else 24):
+        inferno_embers.append(FireFX.make_puff(inferno_root))
+    inferno_light = OmniLight3D.new()
+    inferno_light.light_color = Color("#FF802B")
+    inferno_light.omni_range = 4.0
+    inferno_light.shadow_enabled = false
+    inferno_root.add_child(inferno_light)
+    inferno_light.hide()
+    inferno_warning = MeshInstance3D.new()
+    var mat = StandardMaterial3D.new()
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mat.albedo_color = Color(1,0.23,0.035,0.34)
+    inferno_warning.material_override = mat
+    inferno_warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(inferno_warning)
+    inferno_warning.hide()
+    stage_light = OmniLight3D.new()
+    stage_light.light_color = Color("#FF3120")
+    stage_light.omni_range = 2.4
+    stage_light.position = Vector3(0,0.8,0)
+    add_child(stage_light)
+    stage_light.hide()
+    for i in range(3 if inferno_low else 8):
+        fury_smoke.append(FireFX.make_puff(self,true))
+    # Stylized game-only visual attached to the opposite side of the model.
+    var pod = BoxMesh.new()
+    pod.size = Vector3(0.26,0.31,0.62)
+    var shell = StandardMaterial3D.new()
+    shell.albedo_color = Color("#3C4148")
+    shell.metallic = 0.65
+    pod.material = shell
+    var part = MeshInstance3D.new()
+    part.mesh = pod
+    visual_model.add_child(part)
+    part.position = Vector3(-0.49,0.54,0.32)
+    var audio = get_parent().get("presentation")
+    if is_instance_valid(audio) and audio.clips.has("boss_inferno"):
+        inferno_voice = AudioStreamPlayer.new()
+        inferno_voice.stream = audio.clips["boss_inferno"]
+        inferno_voice.volume_db = -6.0
+        add_child(inferno_voice)
+
+func inferno_reach(heading: Vector3) -> float:
+    var origin = global_position
+    var query = PhysicsRayQueryParameters3D.create(origin,origin+heading*INFERNO_RANGE,1,[get_rid(),target.get_rid()])
+    var hit = get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return INFERNO_RANGE
+    return maxf(0.0,origin.distance_to(hit["position"])-0.12)
+
+func draw_inferno_warning() -> void:
+    var mesh = ImmediateMesh.new()
+    mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+    for i in range(12):
+        var a = aim.rotated(Vector3.UP,lerpf(-INFERNO_HALF_ANGLE,INFERNO_HALF_ANGLE,float(i)/12.0))
+        var b = aim.rotated(Vector3.UP,lerpf(-INFERNO_HALF_ANGLE,INFERNO_HALF_ANGLE,float(i+1)/12.0))
+        mesh.surface_add_vertex(Vector3(0,-0.46,0))
+        mesh.surface_add_vertex(a*inferno_reach(a)+Vector3(0,-0.46,0))
+        mesh.surface_add_vertex(b*inferno_reach(b)+Vector3(0,-0.46,0))
+    mesh.surface_end()
+    inferno_warning.mesh = mesh
+    inferno_warning.show()
+
+func draw_puffs(puffs: Array[Sprite3D], smoke: bool, embers: bool = false) -> void:
+    # Layered turbulent billboards stay inside ray-limited visual lanes.
+    for i in range(puffs.size()):
+        var sprite = puffs[i]
+        var phase = fposmod(inferno_clock*(2.1 if smoke else (4.0 if embers else 2.8))+float(i)*0.618034,1.0)
+        var spread = sin(float(i)*2.39996+inferno_clock*2.6)*INFERNO_HALF_ANGLE*phase
+        var heading = aim.rotated(Vector3.UP,spread)
+        var lane = inferno_reach(heading)
+        var distance = lerpf(0.38,INFERNO_RANGE,phase)
+        if distance > lane or inferno_clock < phase*0.24:
+            sprite.hide()
+            continue
+        var height = 0.30+phase*(0.65 if smoke else 0.32)+sin(float(i)+inferno_clock*7.0)*0.10
+        sprite.position = heading*distance+Vector3(0,height,0)
+        var size = (0.55+phase*0.85) if smoke else ((0.10+phase*0.12) if embers else (0.30+phase*0.98))
+        sprite.scale = Vector3.ONE*size
+        if smoke:
+            sprite.modulate = Color(0.21,0.19,0.18,sin(phase*PI)*0.46)
+        elif embers:
+            sprite.modulate = Color(1.0,0.64,0.12,(1.0-phase)*0.95)
+        else:
+            var hot = Color(1,0.97,0.66,0.98)
+            var orange = Color(1,0.39,0.035,0.88)
+            var red = Color(0.76,0.08,0.01,0.0)
+            sprite.modulate = hot.lerp(orange,phase*2.0) if phase < 0.5 else orange.lerp(red,(phase-0.5)*2.0)
+        sprite.show()
+
+func stop_inferno() -> void:
+    inferno_left = 0.0
+    if is_instance_valid(inferno_warning):
+        inferno_warning.hide()
+    if is_instance_valid(inferno_root):
+        inferno_root.hide()
+    if is_instance_valid(inferno_voice):
+        inferno_voice.stop()
+
+func update_inferno(delta: float) -> void:
+    inferno_left = maxf(0.0,inferno_left-delta)
+    inferno_clock += delta
+    velocity = Vector3.ZERO
+    move_and_slide()
+    var offset = target.global_position-global_position
+    offset.y = 0.0
+    if offset.length() > 0.01:
+        var angle = atan2(aim.x,aim.z)
+        var desired = atan2(offset.x,offset.z)
+        angle = rotate_toward(angle,desired,delta*0.70)
+        aim = Vector3(sin(angle),0,cos(angle))
+        visual_model.rotation.y = angle
+    draw_puffs(inferno_puffs,false)
+    draw_puffs(inferno_smoke,true)
+    draw_puffs(inferno_embers,false,true)
+    inferno_light.position = aim*minf(1.8,inferno_reach(aim)*0.5)+Vector3(0,0.5,0)
+    inferno_light.light_energy = 2.2+0.6*sin(inferno_clock*34.0)
+    var distance = offset.length()
+    if distance > 0.01 and distance <= INFERNO_RANGE and aim.dot(offset.normalized()) >= cos(INFERNO_HALF_ANGLE):
+        if distance <= inferno_reach(offset.normalized())+0.02:
+            get_parent().call("receive_damage")
+    if inferno_left <= 0.0:
+        stop_inferno()
+        cooldown = 1.55 if combat_stage()==3 else 2.3
+        update_hp()
+
+func update_fury(delta: float) -> void:
+    if combat_stage() < 3:
+        return
+    fury_clock += delta
+    stage_light.show()
+    stage_light.light_energy = 0.65+0.55*absf(sin(fury_clock*6.0))
+    for i in range(fury_smoke.size()):
+        var phase = fposmod(fury_clock*0.85+float(i)*0.618,1.0)
+        var sprite = fury_smoke[i]
+        sprite.position = Vector3(sin(float(i)*2.4)*0.25,0.8+phase*0.9,cos(float(i)*2.4)*0.25)
+        sprite.scale = Vector3.ONE*(0.35+phase*0.65)
+        sprite.modulate = Color(0.22,0.21,0.20,sin(phase*PI)*0.4)
+        sprite.show()
+
 func clear_attack() -> void:
+    stop_inferno()
+    if is_instance_valid(stage_light):
+        stage_light.hide()
+    for sprite in fury_smoke:
+        sprite.hide()
     if is_instance_valid(ring):
         ring.hide()
     if is_instance_valid(beam):
@@ -229,14 +413,18 @@ func clear_attack() -> void:
 func begin_attack(kind: int, offset: Vector3) -> void:
     attack_kind = kind
     attack_count += 1
-    attack_left = 0.95 if armor <= 6 else 1.25
+    attack_left = 0.95 if combat_stage()==3 else 1.25
     velocity = Vector3.ZERO
     aim = offset.normalized()
     if aim == Vector3.ZERO:
         aim = direction
     visual_model.rotation.y = atan2(aim.x,aim.z)
     play_boss_sound("boss_charge")
-    if kind == 1:
+    if kind == 3:
+        draw_inferno_warning()
+        play_boss_sound("boss_ignite")
+        hp_label.text = "COLOSSUS  |  INFERNO — AFASTE-SE!"
+    elif kind == 1:
         show_beam(false)
         hp_label.text = "COLOSSUS  |  CANHÃO DE ENERGIA!"
     else:
@@ -245,7 +433,17 @@ func begin_attack(kind: int, offset: Vector3) -> void:
         hp_label.text = "COLOSSUS  |  ONDA DE IMPACTO!"
 
 func execute_attack() -> void:
-    cooldown = 1.6 if armor <= 6 else 2.6
+    if attack_kind == 3:
+        inferno_warning.hide()
+        inferno_clock = 0.0
+        inferno_left = INFERNO_DURATION
+        inferno_root.show()
+        inferno_light.visible = not inferno_low
+        if is_instance_valid(inferno_voice):
+            inferno_voice.play()
+        hp_label.text = "COLOSSUS  |  INFERNO ATIVO!"
+        return
+    cooldown = 1.6 if combat_stage()==3 else 2.6
     flash_left = 0.30
     var offset = target.global_position-global_position
     offset.y = 0.0
@@ -259,6 +457,9 @@ func execute_attack() -> void:
         ring_material.albedo_color = Color(1,0.75,0.15,0.95)
         ring.show()
         play_boss_sound("boss_impact")
+        var audio = get_parent().get("presentation")
+        if is_instance_valid(audio):
+            audio.shake_camera(0.16,0.23)
         if horizontal_distance() < ATTACK_RADIUS and has_clear_path():
             damage = true
     update_hp()
@@ -267,6 +468,10 @@ func execute_attack() -> void:
 
 func _physics_process(delta: float) -> void:
     if armor <= 0 or not is_instance_valid(target):
+        return
+    update_fury(delta)
+    if inferno_left > 0.0:
+        update_inferno(delta)
         return
     if flash_left > 0.0:
         flash_left = maxf(0.0,flash_left-delta)
@@ -285,16 +490,19 @@ func _physics_process(delta: float) -> void:
     offset.y = 0.0
     var distance = offset.length()
     if cooldown <= 0.0 and flash_left <= 0.0:
-        if distance < ATTACK_RADIUS and has_clear_path() and attack_count%2==0:
+        if combat_stage() >= 2 and distance <= INFERNO_RANGE and distance > 0.1 and has_clear_path() and (attack_count%3!=1):
+            begin_attack(3,offset)
+            return
+        if combat_stage()==3 and distance < ATTACK_RADIUS and has_clear_path() and attack_count%2==0:
             begin_attack(2,offset)
             return
         if distance <= CANNON_RANGE and distance > 0.1 and has_clear_path():
             begin_attack(1,offset)
             return
-        if distance < ATTACK_RADIUS and has_clear_path():
+        if combat_stage()==3 and distance < ATTACK_RADIUS and has_clear_path():
             begin_attack(2,offset)
             return
-    var speed = 3.4 if armor <= 6 else 2.55
+    var speed = 3.65 if combat_stage()==3 else (3.0 if combat_stage()==2 else 2.55)
     var desired = Vector3.ZERO
     if distance < 1.05 and has_clear_path():
         desired = offset.normalized()
