@@ -36,6 +36,15 @@ var attack_count = 0
 var aim = Vector3.FORWARD
 var beam: MeshInstance3D
 var beam_mat: StandardMaterial3D
+var laser_fx: Node3D
+var laser_layers: Array[MeshInstance3D] = []
+var laser_mats: Array[StandardMaterial3D] = []
+var laser_sparks: Array[Sprite3D] = []
+var laser_muzzle: Sprite3D
+var laser_impact: Sprite3D
+var laser_light: OmniLight3D
+var laser_length: float = 0.0
+const LASER_FLASH = 0.30
 var flash_left = 0.0
 var cannon_core: MeshInstance3D
 var armor: int = MAX_ARMOR
@@ -229,6 +238,37 @@ func make_beam() -> void:
     beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(beam)
     beam.hide()
+    laser_fx = Node3D.new()
+    add_child(laser_fx)
+    for i in range(3):
+        var tube = MeshInstance3D.new()
+        var cylinder = CylinderMesh.new()
+        cylinder.height = 1.0
+        cylinder.top_radius = 0.5
+        cylinder.bottom_radius = 0.5
+        cylinder.radial_segments = 16
+        var mat = StandardMaterial3D.new()
+        mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+        mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+        mat.albedo_color = Color.WHITE
+        cylinder.material = mat
+        tube.mesh = cylinder
+        tube.rotation.x = PI*0.5
+        tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        laser_fx.add_child(tube)
+        laser_layers.append(tube)
+        laser_mats.append(mat)
+    laser_muzzle = FireFX.make_puff(laser_fx)
+    laser_impact = FireFX.make_puff(laser_fx)
+    for i in range(6 if bool(Progress.setting("low_fx",OS.has_feature("mobile"))) else 16):
+        laser_sparks.append(FireFX.make_puff(laser_fx))
+    laser_light = OmniLight3D.new()
+    laser_light.light_color = Color("#FF4930")
+    laser_light.omni_range = 3.6
+    laser_light.shadow_enabled = false
+    laser_fx.add_child(laser_light)
+    laser_fx.hide()
 
 func beam_length() -> float:
     var origin = global_position
@@ -242,9 +282,64 @@ func show_beam(firing: bool) -> void:
     var length = beam_length()
     beam.position = aim*length*0.5 + Vector3(0,-0.31,0)
     beam.rotation.y = atan2(aim.x,aim.z)
-    beam.scale = Vector3(0.48 if firing else 0.22,0.13 if firing else 0.03,length)
-    beam_mat.albedo_color = Color(1,0.78,0.25,0.95) if firing else Color(1,0.15,0.07,0.6)
-    beam.show()
+    beam.scale = Vector3(0.16,0.03,length)
+    beam_mat.albedo_color = Color(1,0.13,0.06,0.58)
+    if not firing:
+        beam.show()
+        laser_fx.rotation.y = atan2(aim.x,aim.z)
+        laser_fx.position = Vector3(0,0.02,0)
+        laser_fx.show()
+        for tube in laser_layers:
+            tube.hide()
+        for spark in laser_sparks:
+            spark.hide()
+        laser_impact.hide()
+        laser_light.hide()
+        laser_muzzle.position = Vector3(0,0,0.42)
+        laser_muzzle.modulate = Color(1,0.22,0.06,0.8)
+        laser_muzzle.scale = Vector3.ONE*0.6
+        laser_muzzle.show()
+        return
+    beam.hide()
+    laser_length = length
+    laser_fx.rotation.y = atan2(aim.x,aim.z)
+    laser_fx.show()
+    for tube in laser_layers:
+        tube.show()
+    laser_light.visible = not inferno_low
+    animate_laser(1.0)
+
+func animate_laser(power: float) -> void:
+    var length = maxf(0.001,laser_length)
+    var fade = clampf(power,0.0,1.0)
+    var widths = [0.78,0.36,0.13]
+    var colors = [Color(1,0.06,0.015,0.22),Color(1,0.24,0.025,0.55),Color(1,0.94,0.70,0.95)]
+    for i in range(laser_layers.size()):
+        var tube = laser_layers[i]
+        tube.position = Vector3(0,0,length*0.5)
+        var width = float(widths[i])*(0.55+0.45*fade)
+        tube.scale = Vector3(width,length,width)
+        var c: Color = colors[i]
+        c.a *= fade
+        laser_mats[i].albedo_color = c
+    laser_muzzle.modulate = Color(1,0.86,0.48,fade)
+    laser_muzzle.scale = Vector3.ONE*(0.65+fade*0.8)
+    laser_muzzle.show()
+    laser_impact.position = Vector3(0,0,length)
+    laser_impact.modulate = Color(1,0.54,0.13,fade*0.9)
+    laser_impact.scale = Vector3.ONE*(0.5+fade*0.9)
+    laser_impact.visible = laser_length < CANNON_RANGE-0.05
+    for i in range(laser_sparks.size()):
+        var spark = laser_sparks[i]
+        var phase = fposmod(float(i)*0.618+(1.0-fade)*1.7,1.0)
+        var angle = float(i)*2.399+fade*8.0
+        spark.position = Vector3(sin(angle)*0.29,cos(angle)*0.20,phase*length)
+        spark.scale = Vector3.ONE*(0.10+0.12*fade)
+        spark.modulate = Color(1,0.62,0.12,fade*0.85)
+        spark.show()
+    laser_light.position = Vector3(0,0.2,minf(length*0.5,2.0))
+    laser_light.light_energy = 3.0*fade
+
 
 func combat_stage() -> int:
     return 3 if armor <= 4 else (2 if armor <= 8 else 1)
@@ -417,6 +512,8 @@ func clear_attack() -> void:
         ring.hide()
     if is_instance_valid(beam):
         beam.hide()
+    if is_instance_valid(laser_fx):
+        laser_fx.hide()
     if is_instance_valid(hp_layer):
         hp_layer.hide()
 
@@ -462,6 +559,9 @@ func execute_attack() -> void:
     if attack_kind == 1:
         show_beam(true)
         play_boss_sound("boss_cannon")
+        var audio = get_parent().get("presentation")
+        if is_instance_valid(audio):
+            audio.shake_camera(0.085,0.15)
         var along = offset.dot(aim)
         damage = along >= 0.0 and along < beam_length() and (offset-aim*along).length() < 0.65
     else:
@@ -486,14 +586,22 @@ func _physics_process(delta: float) -> void:
         return
     if flash_left > 0.0:
         flash_left = maxf(0.0,flash_left-delta)
+        if attack_kind == 1:
+            animate_laser(flash_left/LASER_FLASH)
         if flash_left == 0.0:
             beam.hide()
+            laser_fx.hide()
             ring.hide()
     cooldown = maxf(0.0,cooldown-delta)
     if attack_left > 0.0:
         attack_left = maxf(0.0,attack_left-delta)
         velocity = Vector3.ZERO
         move_and_slide()
+        if attack_kind == 1:
+            var charge = clampf(1.0-attack_left/1.25,0.0,1.0)
+            laser_muzzle.scale = Vector3.ONE*(0.55+charge*0.85+0.07*sin(attack_left*35.0))
+            laser_muzzle.modulate = Color(1,0.24+charge*0.6,0.06+charge*0.3,0.85)
+            beam_mat.albedo_color.a = 0.42+0.20*absf(sin(attack_left*12.0))
         if attack_left == 0.0:
             execute_attack()
         return
