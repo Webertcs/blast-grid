@@ -257,9 +257,11 @@ func explode(center: Vector3) -> void:
 	light.light_color = Color("#FF8822")
 	light.light_energy = 5.0
 	light.omni_range = 5.0
+	light.shadow_enabled = false
 	effect.add_child(light)
-
-	await get_tree().create_timer(0.4, false).timeout
+	effect.create_tween().tween_property(light,"light_energy",0.0,0.40)
+	# Visual smoke/embers persist; fire damage expires at the original 400 ms.
+	await get_tree().create_timer(1.05, false).timeout
 
 	effect.queue_free()
 
@@ -744,7 +746,9 @@ func update_sentinels() -> void:
 			continue
 
 		if robot_destroyed_by_fire(robot):
-			var kind = 2 if robot.is_in_group("titans") else (1 if robot.is_in_group("hunters") else 0)
+			var kind = 3 if robot.is_in_group("colossus") else (2 if robot.is_in_group("titans") else (1 if robot.is_in_group("hunters") else 0))
+			if kind == 3:
+				robot.call("clear_attack")
 			presentation.robot_burst(robot.global_position, kind)
 			sentinels.remove_at(i)
 			robot.set_physics_process(false)
