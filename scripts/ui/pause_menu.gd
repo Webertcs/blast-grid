@@ -17,7 +17,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	pause_button = make_button("Ⅱ  PAUSA", toggle_pause)
+	pause_button = make_button("Ⅱ  PAUSE", toggle_pause)
 	pause_button.custom_minimum_size.y = 34.0
 	pause_button.add_theme_font_size_override("font_size", 12)
 	var compact_style = panel_style(Color("#253747"), Color("#617585"))
@@ -52,12 +52,12 @@ func _ready() -> void:
 	menu_column = VBoxContainer.new()
 	menu_column.add_theme_constant_override("separation", 10)
 	stack.add_child(menu_column)
-	add_label(menu_column, "PARTIDA PAUSADA", 27, Color("#F4C64F"))
-	add_label(menu_column, "SETOR 01 / FÁBRICA INDUSTRIAL", 14, Color("#A9B8C8"))
-	menu_column.add_child(make_button("CONTINUAR", resume_run))
-	menu_column.add_child(make_button("REINICIAR FASE", func(): confirm_exit(true)))
-	menu_column.add_child(make_button("MENU PRINCIPAL", func(): confirm_exit(false)))
-	add_label(menu_column, "ESC para continuar", 14, Color("#A9B8C8"))
+	add_label(menu_column, "GAME PAUSED", 27, Color("#F4C64F"))
+	add_label(menu_column, "SECTOR 01 / INDUSTRIAL FACTORY", 14, Color("#A9B8C8"))
+	menu_column.add_child(make_button("RESUME", resume_run))
+	menu_column.add_child(make_button("RESTART MISSION", func(): confirm_exit(true)))
+	menu_column.add_child(make_button("MAIN MENU", func(): confirm_exit(false)))
+	add_label(menu_column, "ESC to resume", 14, Color("#A9B8C8"))
 	confirmation = VBoxContainer.new()
 	confirmation.add_theme_constant_override("separation", 10)
 	stack.add_child(confirmation)
@@ -149,10 +149,10 @@ func confirm_exit(restart: bool) -> void:
 	for child in confirmation.get_children():
 		confirmation.remove_child(child)
 		child.queue_free()
-	add_label(confirmation, "REINICIAR?" if restart else "VOLTAR AO MENU?", 24, Color("#F4C64F"))
-	add_label(confirmation, "O progresso desta partida será perdido.", 14, Color("#A9B8C8"))
-	confirmation.add_child(make_button("CONFIRMAR", func(): leave_run(restart)))
-	confirmation.add_child(make_button("CANCELAR", func():
+	add_label(confirmation, "RESTART?" if restart else "RETURN TO MAIN MENU?", 24, Color("#F4C64F"))
+	add_label(confirmation, "Progress in this run will be lost.", 14, Color("#A9B8C8"))
+	confirmation.add_child(make_button("CONFIRM", func(): leave_run(restart)))
+	confirmation.add_child(make_button("CANCEL", func():
 		confirmation.hide()
 		menu_column.show()
 	))
