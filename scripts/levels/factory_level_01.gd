@@ -1,5 +1,6 @@
 extends Node3D
 
+const SectorArt = preload("res://scripts/environment/sector_art.gd")
 const Grid = preload("res://scripts/systems/arena_grid.gd")
 
 @onready var ash: CharacterBody3D = $ASH
@@ -7,7 +8,7 @@ const Grid = preload("res://scripts/systems/arena_grid.gd")
 
 const CAMERA_OFFSET = Vector3(0, 12, 9)
 
-var floor_mat = make_material("#38434D", 0.6)
+var floor_mat = make_material("#18232C", 0.6)
 var steel_mat = make_material("#596772", 0.7)
 var dark_mat = make_material("#202831", 0.5)
 var crate_mat = make_material("#916641", 0.2)
@@ -15,10 +16,9 @@ var yellow_mat = make_material("#E6B632", 0.2)
 var green_mat = make_material("#21D98A", 0.3)
 
 func _ready():
-	if bool(preload("res://scripts/components/game_progress.gd").setting("low_fx", OS.has_feature("mobile"))):
-		$DirectionalLight3D.shadow_enabled = false
+	var reduced := bool(preload("res://scripts/components/game_progress.gd").setting("low_fx", OS.has_feature("mobile")))
 	build_factory()
-	add_child(preload("res://scripts/components/factory_visuals.gd").new())
+	SectorArt.new().setup(self, false, reduced)
 	add_child(preload("res://scripts/systems/bomb_system.gd").new())
 	camera.global_position = camera_target()
 	camera.look_at(camera.global_position - CAMERA_OFFSET, Vector3.UP)
@@ -80,11 +80,6 @@ func build_factory():
 	# Industrial floor
 	solid(Vector3(0, -0.2, 0), Vector3(24, 0.4, 24), floor_mat)
 
-	# Floor panel seams
-	for i in range(-10, 12, 2):
-		visual(self, Vector3(i, 0.012, 0), Vector3(0.025, 0.015, 24), dark_mat)
-		visual(self, Vector3(0, 0.012, i), Vector3(24, 0.015, 0.025), dark_mat)
-
 	# Perimeter walls - WALL_VISIBILITY_V2
 	solid(Vector3(0, 0.9, -11.8), Vector3(24, 1.8, 0.4), steel_mat)
 	var wall_left = solid(Vector3(-11.8, 0.9, 0), Vector3(0.4, 1.8, 24), steel_mat)
@@ -98,12 +93,6 @@ func build_factory():
 	box_right.size.y = 0.65
 	mesh_right.position.y = -0.575
 	solid(Vector3(0, 0.3, 11.8), Vector3(24, 0.6, 0.4), steel_mat)
-
-	# Safety markings
-	for i in range(-11, 11):
-		var mat = yellow_mat if i % 2 == 0 else dark_mat
-		visual(self, Vector3(i, 0.025, -10.8), Vector3(0.95, 0.02, 0.35), mat)
-		visual(self, Vector3(i, 0.025, 10.8), Vector3(0.95, 0.02, 0.35), mat)
 
 	# GRID_FACTORY_V2
 
@@ -124,22 +113,10 @@ func build_factory():
 				steel_mat
 			)
 
-			visual(
-				pillar,
-				Vector3(0, 0.83, 0),
-				Vector3(1.85, 0.12, 1.85),
-				dark_mat
-			)
-
-			visual(
-				pillar,
-				Vector3(0, -0.55, 0),
-				Vector3(1.85, 0.18, 1.85),
-				yellow_mat
-			)
+			# The collision proxy stays on the level. The housing is instanced by SectorArt.
+			pillar.get_child(0).hide()
 
 	# Destructible cargo crates
-	var cargo_mesh: ArrayMesh = preload("res://scripts/components/cargo_crate.gd").build_mesh()
 
 	for col in range(15):
 		for row in range(15):
@@ -172,13 +149,6 @@ func build_factory():
 			)
 
 			crate.add_to_group("destructible")
-
-			var cargo_model = crate.get_child(0) as MeshInstance3D
-			cargo_model.mesh = cargo_mesh
-			# CARGO_SIZE_V2
-			cargo_model.scale = Vector3(1.5416667, 1.0, 1.0333333)
-			cargo_model.name = "IndustrialCargo"
-
 
 	# Extraction platform
 
