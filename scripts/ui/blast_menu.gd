@@ -13,6 +13,49 @@ var art_cache: Dictionary = {}
 var shimmer: float = 0.0
 var animate_ui: bool = true
 var home_picture: TextureRect
+var menu_music: AudioStreamPlayer
+var button_styles: Dictionary = {}
+
+func setup_menu_music() -> void:
+	menu_music = AudioStreamPlayer.new()
+	menu_music.volume_db = -16.0
+	add_child(menu_music)
+	for ext in [".ogg", ".mp3", ".wav"]:
+		var path = "res://assets/audio/music/menu" + ext
+		if ResourceLoader.exists(path):
+			menu_music.stream = load(path) as AudioStream
+			if menu_music.stream != null:
+				break
+	menu_music.finished.connect(func(): sync_menu_music())
+	sync_menu_music()
+
+func sync_menu_music() -> void:
+	if not is_instance_valid(menu_music):
+		return
+	if bool(Progress.setting("music",true)) and menu_music.stream != null:
+		if not menu_music.playing:
+			menu_music.play()
+	else:
+		menu_music.stop()
+
+func metal_button(fill_top: String, fill_bottom: String, edge: String) -> StyleBox:
+	var key = fill_top + fill_bottom + edge
+	if button_styles.has(key):
+		return button_styles[key] as StyleBox
+	var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64"><defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+fill_top+'"/><stop offset=".48" stop-color="'+fill_bottom+'"/><stop offset=".56" stop-color="'+fill_bottom+'"/><stop offset="1" stop-color="'+fill_top+'"/></linearGradient></defs><path d="M14 2H226L238 14V50L226 62H14L2 50V14Z" fill="url(#m)" stroke="'+edge+'" stroke-width="2"/><path d="M16 7H224L233 16M7 48L16 57H224L233 48" fill="none" stroke="'+edge+'" stroke-opacity=".65"/><path d="M15 5H52M188 59H225" stroke="#ffffff" stroke-opacity=".48" stroke-width="2"/><path d="M12 45L20 37M12 51L26 37M218 27L228 17" stroke="'+edge+'" stroke-opacity=".45" stroke-width="2"/></svg>'
+	var img = Image.new()
+	if img.load_svg_from_string(svg) != OK:
+		return style_box(Color(fill_bottom),Color(edge),2)
+	var style = StyleBoxTexture.new()
+	style.texture = ImageTexture.create_from_image(img)
+	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:
+		style.set_texture_margin(side,16.0)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	button_styles[key] = style
+	return style
 
 func art_texture(name: String) -> Texture2D:
 	if art_cache.has(name):
@@ -35,14 +78,14 @@ func set_page(name: String) -> void:
 	refresh_width()
 	queue_redraw()
 
-func add_art(parent: Control, name: String, height: float) -> bool:
+func add_art(parent: Control, name: String, height: float, contain: bool = false) -> bool:
 	var tex = art_texture(name)
 	if tex == null:
 		return false
 	var picture = TextureRect.new()
 	picture.texture = tex
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if contain else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.custom_minimum_size.y = height
 	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,11 +125,13 @@ func _ready() -> void:
 	page_margin.add_child(content)
 	resized.connect(refresh_width)
 	refresh_width()
+	setup_menu_music()
 	show_home()
 
 func refresh_width() -> void:
 	var split = current_page == "home" and size.x >= 850.0 and art_texture("ash") != null
-	var left = roundi(size.x * 0.43) if split else 18
+	var tutorial_split = current_page == "tutorial" and size.x >= 1100.0 and art_texture("tutorial_ash") != null
+	var left = roundi(size.x * 0.43) if split else (roundi(size.x * 0.26) if tutorial_split else 18)
 	page_margin.add_theme_constant_override("margin_left", left)
 	if is_instance_valid(home_picture):
 		home_picture.visible = current_page == "home" and not split
@@ -99,14 +144,14 @@ func _draw() -> void:
 	var factory = art_texture("factory")
 	if factory != null:
 		draw_cover(factory,Rect2(Vector2.ZERO,size))
-		draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.045,0.075,0.87))
+		draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.045,0.075,0.67))
 	var side = art_texture("tutorial_ash" if current_page == "tutorial" else "industrial")
 	if side != null and size.x >= 850.0 and current_page != "home":
-		var w = size.x*0.20
+		var w = size.x*(0.28 if current_page == "tutorial" else 0.20)
 		draw_cover(side,Rect2(0,0,w,size.y))
-		draw_rect(Rect2(0,0,w,size.y),Color(0.025,0.045,0.075,0.42))
-		draw_cover(side,Rect2(size.x-w,0,w,size.y))
-		draw_rect(Rect2(size.x-w,0,w,size.y),Color(0.025,0.045,0.075,0.55))
+		for i in range(24):
+			var f = float(i)/24.0
+			draw_rect(Rect2(w*0.70+w*0.30*f,0,w*0.30/24.0+1,size.y),Color(0.025,0.045,0.075,f*0.8))
 	var hero = art_texture("ash")
 	if current_page == "home" and hero != null and size.x >= 850.0:
 		var w = size.x*0.55
@@ -175,15 +220,14 @@ func make_button(value: String, callback: Callable, disabled: bool = false, prim
 	button.custom_minimum_size = Vector2(0, 46)
 	button.add_theme_font_size_override("font_size", 18)
 	button.disabled = disabled
-	var base = Color("#DDA42C") if primary else Color("#14293C")
 	if primary:
 		button.add_theme_color_override("font_color",Color("#111923"))
 		button.add_theme_color_override("font_hover_color",Color.WHITE)
 		button.add_theme_color_override("font_pressed_color",Color.WHITE)
 		button.add_theme_color_override("font_focus_color",Color("#111923"))
-	button.add_theme_stylebox_override("normal", style_box(base, GOLD if primary else Color("#52667A"), 2 if primary else 1))
-	button.add_theme_stylebox_override("hover", style_box(Color("#3B5369"), GOLD, 2))
-	button.add_theme_stylebox_override("pressed", style_box(Color("#17232D"), GOLD, 2))
+	button.add_theme_stylebox_override("normal", metal_button("#FFDA67","#DDA42C","#FFE6A0") if primary else metal_button("#264861","#0E2233","#80B6D2"))
+	button.add_theme_stylebox_override("hover", metal_button("#365C76","#1A3045","#F4C64F"))
+	button.add_theme_stylebox_override("pressed", metal_button("#24384C","#0C1723","#F4C64F"))
 	button.add_theme_stylebox_override("focus", style_box(Color(0,0,0,0), Color.WHITE, 2))
 	button.add_theme_stylebox_override("disabled", style_box(Color("#18232D"), Color("#374652")))
 	button.pressed.connect(callback)
@@ -198,7 +242,8 @@ func show_home() -> void:
 	clear_page()
 	set_page("home")
 	heading("◆   OPERAÇÃO BLAST GRID", 14, GOLD)
-	heading("BLAST GRID", 48, Color("#E6EEF6"))
+	if not add_art(content,"logo",110.0,true):
+		heading("BLAST GRID", 48, Color("#E6EEF6"))
 	heading("OPERAÇÃO INDUSTRIAL  /  SETOR 01", 15, MUTED)
 	if add_art(content,"ash",148.0):
 		home_picture = content.get_child(content.get_child_count()-1) as TextureRect
@@ -218,7 +263,11 @@ func show_home() -> void:
 		heading("F11: TELA CHEIA", 13, MUTED)
 
 func visual_card(callback: Callable, height: float, active: bool, locked: bool = false) -> VBoxContainer:
-	var button = make_button("", callback, locked, active)
+	var button = make_button("", callback, locked, false)
+	if active:
+		button.add_theme_stylebox_override("normal", style_box(Color("#101C29"),GOLD,2))
+		button.add_theme_stylebox_override("hover", style_box(Color("#1D3040"),GOLD,3))
+		button.add_theme_stylebox_override("pressed", style_box(Color("#0C1723"),GOLD,2))
 	button.custom_minimum_size.y = height
 	content.add_child(button)
 	var column = VBoxContainer.new()
@@ -304,7 +353,7 @@ func show_levels() -> void:
 	hero.add_theme_constant_override("separation",6)
 	first.add_child(hero)
 	mission_art(hero,false)
-	if not add_art(hero,"colossus",146.0) and ResourceLoader.exists("res://assets/enemies/colossus/colossus_animated.glb"):
+	if not add_art(hero,"colossus",146.0,true) and ResourceLoader.exists("res://assets/enemies/colossus/colossus_animated.glb"):
 		add_ash_portrait(hero,"res://assets/enemies/colossus/colossus_animated.glb",146.0)
 	for child in hero.get_children():
 		if child is Control:
@@ -335,7 +384,8 @@ func show_characters() -> void:
 	heading("SELEÇÃO DE PERSONAGENS", 28, GOLD)
 	var selected = String(Progress.setting("character", "ash")) == "ash"
 	var card = visual_card(select_ash, 335, selected)
-	add_ash_portrait(card)
+	if not add_art(card,"ash_card",212.0,true):
+		add_ash_portrait(card)
 	card.add_child(make_label("ASH BLACKWOOD", 25))
 	card.add_child(make_label("NITRO  /  VELOCIDADE TEMPORÁRIA", 15, MUTED))
 	card.add_child(make_label("SELECIONADO  •  TOQUE PARA JOGAR  ›" if selected else "SELECIONAR ASH  ›", 15, GOLD))
@@ -440,9 +490,11 @@ func show_settings() -> void:
 		toggle.button_pressed = bool(Progress.setting(key, setting_data[2]))
 		toggle.text = label_text + ("  •  ON" if toggle.button_pressed else "  •  OFF")
 		toggle.add_theme_font_size_override("font_size", 16)
-		toggle.add_theme_stylebox_override("pressed",style_box(Color("#4B391C"),GOLD,2))
+		toggle.add_theme_stylebox_override("pressed",metal_button("#334A55","#152633","#F4C64F"))
 		toggle.toggled.connect(func(value: bool):
 			Progress.save_setting(key, value)
+			if key == "music":
+				sync_menu_music()
 			toggle.text = label_text + ("  •  ON" if value else "  •  OFF")
 			if key == "low_fx":
 				animate_ui = not value
@@ -458,6 +510,8 @@ func start_factory() -> void:
 		launch_factory()
 
 func launch_factory() -> void:
+	if is_instance_valid(menu_music):
+		menu_music.stop()
 	get_tree().change_scene_to_file(Progress.FACTORY)
 
 func show_tutorial(before_run: bool, lesson: int = 0) -> void:
