@@ -366,13 +366,23 @@ func show_levels() -> void:
 	first.add_child(make_label("BEST TIME  /  " + best_text, 14, MUTED))
 	first.add_child(make_button("REPLAY MISSION  ›" if completed else "START MISSION  ›",start_factory,false,true))
 	var locked = PanelContainer.new()
-	locked.add_theme_stylebox_override("panel",style_box(Color("#141F29"),Color("#42656C")))
+	locked.add_theme_stylebox_override("panel",style_box(Color("#141F29"),Color("#40C5E6") if completed else Color("#42656C"),2 if completed else 1))
 	content.add_child(locked)
 	var next = VBoxContainer.new()
+	next.add_theme_constant_override("separation",5)
 	locked.add_child(next)
 	mission_art(next,true)
-	next.add_child(make_label("02  /  SECRET LABORATORY", 18, MUTED))
-	next.add_child(make_label("LOCKED • IN DEVELOPMENT", 13, MUTED))
+	next.add_child(make_label("02  /  SECRET LABORATORY", 20, Color("#82DDF5") if completed else MUTED))
+	if completed:
+		var lab_done = bool(cfg.get_value("laboratory","completed",false))
+		var lab_stars = clampi(int(cfg.get_value("laboratory","stars",0)),0,3)
+		next.add_child(make_label("Defeat nine robots. Avoid electrified tiles.",14,MUTED))
+		next.add_child(make_label("★".repeat(lab_stars)+"☆".repeat(3-lab_stars)+"   |   %06d" % int(cfg.get_value("laboratory","score",0)),17,GOLD))
+		var lab_best = float(cfg.get_value("laboratory","time",0.0))
+		next.add_child(make_label("BEST TIME  /  "+("%02d:%02d" % [floori(lab_best/60.0),int(lab_best)%60] if lab_done else "--:--"),13,MUTED))
+		next.add_child(make_button("REPLAY MISSION  ›" if lab_done else "START MISSION  ›",launch_laboratory,false,true))
+	else:
+		next.add_child(make_label("LOCKED • COMPLETE SECTOR 01", 13, MUTED))
 	action("BACK", show_home)
 
 func show_characters() -> void:
@@ -499,6 +509,11 @@ func show_settings() -> void:
 		)
 		content.add_child(toggle)
 	action("BACK", show_home)
+
+func launch_laboratory() -> void:
+	if is_instance_valid(menu_music):
+		menu_music.stop()
+	get_tree().change_scene_to_file(Progress.LABORATORY)
 
 func start_factory() -> void:
 	launch_factory()
