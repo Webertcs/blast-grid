@@ -348,7 +348,7 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	label.text = "B+1" if kind == 0 else "F+1"
 
 	if kind == 2:
-		label.text = "VIDA +1"
+		label.text = "LIFE +1"
 		label.modulate = Color("#71FF98")
 	# Keep the label above the raised, bobbing model.
 	var label_height = 1.70 if has_imported_visual else 0.65
@@ -967,7 +967,7 @@ func show_result_screen(won: bool) -> void:
 		20, Color("#94A3B8")
 	)
 
-	var heading = "MISSAO CUMPRIDA!" if won else "GAME OVER"
+	var heading = "MISSION COMPLETE!" if won else "GAME OVER"
 
 	add_result_label(column, heading, 32, accent)
 
@@ -981,7 +981,7 @@ func show_result_screen(won: bool) -> void:
 	)
 
 	add_result_label(
-		column, "PONTUACAO FINAL",
+		column, "FINAL SCORE",
 		16, Color("#94A3B8")
 	)
 
@@ -997,25 +997,25 @@ func show_result_screen(won: bool) -> void:
 
 	add_result_label(
 		column,
-		"TEMPO: %02d:%02d" % [minutes, seconds],
+		"TIME: %02d:%02d" % [minutes, seconds],
 		20, Color.WHITE
 	)
 
 	add_result_label(
 		column,
-		"VIDAS: %d/3" % lives,
+		"LIVES: %d/3" % lives,
 		20, Color.WHITE
 	)
 
 	add_result_label(
 		column,
-		"ROBOS RESTANTES: %d" % sentinels.size(),
+		"ROBOTS REMAINING: %d" % sentinels.size(),
 		20, Color.WHITE
 	)
 
 	var retry = Button.new()
 
-	retry.text = "JOGAR NOVAMENTE" if won else "TENTAR NOVAMENTE"
+	retry.text = "PLAY AGAIN" if won else "TRY AGAIN"
 
 	retry.custom_minimum_size.y = 58
 
@@ -1051,7 +1051,7 @@ func show_result_screen(won: bool) -> void:
 
 	retry.pressed.connect(restart_level)
 	var menu = Button.new()
-	menu.text = "MENU PRINCIPAL"
+	menu.text = "MAIN MENU"
 	menu.custom_minimum_size.y = 46
 	menu.pressed.connect(func(): get_tree().change_scene_to_file(Progress.MENU))
 	column.add_child(menu)
