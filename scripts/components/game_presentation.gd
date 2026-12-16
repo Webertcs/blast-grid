@@ -222,7 +222,11 @@ func load_external_music(name: String, looping: bool) -> AudioStream:
 	return null
 
 func load_music(boss: bool) -> AudioStream:
-	var track = load_external_music("boss" if boss else "factory",true)
+	var track: AudioStream
+	if not boss and bool(get_parent().call("is_laboratory")):
+		track = load_external_music("heavy_battle_",true)
+	if track == null:
+		track = load_external_music("boss" if boss else "factory",true)
 	if track != null:
 		return track
 	return synth_music(boss)
