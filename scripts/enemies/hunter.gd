@@ -20,8 +20,8 @@ func _ready() -> void:
 
     add_to_group("hunters")
 
-    grid.region = Rect2i(-7, -7, 15, 15)
-    grid.cell_size = Vector2(1.55, 1.55)
+    grid.region = Grid.REGION
+    grid.cell_size = Vector2(Grid.STEP, Grid.STEP)
     grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
     grid.update()
 
@@ -33,8 +33,6 @@ func _ready() -> void:
 
 var waypoint: Vector3 = Vector3.INF
 var previous_cell: Vector2i = Vector2i(999, 999)
-var blocked_cell: Vector2i = Vector2i(999, 999)
-var stalled_time: float = 0.0
 
 
 func _process(delta: float) -> void:
@@ -56,12 +54,18 @@ func _physics_process(delta: float) -> void:
 
     if not chasing and distance <= DETECTION_RANGE:
         chasing = true
+        marker.highlight(Color("#FFD14F"), 0.75, 2)
         print("HUNTER: TARGET DETECTED!")
 
     elif chasing and distance > ESCAPE_RANGE:
         chasing = false
         print("HUNTER: TARGET LOST!")
 
+    blocked_left -= delta
+    if blocked_left <= 0.0:
+        blocked_cell = Vector2i(999, 999)
+    if recover_motion(delta, CHASE_SPEED if chasing else SPEED):
+        return
     var desired: Vector3 = Vector3.ZERO
     var speed: float = CHASE_SPEED if chasing else SPEED
 
@@ -86,9 +90,11 @@ func _physics_process(delta: float) -> void:
             desired = step.normalized()
             speed = minf(speed, step.length() / maxf(delta, 0.001))
 
-    var before: Vector3 = global_position
 
     velocity = desired * speed
+    if yield_to_robot(delta):
+        waypoint = Vector3.INF
+        return
     move_and_slide()
 
     if desired.length() > 0.01:
@@ -98,43 +104,11 @@ func _physics_process(delta: float) -> void:
             minf(delta * 12.0, 1.0)
         )
 
-        if before.distance_to(global_position) < 0.001:
-            stalled_time += delta
-        else:
-            stalled_time = 0.0
-
-        if stalled_time > 0.5:
-            if waypoint != Vector3.INF:
-                blocked_cell = Vector2i(
-                    roundi(waypoint.x / 1.55),
-                    roundi(waypoint.z / 1.55)
-                )
-
-            waypoint = Vector3.INF
-            stalled_time = 0.0
+    waypoint = track_route(delta, desired, waypoint)
 
 
 func refresh_obstacles() -> void:
-    grid.fill_solid_region(grid.region, false)
-
-    for x in range(-6, 7, 2):
-        for z in range(-6, 7, 2):
-            grid.set_point_solid(Vector2i(x, z), true)
-
-    for crate in get_tree().get_nodes_in_group("destructible"):
-        if not is_instance_valid(crate):
-            continue
-
-        if crate.is_queued_for_deletion():
-            continue
-
-        var cell = Vector2i(
-            roundi(crate.global_position.x / 1.55),
-            roundi(crate.global_position.z / 1.55)
-        )
-
-        if grid.region.has_point(cell):
-            grid.set_point_solid(cell, true)
+    refresh_route(grid)
 
 
 func choose_waypoint() -> void:
@@ -143,9 +117,9 @@ func choose_waypoint() -> void:
     var start: Vector2i = nearest_open_cell(global_position)
 
     var center = Vector3(
-        start.x * 1.55,
+        start.x * Grid.STEP,
         global_position.y,
-        start.y * 1.55
+        start.y * Grid.STEP
     )
 
     # Center the robot before turning.
@@ -160,16 +134,9 @@ func choose_waypoint() -> void:
         if path.size() > 1:
             var next: Vector2i = path[1]
 
-            if next != blocked_cell:
-                previous_cell = start
-
-                waypoint = Vector3(
-                    next.x * 1.55,
-                    global_position.y,
-                    next.y * 1.55
-                )
-
-                return
+            previous_cell = start
+            waypoint = Vector3(next.x * Grid.STEP, global_position.y, next.y * Grid.STEP)
+            return
 
     # Patrol if no usable route exists.
     var options: Array[Vector2i] = []
@@ -188,8 +155,6 @@ func choose_waypoint() -> void:
         if grid.is_point_solid(cell):
             continue
 
-        if cell == blocked_cell:
-            continue
 
         options.append(cell)
 
@@ -205,9 +170,9 @@ func choose_waypoint() -> void:
     previous_cell = start
 
     waypoint = Vector3(
-        chosen.x * 1.55,
+        chosen.x * Grid.STEP,
         global_position.y,
-        chosen.y * 1.55
+        chosen.y * Grid.STEP
     )
 
 
@@ -222,7 +187,7 @@ func nearest_open_cell(at: Vector3) -> Vector2i:
             if grid.is_point_solid(cell):
                 continue
 
-            var point = Vector2(x * 1.55, z * 1.55)
+            var point = Vector2(x * Grid.STEP, z * Grid.STEP)
 
             var distance = point.distance_squared_to(
                 Vector2(at.x, at.z)
@@ -302,15 +267,6 @@ func customize_hunter() -> void:
         add_part(wing, Vector3(-0.34, 0.0, 0.0))
         add_part(wing, Vector3(0.34, 0.0, 0.0))
 
-    var identifier = Label3D.new()
-    identifier.text = "HUNTER"
-    identifier.position = Vector3(0.0, 0.75, 0.0)
-    identifier.font_size = 32
-    identifier.pixel_size = 0.008
-    identifier.modulate = Color("#FFAA33")
-    identifier.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-
-    add_child(identifier)
 
 
 func install_hunter_model() -> bool:

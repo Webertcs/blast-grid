@@ -1,5 +1,7 @@
 extends Node3D
 
+const Grid = preload("res://scripts/systems/arena_grid.gd")
+
 @onready var ash: CharacterBody3D = $ASH
 @onready var camera: Camera3D = $Camera3D
 
@@ -105,7 +107,7 @@ func build_factory():
 
 	# GRID_FACTORY_V2
 
-	ash.position = Vector3(-10.85, 0, 10.85)
+	ash.position = Vector3(-Grid.EDGE, 0, Grid.EDGE)
 	ash.collision_mask = 3
 
 	# Fixed pillars
@@ -113,8 +115,8 @@ func build_factory():
 	for xi in range(-6, 7, 2):
 		for zi in range(-6, 7, 2):
 
-			var x = float(xi) * 1.55
-			var z = float(zi) * 1.55
+			var x = float(xi) * Grid.STEP
+			var z = float(zi) * Grid.STEP
 
 			var pillar = solid(
 				Vector3(x, 0.8, z),
@@ -158,9 +160,9 @@ func build_factory():
 				continue
 
 			var pos = Vector3(
-				float(col - 7) * 1.55,
+				float(col - 7) * Grid.STEP,
 				0.65,
-				float(row - 7) * 1.55
+				float(row - 7) * Grid.STEP
 			)
 
 			var crate = solid(
@@ -182,7 +184,7 @@ func build_factory():
 
 	visual(
 		self,
-		Vector3(10.85, 0.04, -10.85),
+		Vector3(Grid.EDGE, 0.04, -Grid.EDGE),
 		Vector3(1.25, 0.08, 1.25),
 		green_mat
 	)

@@ -11,6 +11,8 @@ var music: AudioStreamPlayer
 var death_voice: AudioStreamPlayer
 var touch
 var low_fx: bool = false
+var last_cue := {}
+var shake: Tween
 
 func _ready() -> void:
 	low_fx = bool(Progress.setting("low_fx", OS.has_feature("mobile")))
@@ -24,7 +26,10 @@ func _ready() -> void:
 		clips["boss_inferno"] = synth_inferno()
 		clips["boss_stage"] = synth_effect(0.68,90.0,42.0,0.35)
 		clips["boss_destroy"] = synth_effect(1.45,115.0,22.0,0.63)
+		clips["boost"] = synth_effect(0.35, 710, 1550, 0.01)
+		clips["fuse"] = synth_effect(0.09, 930, 720, 0.02)
 		death_voice = AudioStreamPlayer.new()
+		death_voice.bus = "SFX"
 		death_voice.volume_db = -5.0
 		add_child(death_voice)
 		for ext in [".wav",".ogg",".mp3"]:
@@ -39,11 +44,13 @@ func _ready() -> void:
 					break
 		for i in range(8):
 			var voice = AudioStreamPlayer.new()
+			voice.bus = "SFX"
 			voice.volume_db = -13.0
 			add_child(voice)
 			voices.append(voice)
 	if bool(Progress.setting("music", true)):
 		music = AudioStreamPlayer.new()
+		music.bus = "MUSIC"
 		music.stream = load_music(false)
 		music.volume_db = -10.0
 		add_child(music)
@@ -135,7 +142,12 @@ func shake_camera(strength: float, duration: float) -> void:
 	if not is_instance_valid(camera):
 		return
 	# Offset the view, without fighting the level's follow-camera transform.
+	if shake and shake.is_running():
+		if strength < 0.08:
+			return
+		shake.kill()
 	var tween = camera.create_tween()
+	shake = tween
 	for i in range(5):
 		var amount = strength*(1.0-float(i)/5.0)
 		tween.tween_property(camera,"h_offset",amount*(1.0 if i%2==0 else -1.0),duration/6.0)
@@ -243,6 +255,10 @@ func start_boss_music() -> void:
 func cue(key: String) -> void:
 	if not clips.has(key):
 		return
+	var now := Time.get_ticks_msec()
+	if now - int(last_cue.get(key, -100)) < 55:
+		return
+	last_cue[key] = now
 	for voice in voices:
 		if not voice.playing:
 			voice.stream = clips[key]
@@ -366,6 +382,17 @@ func energy_ring(root: Node3D, accent: Color, strength: float, delay: float = 0.
 	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.36)
 	tween.tween_callback(ring.queue_free)
 
+func crate_burst(at: Vector3) -> void:
+	var origin := Node3D.new()
+	add_child(origin)
+	origin.global_position = at
+	var chip := BoxMesh.new()
+	chip.size = Vector3(0.16,0.06,0.10)
+	chip.material = fx_material(Color.WHITE, true)
+	emit_burst(origin, chip, 4 if low_fx else 10, 0.54, 3.4, Vector3.DOWN * 10.0, 86.0,
+		gradient_colors([Color("#FFE7A3"), Color("#91ABBD"), Color(0.26,0.31,0.37,0)]), scale_curve(1,1,0.15))
+	origin.create_tween().tween_callback(origin.queue_free).set_delay(0.65)
+
 func robot_burst(at: Vector3, kind: int) -> void:
 	cue("boss_destroy" if kind == 3 else ("robot_titan" if kind == 2 else ("robot_hunter" if kind == 1 else "robot")))
 	if kind == 3:
@@ -386,6 +413,8 @@ func robot_burst(at: Vector3, kind: int) -> void:
 	flash_tween.tween_property(core, "scale", Vector3.ONE * strength * 1.75, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	flash_tween.tween_property(core_mat, "albedo_color:a", 0.0, 0.26)
 	energy_ring(root, accent, strength)
+	if kind == 3 and not low_fx:
+		energy_ring(root, Color("#81EAFF"), strength * 1.4, 0.24)
 	if kind >= 2 and not low_fx:
 		energy_ring(root, Color("#FFB9FF"), strength * 1.16, 0.12)
 

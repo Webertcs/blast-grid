@@ -86,14 +86,13 @@ static func burst(parent: Node3D, at: Vector3, dimensions: Vector3, mesh: Mesh, 
 	parent.add_child(p)
 	p.emitting = true
 
-static func create(parent_node: Node3D, at: Vector3, dimensions: Vector3) -> void:
+static func create(parent_node: Node3D, at: Vector3, dimensions: Vector3, low := false) -> void:
 	prepare()
-	var low = bool(Progress.setting("low_fx",OS.has_feature("mobile")))
 	var length = maxf(dimensions.x,dimensions.z)
-	var count = clampi(ceili(length*(8.0 if low else 15.0)),8,85)
+	var count = clampi(ceili(length*(6.0 if low else 13.0)),8,85)
 	var base = at+Vector3(0,-0.12,0)
-	burst(parent_node,base,dimensions,fire_mesh,count,0.40,[Color(1,0.98,0.78,0.9),Color(1,0.48,0.07,0.88),Color(0.9,0.13,0.015,0.62),Color(0.45,0.025,0,0)],2.7,1.7,Vector3(0,0.8,0))
-	burst(parent_node,base,dimensions,spark_mesh,maxi(4,floori(float(count)/3.0)),0.58,[Color(1,1,0.7,1),Color(1,0.36,0.03,0.9),Color(0.8,0.08,0,0)],4.0,0.25,Vector3(0,-5,0))
+	burst(parent_node,base,dimensions,fire_mesh,count,0.375,[Color(1,0.98,0.78,0.9),Color(1,0.48,0.07,0.88),Color(0.9,0.13,0.015,0.62),Color(0.45,0.025,0,0)],2.7,1.7,Vector3(0,0.8,0))
+	burst(parent_node,base,dimensions,spark_mesh,maxi(4,floori(float(count)/3.0)),0.37,[Color(1,1,0.7,1),Color(1,0.36,0.03,0.9),Color(0.8,0.08,0,0)],4.0,0.25,Vector3(0,-5,0))
 	burst(parent_node,base+Vector3(0,0.12,0),dimensions,smoke_mesh,maxi(3,floori(float(count)/5.0)),0.95,[Color(0.34,0.23,0.15,0.08),Color(0.28,0.26,0.24,0.46),Color(0.12,0.13,0.14,0)],1.0,2.1,Vector3(0,0.35,0))
 	# A short, irregular hot ground glow: not a solid rectangular wall.
 	var glow = MeshInstance3D.new()
@@ -111,7 +110,8 @@ static func create(parent_node: Node3D, at: Vector3, dimensions: Vector3) -> voi
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent_node.add_child(glow)
 	var fade = glow.create_tween()
-	fade.tween_property(mat,"albedo_color:a",0.0,0.4)
+	fade.tween_interval(0.30)
+	fade.tween_property(mat,"albedo_color:a",0.0,0.10)
 	fade.tween_callback(glow.hide)
 
 static func make_puff(parent: Node3D, smoke: bool = false) -> Sprite3D:

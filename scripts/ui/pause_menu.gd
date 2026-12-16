@@ -57,7 +57,7 @@ func _ready() -> void:
 	menu_column.add_child(make_button("RESUME", resume_run))
 	menu_column.add_child(make_button("RESTART MISSION", func(): confirm_exit(true)))
 	menu_column.add_child(make_button("MAIN MENU", func(): confirm_exit(false)))
-	add_label(menu_column, "ESC to resume", 14, Color("#A9B8C8"))
+	add_label(menu_column, "Tap RESUME" if is_instance_valid(system.presentation.touch) else "ESC to resume", 14, Color("#A9B8C8"))
 	confirmation = VBoxContainer.new()
 	confirmation.add_theme_constant_override("separation", 10)
 	stack.add_child(confirmation)
@@ -85,6 +85,7 @@ func make_button(title: String, callback: Callable) -> Button:
 	button.add_theme_stylebox_override("normal", panel_style(Color("#253747"), Color("#617585")))
 	button.add_theme_stylebox_override("hover", panel_style(Color("#3B5369"), Color("#F4C64F")))
 	button.add_theme_stylebox_override("pressed", panel_style(Color("#17232D"), Color("#F4C64F")))
+	button.pressed.connect(DisplayMode.mixer.play_click)
 	button.pressed.connect(callback)
 	return button
 
@@ -98,7 +99,7 @@ func add_label(parent: Control, value: String, font_size: int, color: Color) -> 
 
 func layout_button() -> void:
 	var w = get_viewport().get_visible_rect().size.x
-	var top = 60.0 if w >= 900.0 else 112.0
+	var top = 60.0 if w >= 560.0 else 112.0
 	pause_button.offset_left = -110.0
 	pause_button.offset_right = -8.0
 	pause_button.offset_top = top

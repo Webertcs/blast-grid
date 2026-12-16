@@ -4,12 +4,16 @@ const TITAN_SPEED = 1.3
 const MAX_ARMOR = 3
 const TITAN_MODEL_YAW_DEGREES = 0.0
 
-var armor_label_height: float = 0.95
+var armor_bar_height: float = 0.95
 
 var armor: int = MAX_ARMOR
 var received_blasts: Dictionary = {}
 
-var armor_label: Label3D
+var armor_bar: Sprite3D
+var armor_fade: Tween
+const BAR_WIDTH = 90
+const BAR_HOLD = 2.0
+const BAR_FADE = 0.35
 
 
 func _ready() -> void:
@@ -28,38 +32,20 @@ func _ready() -> void:
         customize_titan()
     set_process(is_instance_valid(walk_animator))
 
-    armor_label = Label3D.new()
-    armor_label.position = Vector3(0, armor_label_height, 0)
-    armor_label.font_size = 40
-    armor_label.pixel_size = 0.008
-    armor_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    armor_label.outline_size = 8
-
-    add_child(armor_label)
-
-    update_armor_label()
+    armor_bar = Sprite3D.new()
+    armor_bar.position = Vector3(0, armor_bar_height, 0)
+    armor_bar.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    armor_bar.pixel_size = 0.009
+    armor_bar.shaded = false
+    armor_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    armor_bar.hide()
+    add_child(armor_bar)
 
     print("TITAN READY! ARMOR: ", armor)
 
 
 func _physics_process(delta: float) -> void:
-    turn_timer -= delta
-
-    if turn_timer <= 0.0:
-        change_direction()
-
-    velocity = direction * TITAN_SPEED
-
-    move_and_slide()
-
-    if is_on_wall():
-        change_direction()
-
-    visual_model.rotation.y = lerp_angle(
-        visual_model.rotation.y,
-        atan2(direction.x, direction.z),
-        minf(delta * 10.0, 1.0)
-    )
+    patrol(delta, TITAN_SPEED)
 
 
 func receive_blast(source_id: int) -> bool:
@@ -72,27 +58,40 @@ func receive_blast(source_id: int) -> bool:
     received_blasts[source_id] = true
 
     armor -= 1
+    marker.highlight(Color("#F0ABFF"), 0.4)
 
-    update_armor_label()
+    update_armor_bar()
 
     print("TITAN HIT! ARMOR: ", armor)
 
     return armor <= 0
 
 
-func update_armor_label() -> void:
-    if armor_label == null:
+func update_armor_bar() -> void:
+    if armor_fade:
+        armor_fade.kill()
+    if armor <= 0:
+        armor_bar.hide()
         return
 
-    armor_label.text = "TITAN\n" + "■".repeat(armor)
-    armor_label.text += "□".repeat(MAX_ARMOR - armor)
+    armor_bar.texture = ImageTexture.create_from_image(armor_strip())
+    armor_bar.modulate.a = 1.0
+    armor_bar.show()
+    armor_fade = create_tween()
+    armor_fade.tween_interval(BAR_HOLD)
+    armor_fade.tween_property(armor_bar, "modulate:a", 0.0, BAR_FADE).set_trans(Tween.TRANS_SINE)
+    armor_fade.tween_callback(armor_bar.hide)
 
-    if armor == 3:
-        armor_label.modulate = Color("#C084FC")
-    elif armor == 2:
-        armor_label.modulate = Color("#F59E0B")
-    else:
-        armor_label.modulate = Color("#FF4040")
+
+func armor_strip() -> Image:
+    var strip := Image.create(BAR_WIDTH + 6, 12, false, Image.FORMAT_RGBA8)
+    strip.fill(Color("#66798B"))
+    strip.fill_rect(Rect2i(1, 1, BAR_WIDTH + 4, 10), Color("#101B29"))
+    var width := roundi(BAR_WIDTH * float(armor) / MAX_ARMOR)
+    var color := Color("#FFBA50") if armor > 1 else Color("#FF6262")
+    strip.fill_rect(Rect2i(3, 3, width, 6), color)
+    strip.fill_rect(Rect2i(3, 3, width, 1), color.lightened(0.35))
+    return strip
 
 
 func customize_titan() -> void:
@@ -207,7 +206,7 @@ func install_titan_model() -> bool:
         -center.z * model_scale
     )
 
-    armor_label_height = maxf(0.95, -0.53 + bounds.size.y * model_scale + 0.28)
+    armor_bar_height = maxf(0.95, -0.53 + bounds.size.y * model_scale + 0.28)
 
     for part in old_parts:
         visual_model.remove_child(part)

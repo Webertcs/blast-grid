@@ -1,5 +1,7 @@
 extends Node3D
 
+const Grid = preload("res://scripts/systems/arena_grid.gd")
+
 const Progress = preload("res://scripts/components/game_progress.gd")
 const Presentation = preload("res://scripts/components/game_presentation.gd")
 var presentation
@@ -7,6 +9,7 @@ var tactical_hud
 var pause_menu
 var gameplay_clock: float = 0.0
 var last_hud_second: int = -1
+var boost_refresh := 0.0
 
 const FUSE_TIME = 2.0
 const FLAME_WIDTH = 1.1
@@ -49,6 +52,7 @@ const SCORE_VICTORY = 500
 const SCORE_LIFE = 200
 const TARGET_TIME = 240
 
+var stats = preload("res://scripts/systems/mission_stats.gd").new()
 var score: int = 0
 var stars: int = 0
 
@@ -68,6 +72,10 @@ func clock_msec() -> int:
 
 func _physics_process(_delta: float) -> void:
 	gameplay_clock += _delta
+	boost_refresh -= _delta
+	if boost_refresh <= 0.0:
+		boost_refresh = 0.1
+		tactical_hud.show_boost(ash.get("boosts").caption())
 	if bomb_requested:
 		bomb_requested = false
 		place_bomb()
@@ -115,6 +123,7 @@ func place_bomb() -> void:
 			return
 
 	active_bombs += 1
+	update_upgrade_hud()
 
 
 
@@ -143,6 +152,18 @@ func place_bomb() -> void:
 		blink.tween_property(mat, "emission_energy_multiplier", 2.0, 0.25)
 		blink.tween_property(mat, "emission_energy_multiplier", 0.1, 0.25)
 
+	var warning := MeshInstance3D.new()
+	warning.name = "FuseRing"
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.41
+	ring.outer_radius = 0.47
+	ring.rings = 20
+	ring.ring_segments = 6
+	ring.material = presentation.fx_material(Color("#FF703A"))
+	warning.mesh = ring
+	warning.position.y = -0.23
+	warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bomb.add_child(warning)
 	placed_bombs[bomb] = FUSE_TIME
 	presentation.cue("place")
 
@@ -208,6 +229,7 @@ func install_bomb_visual(bomb: MeshInstance3D) -> bool:
 
 func explode(center: Vector3) -> void:
 	presentation.cue("blast")
+	presentation.shake_camera(0.045, 0.13)
 	var effect = Node3D.new()
 	add_child(effect)
 	effect.global_position = center
@@ -223,7 +245,7 @@ func explode(center: Vector3) -> void:
 
 	for direction: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 
-		var reach = float(blast_range) + 0.45
+		var reach = Grid.reach(blast_range)
 
 		var hit = find_blast_obstacle(center, direction, reach)
 
@@ -240,6 +262,12 @@ func explode(center: Vector3) -> void:
 					)
 
 					obstacle.queue_free()
+					for robot in sentinels:
+						if is_instance_valid(robot) and robot.has_method("refresh_obstacles"):
+							robot.refresh_obstacles()
+					presentation.crate_burst(obstacle.global_position)
+					stats.crates += 1
+					tactical_hud.points(obstacle.global_position, "", SCORE_CRATE)
 					add_score(SCORE_CRATE)
 					print("CRATE DESTROYED!")
 
@@ -258,7 +286,7 @@ func explode(center: Vector3) -> void:
 
 	var light = OmniLight3D.new()
 	light.light_color = Color("#FF8822")
-	light.light_energy = 5.0
+	light.light_energy = 2.0 if presentation.low_fx else 5.0
 	light.omni_range = 5.0
 	light.shadow_enabled = false
 	effect.add_child(light)
@@ -278,7 +306,7 @@ func create_flame(parent_node: Node3D, at: Vector3,
 	)
 
 	preload("res://scripts/components/blast_flame.gd").create(
-		parent_node, at, dimensions
+		parent_node, at, dimensions, presentation.low_fx
 	)
 
 
@@ -303,10 +331,12 @@ func _ready() -> void:
 	spawn_sentinels()
 	setup_exit()
 	update_upgrade_hud()
+	var sector = "02   /   SECRET LABORATORY" if is_laboratory() else "01   /   INDUSTRIAL FACTORY"
+	tactical_hud.notice("BLAST GRID   •   SECTOR " + sector + "\nELIMINATE ALL ROBOTS + COLOSSUS\nREACH THE GREEN EXTRACTION PAD", 3.0)
 
 func update_upgrade_hud() -> void:
 	if is_instance_valid(tactical_hud):
-		tactical_hud.set_snapshot(lives, max_bombs, blast_range, sentinels.size(), score, mission_time)
+		tactical_hud.set_snapshot(lives, max_bombs, blast_range, sentinels.size(), score, mission_time, active_bombs)
 
 func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var kind: int = next_upgrade % 2
@@ -482,10 +512,20 @@ func update_pickups(delta: float) -> void:
 		if distance.length() < 0.8:
 			var kind: int = int(pickup.get_meta("kind"))
 
-			if kind == 2 and lives >= 3:
+			if (kind == 0 and max_bombs >= 5) or (kind == 1 and blast_range >= 6) or (kind == 2 and lives >= 3):
 				continue
 
+			stats.pickups += 1
+			if clock_msec() >= invulnerable_until:
+				ash.get("marker").highlight(Color("#FFE179"), 0.42)
 			add_score(SCORE_PICKUP)
+			var boosts = ash.get("boosts")
+			if kind != 2 and boosts.current < 0:
+				var bonus: int = boosts.roll(randf(), ash.get("nitro_cooldown_remaining"))
+				if bonus >= 0:
+					boosts.activate(bonus)
+					presentation.cue("boost")
+			tactical_hud.points(pickup.global_position, ["CAPACITY", "RANGE", "LIFE"][kind], SCORE_PICKUP)
 			presentation.cue("pickup")
 
 			if kind == 0:
@@ -532,11 +572,11 @@ func check_fire_damage() -> void:
 		var bounds: Rect2 = zone["bounds"]
 
 		if bounds.has_point(point):
-			receive_damage()
+			receive_damage(true)
 			if game_over:
 				return
 
-func receive_damage() -> void:
+func receive_damage(fire: bool = false) -> void:
 	if game_over:
 		return
 
@@ -545,7 +585,16 @@ func receive_damage() -> void:
 	if now < invulnerable_until:
 		return
 
+	var boosts = ash.get("boosts")
+	if boosts.absorb(fire):
+		if boosts.current < 0:
+			invulnerable_until = now + 1500
+			tactical_hud.notice("SHIELD  /  HIT BLOCKED")
+			presentation.cue("boost")
+		return
 	lives -= 1
+	tactical_hud.damage()
+	ash.get("marker").highlight(Color("#FF4C53"), 1.5, 5)
 	if lives > 0:
 		presentation.cue("damage")
 	invulnerable_until = now + 1500
@@ -681,6 +730,14 @@ func update_bomb_fuses(delta: float) -> void:
 
 		placed_bombs[bomb] = remaining
 
+		var ring := bomb.get_node("FuseRing") as MeshInstance3D
+		var elapsed_time := FUSE_TIME - remaining
+		var tension := sin(TAU * (elapsed_time + elapsed_time * elapsed_time))
+		ring.scale = Vector3.ONE * (1.0 + 0.09 * tension)
+		if remaining <= 0.5:
+			if remaining + delta > 0.5:
+				presentation.cue("fuse")
+			ring.mesh.material.albedo_color = Color.WHITE if tension > 0 else Color("#FF352B")
 		var glow = bomb.get_node_or_null("BombWarningLight") as OmniLight3D
 		if is_instance_valid(glow):
 			var elapsed = clampf(FUSE_TIME - remaining, 0.0, FUSE_TIME)
@@ -709,6 +766,7 @@ func queue_bomb_explosion(bomb: MeshInstance3D) -> void:
 	placed_bombs.erase(bomb)
 
 	active_bombs -= 1
+	update_upgrade_hud()
 
 	bomb.queue_free()
 
@@ -716,17 +774,17 @@ func queue_bomb_explosion(bomb: MeshInstance3D) -> void:
 
 
 func spawn_sentinels() -> void:
-	# Six distinct, open grid cells; leave the ASH spawn and exit clear.
+	# Distinct open grid cells; leave the ASH spawn and exit clear.
 	var positions: Array[Vector3] = [
-		Vector3(-10.85, 0.55, -4.65),
-		Vector3(4.65, 0.55, -10.85),
-		Vector3(10.85, 0.55, 4.65),
-		Vector3(10.85, 0.55, -4.65),
-		Vector3(-4.65, 0.55, -1.55),
-		Vector3(4.65, 0.55, 10.85)
+		Vector3(-Grid.EDGE, 0.55, -4.65),
+		Vector3(4.65, 0.55, -Grid.EDGE),
+		Vector3(Grid.EDGE, 0.55, 4.65),
+		Vector3(Grid.EDGE, 0.55, -4.65),
+		Vector3(-4.65, 0.55, -Grid.STEP),
+		Vector3(4.65, 0.55, Grid.EDGE)
 	]
 	if is_laboratory():
-		positions.append_array([Vector3(-10.85,0.55,1.55),Vector3(10.85,0.55,-1.55),Vector3(-4.65,0.55,-10.85)])
+		positions.append_array([Vector3(-Grid.EDGE,0.55,Grid.STEP),Vector3(Grid.EDGE,0.55,-Grid.STEP),Vector3(-4.65,0.55,-Grid.EDGE)])
 	for i in range(positions.size()):
 		var robot: CharacterBody3D
 		match i % 3:
@@ -755,6 +813,9 @@ func update_sentinels() -> void:
 			var kind = 3 if robot.is_in_group("colossus") else (2 if robot.is_in_group("titans") else (1 if robot.is_in_group("hunters") else 0))
 			if kind == 3:
 				robot.call("clear_attack")
+			stats.robots += 1
+			var reward: int = [SCORE_SENTINEL, 500, 800, 2500][kind]
+			tactical_hud.points(robot.global_position, ["SENTINEL","HUNTER","TITAN","COLOSSUS"][kind], reward)
 			presentation.robot_burst(robot.global_position, kind)
 			sentinels.remove_at(i)
 			robot.set_physics_process(false)
@@ -762,12 +823,7 @@ func update_sentinels() -> void:
 
 			update_upgrade_hud()
 
-			if robot.is_in_group("colossus"):
-				add_score(2500)
-				print("COLOSSUS DEFEATED!")
-			else:
-				add_score(800 if robot.is_in_group("titans") else (500 if robot.is_in_group("hunters") else SCORE_SENTINEL))
-				print("TITAN DESTROYED!" if robot.is_in_group("titans") else ("HUNTER DESTROYED!" if robot.is_in_group("hunters") else "SENTINEL DESTROYED!"))
+			add_score(reward)
 			continue
 
 	for robot in sentinels:
@@ -802,11 +858,13 @@ func check_level_victory() -> void:
 		return
 
 	if not boss_spawned and sentinels.is_empty():
+		tactical_hud.notice("HOSTILES CLEARED   /   COLOSSUS X-01 INBOUND")
 		spawn_colossus()
 		return
 
 	if boss_spawned and not exit_unlocked and sentinels.is_empty():
 		exit_unlocked = true
+		tactical_hud.notice("COLOSSUS DOWN   /   EXTRACTION OPEN", 3.0)
 		set_exit_color(Color("#21D98A"))
 
 		print("EXIT UNLOCKED!")
@@ -816,8 +874,8 @@ func check_level_victory() -> void:
 
 	var position_on_map = ash.global_position
 
-	if absf(position_on_map.x - 10.85) <= 0.65:
-		if absf(position_on_map.z + 10.85) <= 0.65:
+	if absf(position_on_map.x - Grid.EDGE) <= 0.65:
+		if absf(position_on_map.z + Grid.EDGE) <= 0.65:
 			finish_level()
 
 
@@ -826,8 +884,8 @@ func spawn_colossus() -> void:
 	clear_sentinel_weapon()
 	var boss = preload("res://scripts/enemies/colossus.gd").new()
 	var choices: Array[Vector3] = [
-		Vector3(-10.85,0.55,-10.85), Vector3(10.85,0.55,-10.85),
-		Vector3(10.85,0.55,10.85), Vector3(-10.85,0.55,10.85)
+		Vector3(-Grid.EDGE,0.55,-Grid.EDGE), Vector3(Grid.EDGE,0.55,-Grid.EDGE),
+		Vector3(Grid.EDGE,0.55,Grid.EDGE), Vector3(-Grid.EDGE,0.55,Grid.EDGE)
 	]
 	var best = choices[0]
 	var best_distance = -1.0
@@ -851,7 +909,7 @@ func finish_level() -> void:
 		return
 
 	calculate_final_score()
-	Progress.save_result(score, stars, mission_time, "laboratory" if is_laboratory() else "factory")
+	Progress.save_result(score, stars, mission_time, "laboratory" if is_laboratory() else "factory", stats.snapshot())
 	pause_menu.end_run()
 	presentation.end_run(true)
 	level_completed = true
@@ -897,176 +955,16 @@ func add_score(points: int) -> void:
 
 
 func calculate_final_score() -> void:
-	var time_bonus: int = maxi(
-		0, TARGET_TIME - ceili(mission_time)
-	) * 5
-
-	var final_bonus: int = (
-		SCORE_VICTORY
-		+ lives * SCORE_LIFE
-		+ time_bonus
-	)
-
-	add_score(final_bonus)
-
-	stars = 1
-
-	if lives >= 2:
-		stars = 2
-
-	if lives == 3 and mission_time <= TARGET_TIME:
-		stars = 3
-
-	print("FINAL SCORE: ", score)
-	print("STARS: ", stars)
+	stars = stats.finish(mission_time, lives, TARGET_TIME, SCORE_VICTORY, SCORE_LIFE)
+	add_score(stats.bonus)
 
 
 func show_result_screen(won: bool) -> void:
-
 	await get_tree().create_timer(1.0, false).timeout
-
-	var layer = CanvasLayer.new()
-	layer.layer = 30
-	add_child(layer)
-
-	var overlay = ColorRect.new()
-	overlay.color = Color(0.02, 0.04, 0.07, 0.72)
-	layer.add_child(overlay)
-
-	overlay.set_anchors_and_offsets_preset(
-		Control.PRESET_FULL_RECT
-	)
-
-	var center = CenterContainer.new()
-	overlay.add_child(center)
-
-	center.set_anchors_and_offsets_preset(
-		Control.PRESET_FULL_RECT
-	)
-
-	var panel = PanelContainer.new()
-	center.add_child(panel)
-
-	var accent = Color("#FACC15") if won else Color("#FF5050")
-
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color("#18232E")
-	style.border_color = accent
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(18)
-	style.content_margin_left = 28
-	style.content_margin_right = 28
-	style.content_margin_top = 22
-	style.content_margin_bottom = 22
-
-	panel.add_theme_stylebox_override("panel", style)
-
-	var column = VBoxContainer.new()
-	column.custom_minimum_size.x = minf(310.0, get_viewport().get_visible_rect().size.x - 72.0)
-	column.add_theme_constant_override("separation", 12)
-
-	panel.add_child(column)
-
-	add_result_label(
-		column, "BLAST GRID",
-		20, Color("#94A3B8")
-	)
-
-	var heading = "MISSION COMPLETE!" if won else "GAME OVER"
-
-	add_result_label(column, heading, 32, accent)
-
-	var result_stars: int = stars if won else 0
-
-	var star_text = "★".repeat(result_stars)
-	star_text += "☆".repeat(3 - result_stars)
-
-	add_result_label(
-		column, star_text, 44, accent
-	)
-
-	add_result_label(
-		column, "FINAL SCORE",
-		16, Color("#94A3B8")
-	)
-
-	add_result_label(
-		column, "%06d" % score,
-		42, Color.WHITE
-	)
-
-	column.add_child(HSeparator.new())
-
-	var minutes = floori(mission_time / 60.0)
-	var seconds = int(mission_time) % 60
-
-	add_result_label(
-		column,
-		"TIME: %02d:%02d" % [minutes, seconds],
-		20, Color.WHITE
-	)
-
-	add_result_label(
-		column,
-		"LIVES: %d/3" % lives,
-		20, Color.WHITE
-	)
-
-	add_result_label(
-		column,
-		"ROBOTS REMAINING: %d" % sentinels.size(),
-		20, Color.WHITE
-	)
-
-	var retry = Button.new()
-
-	retry.text = "PLAY AGAIN" if won else "TRY AGAIN"
-
-	retry.custom_minimum_size.y = 58
-
-	retry.add_theme_font_size_override(
-		"font_size", 21
-	)
-
-	var button_style = StyleBoxFlat.new()
-
-	button_style.bg_color = Color("#20784B") if won else Color("#A62E30")
-
-	button_style.set_corner_radius_all(10)
-
-	retry.add_theme_stylebox_override(
-		"normal", button_style
-	)
-
-	var hover_style = button_style.duplicate()
-	hover_style.bg_color = button_style.bg_color.lightened(0.15)
-
-	retry.add_theme_stylebox_override(
-		"hover", hover_style
-	)
-
-	var pressed_style = button_style.duplicate()
-	pressed_style.bg_color = button_style.bg_color.darkened(0.15)
-
-	retry.add_theme_stylebox_override(
-		"pressed", pressed_style
-	)
-
-	column.add_child(retry)
-
-	retry.pressed.connect(restart_level)
-	if won and not is_laboratory():
-		var next_mission = Button.new()
-		next_mission.text = "NEXT MISSION"
-		next_mission.custom_minimum_size.y = 40
-		next_mission.pressed.connect(func(): get_tree().change_scene_to_file(Progress.LABORATORY))
-		column.add_child(next_mission)
-	var menu = Button.new()
-	menu.text = "MAIN MENU"
-	menu.custom_minimum_size.y = 46
-	menu.pressed.connect(func(): get_tree().change_scene_to_file(Progress.MENU))
-	column.add_child(menu)
-	retry.grab_focus()
+	tactical_hud.hide()
+	var result = preload("res://scripts/ui/mission_result.gd").new()
+	add_child(result)
+	result.display(self, won)
 
 
 func add_result_label(
@@ -1131,8 +1029,8 @@ func find_bomb_cell() -> Vector3:
 	)
 
 	var nearest = Vector2i(
-		roundi(origin.x / 1.55),
-		roundi(origin.z / 1.55)
+		roundi(origin.x / Grid.STEP),
+		roundi(origin.z / Grid.STEP)
 	)
 
 	var space = get_world_3d().direct_space_state
@@ -1145,13 +1043,13 @@ func find_bomb_cell() -> Vector3:
 
 			var cell = nearest + Vector2i(dx, dz)
 
-			if abs(cell.x) > 7 or abs(cell.y) > 7:
+			if not Grid.REGION.has_point(cell):
 				continue
 
 			var candidate = Vector3(
-				cell.x * 1.55,
+				cell.x * Grid.STEP,
 				0.32,
-				cell.y * 1.55
+				cell.y * Grid.STEP
 			)
 
 			var distance = origin.distance_squared_to(candidate)
@@ -1283,7 +1181,7 @@ func find_blast_obstacle(
 	var reach: float = maximum
 	var obstacle: StaticBody3D = null
 
-	var half_width: float = 0.55
+	var half_width: float = FLAME_WIDTH * 0.5
 	var along_x: bool = absf(direction.x) > 0.5
 
 	for node in get_parent().get_children():
@@ -1435,6 +1333,7 @@ func update_sentinel_weapon(delta: float) -> void:
 	var visual = shooter.get("visual_model") as Node3D
 	if is_instance_valid(visual):
 		visual.rotation.y = atan2(best_aim.x, best_aim.z)
+	shooter.get("marker").highlight(Color("#FF3030"), SENTINEL_CHARGE_TIME, 3)
 	create_sentinel_warning(shooter)
 	print("SENTINEL: TARGET LOCKED!")
 
@@ -1484,8 +1383,8 @@ func create_sentinel_warning(
 	remove_sentinel_warning()
 
 	sentinel_warning = Label3D.new()
-	sentinel_warning.text = "!"
-	sentinel_warning.font_size = 72
+	sentinel_warning.text = "LOCK"
+	sentinel_warning.font_size = 42
 	sentinel_warning.pixel_size = 0.008
 	sentinel_warning.modulate = Color("#FF3030")
 	sentinel_warning.outline_size = 12

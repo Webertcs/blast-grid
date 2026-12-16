@@ -16,8 +16,13 @@ var home_picture: TextureRect
 var menu_music: AudioStreamPlayer
 var button_styles: Dictionary = {}
 
+func _exit_tree() -> void:
+	if is_instance_valid(menu_music):
+		menu_music.stop()
+
 func setup_menu_music() -> void:
 	menu_music = AudioStreamPlayer.new()
+	menu_music.bus = "MUSIC"
 	menu_music.volume_db = -16.0
 	add_child(menu_music)
 	for ext in [".ogg", ".mp3", ".wav"]:
@@ -230,6 +235,7 @@ func make_button(value: String, callback: Callable, disabled: bool = false, prim
 	button.add_theme_stylebox_override("pressed", metal_button("#24384C","#0C1723","#F4C64F"))
 	button.add_theme_stylebox_override("focus", style_box(Color(0,0,0,0), Color.WHITE, 2))
 	button.add_theme_stylebox_override("disabled", style_box(Color("#18232D"), Color("#374652")))
+	button.pressed.connect(DisplayMode.mixer.play_click)
 	button.pressed.connect(callback)
 	return button
 
@@ -357,7 +363,7 @@ func show_levels() -> void:
 			child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	first.add_child(make_label("SECTOR 01  /  CRITICAL THREAT", 13, GOLD))
 	first.add_child(make_label("INDUSTRIAL FACTORY", 25))
-	var objective = make_label("Eliminate all six robots. Survive COLOSSUS X-01.", 15, MUTED)
+	var objective = make_label("Defeat six robots and COLOSSUS X-01. Reach extraction.", 15, MUTED)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	first.add_child(objective)
 	first.add_child(make_label("★".repeat(stars) + "☆".repeat(3-stars) + "   |   %06d" % int(cfg.get_value("factory", "score", 0)), 19, GOLD))
@@ -376,7 +382,7 @@ func show_levels() -> void:
 	if completed:
 		var lab_done = bool(cfg.get_value("laboratory","completed",false))
 		var lab_stars = clampi(int(cfg.get_value("laboratory","stars",0)),0,3)
-		next.add_child(make_label("Defeat nine robots. Avoid electrified tiles.",14,MUTED))
+		next.add_child(make_label("Defeat nine robots and COLOSSUS. Extract safely.",14,MUTED))
 		next.add_child(make_label("★".repeat(lab_stars)+"☆".repeat(3-lab_stars)+"   |   %06d" % int(cfg.get_value("laboratory","score",0)),17,GOLD))
 		var lab_best = float(cfg.get_value("laboratory","time",0.0))
 		next.add_child(make_label("BEST TIME  /  "+("%02d:%02d" % [floori(lab_best/60.0),int(lab_best)%60] if lab_done else "--:--"),13,MUTED))
@@ -481,6 +487,34 @@ func add_ash_portrait(parent: Control, asset_path: String = ASH_PATH, height: fl
 	stage.add_child(rim)
 	picture.texture = viewport.get_texture()
 
+func volume_row(channel: String) -> void:
+	var row := HBoxContainer.new()
+	content.add_child(row)
+	var title := make_label(channel.to_upper(), 14)
+	title.custom_minimum_size.x = 85.0
+	row.add_child(title)
+	var slider := HSlider.new()
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.custom_minimum_size.y = 34
+	slider.value = 100.0 * float(Progress.setting("volume_" + channel, 1.0))
+	row.add_child(slider)
+	var amount := make_label("%d%%" % slider.value, 14)
+	amount.custom_minimum_size.x = 55
+	row.add_child(amount)
+	var save := Timer.new()
+	save.one_shot = true
+	row.add_child(save)
+	save.timeout.connect(func(): Progress.save_setting("volume_" + channel, slider.value / 100.0))
+	slider.value_changed.connect(func(value: float):
+		amount.text = "%d%%" % value
+		DisplayMode.mixer.set_level(channel, value / 100.0)
+		save.start(0.22)
+	)
+	row.tree_exiting.connect(func():
+		if not save.is_stopped():
+			Progress.save_setting("volume_" + channel, slider.value / 100.0)
+	)
+
 func show_settings() -> void:
 	clear_page()
 	set_page("settings")
@@ -489,6 +523,8 @@ func show_settings() -> void:
 	section_rule()
 	if DisplayMode.supported():
 		action("FULLSCREEN / WINDOWED (F11)", DisplayMode.toggle_fullscreen)
+	for channel in DisplayMode.mixer.CHANNELS:
+		volume_row(channel)
 	for setting_data in [["music", "Music", true], ["sfx", "Sound effects", true], ["touch", "Show touch controls on PC", false], ["low_fx", "Reduced effects", OS.has_feature("mobile")]]:
 		var key = String(setting_data[0])
 		var toggle = make_button("",func(): pass)
@@ -534,8 +570,8 @@ func show_tutorial(lesson: int = 0) -> void:
 		"Hold SHIFT and a direction to run. On mobile, use RUN with a directional control.",
 		"Press SPACE or tap BOMB. You have two seconds to escape the blast. Turn a corner before it explodes.",
 		"Press Q while moving, or tap NITRO with a direction. The boost lasts two seconds and must recharge.",
-		"Orange cube: +1 range. Blue cube: +1 bomb. Chicken: +1 life. Walk over an item to collect it.",
-		"Defeat all six robots, then COLOSSUS. Reach the exit when it turns green. Press ESC or PAUSE to pause the game."
+		"RANGE shows the blast upgrade level (02–06). Orange: +1 range. Blue: +1 bomb. Chicken: +1 life. Upgrades may also grant Shield, Speed Boost, Nitro Recharge or Fire Resistance.",
+		"Defeat all patrol robots, then COLOSSUS. Reach the exit when it turns green. Press ESC or PAUSE to pause the game."
 	]
 	heading("◆   TRAINING CENTER", 13, MUTED)
 	heading("TUTORIAL", 34, GOLD)

@@ -2,13 +2,19 @@ extends Node3D
 
 var player: CharacterBody3D
 var trail: CPUParticles3D
+var nitro_count: int
 var panel: PanelContainer
 var status_label: Label
 var energy_bar: ProgressBar
 var fill_style: StyleBoxFlat
 
 
+var ready_text := "NITRO [Q] - READY"
+var was_ready := true
+
 func _ready() -> void:
+    if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or bool(preload("res://scripts/components/game_progress.gd").setting("touch", false)):
+        ready_text = "NITRO • READY"
     player = get_parent() as CharacterBody3D
 
     create_trail()
@@ -20,6 +26,7 @@ func create_trail() -> void:
 
     trail.emitting = false
     trail.amount = 20 if bool(preload("res://scripts/components/game_progress.gd").setting("low_fx", OS.has_feature("mobile"))) else 48
+    nitro_count = trail.amount
     trail.lifetime = 0.40
     trail.local_coords = false
 
@@ -119,7 +126,8 @@ func create_hud() -> void:
     panel.add_child(column)
 
     status_label = Label.new()
-    status_label.text = "NITRO [Q] - READY"
+    status_label.text = ready_text
+    status_label.clip_text = true
     status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
     status_label.add_theme_font_size_override(
@@ -165,14 +173,14 @@ func create_hud() -> void:
 func update_layout() -> void:
     var screen_width: float = get_viewport().get_visible_rect().size.x
 
-    var compact = screen_width < 900.0
+    var compact = screen_width < 560.0
     var top = 60.0 if compact else 8.0
-    var panel_width = minf(180.0, screen_width * 0.44) if compact else 180.0
+    var panel_width = minf(180.0, screen_width * 0.44) if compact else (146.0 if screen_width < 740 else 180.0)
     panel.offset_left = -8.0 - panel_width
     panel.offset_right = -8.0
     panel.offset_top = top
     panel.offset_bottom = top + 46.0
-    status_label.add_theme_font_size_override("font_size", 11 if panel_width < 150.0 else 13)
+    status_label.add_theme_font_size_override("font_size", 10 if panel_width < 150.0 else 13)
 
 
 func _process(_delta: float) -> void:
@@ -197,19 +205,30 @@ func _process(_delta: float) -> void:
         player.velocity.z
     ).length() > 0.5
 
-    trail.emitting = remaining > 0.0 and moving
+    var sprinting = remaining <= 0.0 and player.velocity.length_squared() > 25.0
+    var count = 5 if sprinting else nitro_count
+    if trail.amount != count:
+        trail.amount = count
+        trail.scale_amount_max = 0.55 if sprinting else 1.2
+    trail.emitting = moving and (remaining > 0.0 or sprinting)
 
+    var available = remaining <= 0.0 and cooldown <= 0.0
+    if available and not was_ready:
+        var pulse = panel.create_tween()
+        pulse.tween_property(panel, "modulate", Color(1.35, 1.65, 1.45), 0.15)
+        pulse.tween_property(panel, "modulate", Color.WHITE, 0.45)
+    was_ready = available
     if remaining > 0.0:
         status_label.text = "NITRO ACTIVE - %.1fs" % remaining
-        energy_bar.value = remaining / 2.0 * 100.0
+        energy_bar.value = remaining / float(player.NITRO_DURATION) * 100.0
         fill_style.bg_color = Color("#F59E0B")
 
     elif cooldown > 0.0:
         status_label.text = "RECHARGING - %.1fs" % cooldown
-        energy_bar.value = (1.0 - cooldown / 8.0) * 100.0
+        energy_bar.value = (1.0 - cooldown / float(player.NITRO_COOLDOWN)) * 100.0
         fill_style.bg_color = Color("#64748B")
 
     else:
-        status_label.text = "NITRO [Q] - READY"
+        status_label.text = ready_text
         energy_bar.value = 100.0
         fill_style.bg_color = Color("#22C55E")

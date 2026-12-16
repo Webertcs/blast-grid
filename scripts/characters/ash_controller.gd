@@ -1,5 +1,8 @@
 extends CharacterBody3D
 
+var marker = preload("res://scripts/components/contact_marker.gd").new()
+var boosts = preload("res://scripts/systems/boosts.gd").new()
+
 const WALK_SPEED = 3.5
 const RUN_SPEED = 6.0
 const NITRO_SPEED = 10.0
@@ -37,12 +40,13 @@ func _physics_process(delta: float) -> void:
             print("NITRO FINISHED!")
     elif nitro_cooldown_remaining > 0.0:
         nitro_cooldown_remaining = maxf(
-            nitro_cooldown_remaining - delta, 0.0
+            nitro_cooldown_remaining - delta - boosts.recharge(delta), 0.0
         )
 
         if nitro_cooldown_remaining == 0.0:
             print("NITRO READY!")
 
+    boosts.tick(delta)
     var nitro_key = Input.is_physical_key_pressed(KEY_Q)
     var nitro_pressed = (
         (nitro_key and not nitro_key_was_pressed)
@@ -126,6 +130,7 @@ func _physics_process(delta: float) -> void:
     if nitro_pressed and nitro_remaining <= 0.0 and nitro_cooldown_remaining <= 0.0:
         if direction.length() > 0.0:
             nitro_remaining = NITRO_DURATION
+            marker.highlight(Color("#FFB329"), NITRO_DURATION, 5)
             print("NITRO ACTIVATED!")
 
     var nitro_active = nitro_remaining > 0.0
@@ -133,6 +138,8 @@ func _physics_process(delta: float) -> void:
     var running = Input.is_physical_key_pressed(KEY_SHIFT) or touch_run or nitro_active
     var speed = NITRO_SPEED if nitro_active else (RUN_SPEED if running else WALK_SPEED)
 
+    if not nitro_active:
+        speed *= boosts.speed_factor()
     velocity.x = direction.x * speed
     velocity.z = direction.z * speed
 
@@ -177,11 +184,12 @@ func play_animation(animation_name: String) -> void:
     if animation and animation.has_animation(animation_name):
 
         if animation.current_animation != animation_name or not animation.is_playing():
-            animation.play(animation_name, 0.15, 1.0)
+            animation.play(animation_name, 0.11 if animation_name == "Running" else 0.18, 1.0)
 
 
 func _ready() -> void:
     add_child(preload("res://scripts/components/nitro_effects.gd").new())
+    marker.attach(self, 0.0, 0.48, Color("#6FFFE4"))
     prepare_roll_animation()
 
 

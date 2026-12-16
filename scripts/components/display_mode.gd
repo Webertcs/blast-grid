@@ -2,7 +2,11 @@ extends Node
 ## Desktop fullscreen is a window preference, independent of gameplay.
 var previous_mode: int = Window.MODE_WINDOWED
 
+# Bootstrap shared services without changing the existing autoload list.
+var mixer = preload("res://scripts/components/audio_mixer.gd").new()
+
 func _ready() -> void:
+	add_child(mixer)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func supported() -> bool:

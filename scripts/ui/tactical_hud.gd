@@ -5,15 +5,72 @@ const ACCENTS = [Color("#FF7379"), Color("#65CFFF"), Color("#FFB454"), Color("#B
 var values: Array[String] = ["03", "01", "02", "03", "000000", "00:00"]
 var pulses: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var initialized: bool = false
+var boost_text := ""
+var banner: Label
+var flash := 0.0
+var message_tween: Tween
+
+func notice(message: String, duration := 2.3) -> void:
+	if message_tween:
+		message_tween.kill()
+	banner.text = message
+	banner.modulate.a = 0.0
+	message_tween = create_tween()
+	message_tween.tween_property(banner, "modulate:a", 1.0, 0.15)
+	message_tween.tween_interval(duration)
+	message_tween.tween_property(banner, "modulate:a", 0.0, 0.35)
+	message_tween.tween_callback(queue_redraw)
+
+func layout() -> void:
+	var small := size.x < 560.0
+	banner.position = Vector2(0, 150 if small else (68 if size.y < 420 else 100))
+	banner.size = Vector2(size.x, 0)
+	banner.add_theme_font_size_override("font_size", clampi(int(size.x / 36.0), 10, 16))
+	queue_redraw()
+
+func damage() -> void:
+	flash = 1.0
+	set_process(true)
+
+func show_boost(value: String) -> void:
+	if boost_text != value:
+		boost_text = value
+		queue_redraw()
+
+func points(at: Vector3, title: String, amount: int) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera or not camera.is_position_in_frustum(at):
+		return
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = ("%s  +%d" % [title, amount]).strip_edges()
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", Color("#FFE083"))
+	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_color_override("font_outline_color", Color("#102432"))
+	add_child(label)
+	label.position = camera.unproject_position(at) - Vector2(label.get_minimum_size().x * 0.5, 24)
+	var tween := label.create_tween()
+	tween.tween_property(label, "position:y", label.position.y - 35, 0.72)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.4).set_delay(0.32)
+	tween.tween_callback(label.queue_free)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	resized.connect(queue_redraw)
+	banner = Label.new()
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.add_theme_color_override("font_color", Color("#ABEDFF"))
+	banner.add_theme_color_override("font_outline_color", Color("#071421"))
+	banner.add_theme_constant_override("outline_size", 6)
+	add_child(banner)
+	resized.connect(layout)
+	layout()
 	set_process(false)
 
-func set_snapshot(lives: int, bombs: int, reach: int, robots: int, score: int, seconds: float) -> void:
+func set_snapshot(lives: int, bombs: int, reach: int, robots: int, score: int, seconds: float, active_bombs: int = 0) -> void:
 	var next: Array[String] = [
-		"%02d" % lives, "%02d" % bombs, "%02d" % reach, "%02d" % robots,
+		"%02d" % lives, "%d/%d" % [bombs - active_bombs, bombs], "%02d" % reach, "%02d" % robots,
 		"%06d" % score, "%02d:%02d" % [floori(seconds / 60.0), int(seconds) % 60]
 	]
 	var changed = false
@@ -29,7 +86,8 @@ func set_snapshot(lives: int, bombs: int, reach: int, robots: int, score: int, s
 	initialized = true
 
 func _process(delta: float) -> void:
-	var active = false
+	flash = maxf(0.0, flash - delta * 2.5)
+	var active = flash > 0.0
 	for i in range(pulses.size()):
 		pulses[i] = maxf(0.0, pulses[i] - delta * 2.8)
 		active = active or pulses[i] > 0.0
@@ -41,11 +99,19 @@ func _draw() -> void:
 	var w = size.x
 	if w < 40.0:
 		return
+	if flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.14, 0.16, flash * 0.8), false, 9.0)
+	var line := "LAST LIFE   " if values[0] == "01" else ""
+	line += boost_text
+	if not line.is_empty() and (banner.modulate.a < 0.05 or size.y >= 420 or w < 560):
+		var y := 112.0 if w < 560 else 60.0
+		draw_rect(Rect2(8,y,minf(w-130,264),26), Color("#101D2BED"))
+		draw_string(ThemeDB.fallback_font, Vector2(14,y+18), line, HORIZONTAL_ALIGNMENT_LEFT, w-143, 11 if w < 480 else 14, Color("#FF987A") if values[0] == "01" else Color("#89FAD6"))
 	var margin = 8.0
 	var gap = 5.0
-	if w >= 900.0:
+	if w >= 560.0:
 		# Reserve the right side for the independent Nitro HUD.
-		var available = minf(w - 218.0 - margin, 620.0)
+		var available = minf(w - (165.0 if w < 740.0 else 210.0) - margin, 620.0)
 		var unit = (available - gap * 5.0) / 7.0
 		var x = margin
 		for i in range(6):
@@ -70,7 +136,7 @@ func draw_card(r: Rect2, index: int) -> void:
 	var h = r.size.y
 	var cut = minf(6.0, w * 0.12)
 	var accent: Color = ACCENTS[index]
-	var pulse = pulses[index]
+	var pulse = smoothstep(0.0, 1.0, pulses[index])
 	var border = Color("#516B7D").lerp(accent, 0.42 + pulse * 0.58)
 	var fill = Color(0.035, 0.065, 0.095, 0.94).lerp(Color(accent, 0.94), pulse * 0.17)
 	var shape = PackedVector2Array([
@@ -98,7 +164,7 @@ func draw_card(r: Rect2, index: int) -> void:
 		value_size -= 1
 	var value_width = font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size).x
 	var ink = Color("#F3F7FC").lerp(accent, pulse)
-	if index == 0 and value.to_int() <= 1:
+	if index == 4 or (index == 0 and value.to_int() <= 1):
 		ink = accent
 	draw_string(font, Vector2(x + (w - value_width) * 0.5, y + h - 9.0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, value_size, ink)
 

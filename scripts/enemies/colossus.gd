@@ -28,8 +28,6 @@ var inferno_voice: AudioStreamPlayer
 var grid = AStarGrid2D.new()
 var waypoint: Vector3 = Vector3.INF
 var previous_cell = Vector2i(999,999)
-var blocked_cell = Vector2i(999,999)
-var stalled_time: float = 0.0
 var chasing = true
 var attack_kind = 0
 var attack_count = 0
@@ -67,6 +65,8 @@ func _ready() -> void:
     super._ready()
     add_to_group("titans")
     add_to_group("colossus")
+    marker.scale = Vector3.ONE * 1.34
+    marker.highlight(Color("#FFB135"), 1.0, 3)
     for child in get_children():
         if child is CollisionShape3D:
             var shape = child.shape as SphereShape3D
@@ -81,8 +81,8 @@ func _ready() -> void:
     if not install_colossus_model():
         visual_model.scale = Vector3(1.4,1.9,1.4)
     set_process(is_instance_valid(walk_animator))
-    grid.region = Rect2i(-7,-7,15,15)
-    grid.cell_size = Vector2(1.55,1.55)
+    grid.region = Grid.REGION
+    grid.cell_size = Vector2(Grid.STEP,Grid.STEP)
     grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
     grid.update()
     make_cannon()
@@ -122,8 +122,13 @@ func make_hp_panel() -> void:
     panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(panel)
     panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-    panel.offset_left = -135
-    panel.offset_right = 135
+    var align_panel = func():
+        var screen = get_viewport().get_visible_rect().size
+        var narrow = screen.x < 620 and is_instance_valid(get_parent().presentation.touch)
+        panel.offset_left = -150 if narrow else -135
+        panel.offset_right = 100 if narrow else 135
+    get_viewport().size_changed.connect(align_panel)
+    align_panel.call()
     panel.offset_top = -64
     panel.offset_bottom = -10
     var style = StyleBoxFlat.new()
@@ -141,7 +146,7 @@ func make_hp_panel() -> void:
     panel.add_child(column)
     hp_label = Label.new()
     hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    hp_label.add_theme_font_size_override("font_size",13)
+    hp_label.add_theme_font_size_override("font_size",12)
     hp_label.add_theme_color_override("font_color",Color("#FF8975"))
     column.add_child(hp_label)
     hp_bar = ProgressBar.new()
@@ -157,13 +162,15 @@ func make_hp_panel() -> void:
     hp_bar.add_theme_stylebox_override("background",bg)
     column.add_child(hp_bar)
     update_hp()
+    panel.modulate.a = 0.0
+    panel.create_tween().tween_property(panel, "modulate:a", 1.0, 0.5)
 
 func update_hp() -> void:
     if is_instance_valid(hp_bar):
         hp_bar.value = armor
-        hp_label.text = "COLOSSUS X-01  |  %d/%d" % [armor,MAX_ARMOR]
+        hp_label.text = "COLOSSUS X-01   /   STAGE %d   /   %d/%d" % [combat_stage(),armor,MAX_ARMOR]
         if armor <= 4:
-            hp_label.text += "  •  FULL RAGE"
+            hp_label.text += "  •  RAGE"
         elif armor <= 8:
             hp_label.text += "  •  INFERNO"
 
@@ -173,10 +180,13 @@ func receive_blast(source_id: int) -> bool:
     received_blasts[source_id] = true
     armor = maxi(0,armor-1)
     play_boss_sound("boss_hit")
+    hp_bar.modulate = Color(1.8,2.8,2.8)
+    hp_bar.create_tween().tween_property(hp_bar, "modulate", Color.WHITE, 0.3)
     if armor > 0 and combat_stage() != last_stage:
         last_stage = combat_stage()
         cooldown = minf(cooldown,0.5)
         play_boss_sound("boss_stage")
+        get_parent().tactical_hud.notice("COLOSSUS   /   STAGE %d" % last_stage, 1.2)
     update_hp()
     return armor == 0
 
@@ -392,6 +402,7 @@ func make_inferno() -> void:
     var audio = get_parent().get("presentation")
     if is_instance_valid(audio) and audio.clips.has("boss_inferno"):
         inferno_voice = AudioStreamPlayer.new()
+        inferno_voice.bus = "SFX"
         inferno_voice.stream = audio.clips["boss_inferno"]
         inferno_voice.volume_db = -6.0
         add_child(inferno_voice)
@@ -480,7 +491,7 @@ func update_inferno(delta: float) -> void:
     if not inferno_hit and distance > 0.01 and distance <= INFERNO_RANGE and aim.dot(offset.normalized()) >= cos(INFERNO_HALF_ANGLE):
         if distance <= inferno_reach(offset.normalized())+0.02:
             inferno_hit = true
-            get_parent().call("receive_damage")
+            get_parent().call("receive_damage", true)
             if inferno_left <= 0.0:
                 return
     if inferno_left <= 0.0:
@@ -623,6 +634,11 @@ func _physics_process(delta: float) -> void:
             begin_attack(2,offset)
             return
     var speed = 3.65 if combat_stage()==3 else (3.0 if combat_stage()==2 else 2.55)
+    blocked_left -= delta
+    if blocked_left <= 0.0:
+        blocked_cell = Vector2i(999, 999)
+    if recover_motion(delta, speed):
+        return
     var desired = Vector3.ZERO
     if distance < 1.05 and has_clear_path():
         desired = offset.normalized()
@@ -638,39 +654,15 @@ func _physics_process(delta: float) -> void:
             next.y = 0.0
             desired = next.normalized()
             speed = minf(speed,next.length()/maxf(delta,0.001))
-    var before = global_position
     velocity = desired*speed
     move_and_slide()
     if desired.length_squared() > 0.01:
         visual_model.rotation.y = lerp_angle(visual_model.rotation.y,atan2(desired.x,desired.z),minf(delta*10.0,1.0))
-        stalled_time = stalled_time+delta if before.distance_to(global_position)<0.001 else 0.0
-        if stalled_time > 0.5:
-            if waypoint != Vector3.INF:
-                blocked_cell = Vector2i(roundi(waypoint.x/1.55),roundi(waypoint.z/1.55))
-            waypoint = Vector3.INF
-            stalled_time = 0.0
+    waypoint = track_route(delta, desired, waypoint)
+
 
 func refresh_obstacles() -> void:
-    grid.fill_solid_region(grid.region, false)
-
-    for x in range(-6, 7, 2):
-        for z in range(-6, 7, 2):
-            grid.set_point_solid(Vector2i(x, z), true)
-
-    for crate in get_tree().get_nodes_in_group("destructible"):
-        if not is_instance_valid(crate):
-            continue
-
-        if crate.is_queued_for_deletion():
-            continue
-
-        var cell = Vector2i(
-            roundi(crate.global_position.x / 1.55),
-            roundi(crate.global_position.z / 1.55)
-        )
-
-        if grid.region.has_point(cell):
-            grid.set_point_solid(cell, true)
+    refresh_route(grid)
 
 
 func choose_waypoint() -> void:
@@ -679,9 +671,9 @@ func choose_waypoint() -> void:
     var start: Vector2i = nearest_open_cell(global_position)
 
     var center = Vector3(
-        start.x * 1.55,
+        start.x * Grid.STEP,
         global_position.y,
-        start.y * 1.55
+        start.y * Grid.STEP
     )
 
     # Center the robot before turning.
@@ -696,16 +688,9 @@ func choose_waypoint() -> void:
         if path.size() > 1:
             var next: Vector2i = path[1]
 
-            if next != blocked_cell:
-                previous_cell = start
-
-                waypoint = Vector3(
-                    next.x * 1.55,
-                    global_position.y,
-                    next.y * 1.55
-                )
-
-                return
+            previous_cell = start
+            waypoint = Vector3(next.x * Grid.STEP, global_position.y, next.y * Grid.STEP)
+            return
 
     # Patrol if no usable route exists.
     var options: Array[Vector2i] = []
@@ -724,8 +709,6 @@ func choose_waypoint() -> void:
         if grid.is_point_solid(cell):
             continue
 
-        if cell == blocked_cell:
-            continue
 
         options.append(cell)
 
@@ -741,9 +724,9 @@ func choose_waypoint() -> void:
     previous_cell = start
 
     waypoint = Vector3(
-        chosen.x * 1.55,
+        chosen.x * Grid.STEP,
         global_position.y,
-        chosen.y * 1.55
+        chosen.y * Grid.STEP
     )
 
 
@@ -758,7 +741,7 @@ func nearest_open_cell(at: Vector3) -> Vector2i:
             if grid.is_point_solid(cell):
                 continue
 
-            var point = Vector2(x * 1.55, z * 1.55)
+            var point = Vector2(x * Grid.STEP, z * Grid.STEP)
 
             var distance = point.distance_squared_to(
                 Vector2(at.x, at.z)

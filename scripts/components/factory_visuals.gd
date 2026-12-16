@@ -1,5 +1,7 @@
 extends Node3D
 
+const Grid = preload("res://scripts/systems/arena_grid.gd")
+
 var materials: Dictionary = {}
 var batches: Dictionary = {}
 
@@ -27,7 +29,7 @@ func create_materials() -> void:
     material("floor_d", "#4B555D", 0.35, 0.78)
 
     material("steel", "#71808C", 0.65, 0.42)
-    material("armor", "#475563", 0.55, 0.55)
+    material("armor", "#394A5B", 0.55, 0.55)
     material("dark", "#202932", 0.3, 0.7)
     material("black", "#111920", 0.2, 0.8)
     material("bolt", "#9BA9B5", 0.65, 0.4)
@@ -169,8 +171,8 @@ func create_floor() -> void:
 func create_pillars() -> void:
     for xi in range(-6, 7, 2):
         for zi in range(-6, 7, 2):
-            var x = float(xi) * 1.55
-            var z = float(zi) * 1.55
+            var x = float(xi) * Grid.STEP
+            var z = float(zi) * Grid.STEP
 
             # Reinforced top
             part(
@@ -274,6 +276,12 @@ func create_walls() -> void:
                 Vector3(x, y * 0.4, 0),
                 Vector3(0.08, 0.12, 23)
             )
+
+    # Banded pipe couplings share the existing material batches.
+    for x in [-8, -4, 0, 4, 8]:
+        part("black", Vector3(x, 0.85, -11.51), Vector3(0.16, 0.91, 0.09))
+        for y in [0.55, 1.15]:
+            part("yellow", Vector3(x, y, -11.44), Vector3(0.22, 0.18, 0.06))
 
     # Reinforced wall sections
     for i in range(-10, 11, 2):
@@ -413,7 +421,7 @@ func adjust_lighting() -> void:
     ) as DirectionalLight3D
 
     if sun != null:
-        sun.light_color = Color("#D5E5FF")
+        sun.light_color = Color("#FFE9CB")
         sun.light_energy = 1.25
 
     for child in factory.get_children():
@@ -424,7 +432,7 @@ func adjust_lighting() -> void:
             if child.position.x > 0:
                 child.light_color = Color("#FFC078")
             else:
-                child.light_color = Color("#A9CFFF")
+                child.light_color = Color("#FFDBAB")
 
     var world = factory.get_node_or_null(
         "WorldEnvironment"

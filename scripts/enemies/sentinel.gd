@@ -1,6 +1,23 @@
 extends CharacterBody3D
 
+const Grid = preload("res://scripts/systems/arena_grid.gd")
+
+var marker = preload("res://scripts/components/contact_marker.gd").new()
 const SPEED = 2.0
+
+# Measure net progress, not per-frame velocity: bouncing between two faces
+# can look like movement even when a robot never leaves the same cell.
+const PROGRESS_RADIUS = 0.34
+const STALL_SECONDS = 0.34
+var progress_anchor := Vector3.INF
+var stalled_time := 0.0
+var traffic_probe := KinematicCollision3D.new()
+var patrol_goal := Vector3.INF
+var recovery_goal := Vector3.INF
+var recovery_time := 0.0
+var last_escape := Vector3.ZERO
+var blocked_cell := Vector2i(999,999)
+var blocked_left := 0.0
 
 var direction: Vector3 = Vector3.FORWARD
 var turn_timer: float = 0.0
@@ -23,6 +40,7 @@ func _ready() -> void:
     add_child(collision)
 
     create_robot()
+    marker.attach(self, 0.55, 0.49, Color(1.0,0.41,0.28,0.55))
 
     var directions: Array[Vector3] = [
         Vector3.LEFT,
@@ -44,45 +62,167 @@ func _process(_delta: float) -> void:
 
     if moving:
         if not walk_animator.is_playing():
-            walk_animator.play(walk_animation)
+            walk_animator.play(walk_animation, 0.12)
     elif walk_animator.is_playing():
         walk_animator.pause()
 
 
 func _physics_process(delta: float) -> void:
+    patrol(delta, SPEED)
+
+
+func patrol(delta: float, speed: float) -> void:
+    if recover_motion(delta, speed):
+        return
     turn_timer -= delta
-
-    if turn_timer <= 0.0:
-        change_direction()
-
-    velocity = direction * SPEED
-
+    if patrol_goal == Vector3.INF or global_position.distance_to(patrol_goal) < 0.002:
+        var center := global_position.snapped(Vector3(Grid.STEP, 0, Grid.STEP))
+        if global_position.distance_to(center) > 0.02 and not test_move(global_transform, center - global_position):
+            patrol_goal = center
+        else:
+            var heading := patrol_heading()
+            if heading == Vector3.ZERO:
+                velocity = Vector3.ZERO
+                track_progress(delta, direction)
+                return
+            direction = heading
+            patrol_goal = center + direction * Grid.STEP
+    var offset := patrol_goal - global_position
+    velocity = offset.normalized() * minf(speed, offset.length() / delta)
+    # Include one step of oncoming travel before two patrols share a gap.
+    if yield_to_robot(delta):
+        patrol_goal = Vector3.INF
+        return
     move_and_slide()
+    if track_progress(delta, direction) or is_on_wall():
+        patrol_goal = Vector3.INF
+        if is_on_wall() and recovery_goal == Vector3.INF:
+            # An oncoming robot can enter a previously clear step.
+            # Yield immediately instead of repeatedly approaching its centre.
+            var collision := get_last_slide_collision()
+            if collision and collision.get_collider() is CharacterBody3D:
+                start_escape(direction)
+    face_patrol(delta)
 
+
+func yield_to_robot(delta: float) -> bool:
+    if velocity.is_zero_approx():
+        return false
+    var motion := velocity.normalized() * (velocity.length() + 3.0) * delta
+    if not test_move(global_transform, motion, traffic_probe):
+        return false
+    var other := traffic_probe.get_collider() as CharacterBody3D
+    if other == null or not other.is_in_group("enemies"):
+        return false
+    var intended := velocity.normalized()
+    start_escape(intended)
+    if recovery_goal == Vector3.INF:
+        return false
+    velocity = Vector3.ZERO
+    return true
+
+
+func patrol_heading() -> Vector3:
+    # Turns only at cell centres. Sweep the real sphere, including other
+    # robots, through the entire next step before committing to the turn.
+    var options: Array[Vector3] = []
+    for axis: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+        if not test_move(global_transform, axis * Grid.STEP):
+            options.append(axis)
+    if options.is_empty():
+        return Vector3.ZERO
+    if turn_timer > 0.0 and direction in options:
+        return direction
+    turn_timer = randf_range(1.8, 3.0)
+    if options.size() > 1:
+        options.erase(direction)
+    return options.pick_random()
+
+
+func open_heading(failed: Vector3) -> Vector3:
+    var best := Vector3.ZERO
+    var best_score := -INF
+    for axis: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+        if test_move(global_transform, axis * 0.55):
+            continue
+        var score := 2.0 if not test_move(global_transform, axis * Grid.STEP) else 0.0
+        score -= maxf(0.0, axis.dot(failed)) * 4.0
+        if axis == last_escape:
+            score -= 0.6
+        score += randf() * 0.3
+        if score > best_score:
+            best_score = score
+            best = axis
+    return best
+
+
+func refresh_route(grid: AStarGrid2D) -> void:
+    Grid.refresh(grid, get_tree())
+    # Never mark our own centre solid while trying to recover.
+    var here := Vector2i(roundi(position.x / Grid.STEP), roundi(position.z / Grid.STEP))
+    if blocked_left > 0.0 and grid.region.has_point(blocked_cell) and here != blocked_cell:
+        grid.set_point_solid(blocked_cell)
+
+
+func track_route(delta: float, desired: Vector3, goal: Vector3) -> Vector3:
+    if not track_progress(delta, desired):
+        return goal
+    if goal != Vector3.INF:
+        blocked_cell = Vector2i(roundi(goal.x / Grid.STEP), roundi(goal.z / Grid.STEP))
+        blocked_left = 1.35
+    return Vector3.INF
+
+
+func track_progress(delta: float, intended: Vector3) -> bool:
+    if global_position.distance_to(progress_anchor) >= PROGRESS_RADIUS:
+        progress_anchor = global_position
+        stalled_time = 0.0
+        last_escape = Vector3.ZERO
+        return false
+    stalled_time += delta
+    if stalled_time < STALL_SECONDS:
+        return false
+    stalled_time = 0.0
+    start_escape(intended)
+    return true
+
+
+func start_escape(intended: Vector3) -> void:
+    var escape := open_heading(intended)
+    if escape != Vector3.ZERO:
+        last_escape = escape
+        direction = escape
+        # Reach the next grid axis before handing control back to A*.
+        var along := global_position.dot(escape)
+        var distance := (floorf((along + 0.50) / Grid.STEP) + 1.0) * Grid.STEP - along
+        recovery_goal = global_position + escape * distance
+        recovery_time = 1.8
+        turn_timer = 0.8
+
+
+func recover_motion(delta: float, speed: float) -> bool:
+    if recovery_goal == Vector3.INF:
+        return false
+    var offset := recovery_goal - global_position
+    recovery_time -= delta
+    if offset.dot(direction) <= 0.035 or recovery_time <= 0.0:
+        recovery_goal = Vector3.INF
+        return false
+    velocity = direction * minf(speed, offset.dot(direction) / delta)
+    move_and_slide()
+    face_patrol(delta)
     if is_on_wall():
-        change_direction()
+        recovery_goal = Vector3.INF
+    return true
+
+
+func face_patrol(delta: float) -> void:
 
     visual_model.rotation.y = lerp_angle(
         visual_model.rotation.y,
         atan2(direction.x, direction.z),
         minf(delta * 12.0, 1.0)
     )
-
-
-func change_direction() -> void:
-    var angle: float = PI * 0.5
-
-    if randf() < 0.5:
-        angle = -angle
-
-    if randf() < 0.25:
-        angle = PI
-
-    direction = direction.rotated(
-        Vector3.UP, angle
-    ).normalized()
-
-    turn_timer = randf_range(1.8, 3.0)
 
 
 func create_robot() -> void:

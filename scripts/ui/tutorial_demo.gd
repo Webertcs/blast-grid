@@ -6,8 +6,15 @@ var distance_done = 0.0
 var fuse = -1.0
 var flash_left = 0.0
 var nitro_left = 0.0
-var nitro_was_down = false
-var bomb_was_down = false
+# This Control lives in the menu viewport. Its child SubViewport only renders.
+const TRAINING_KEYS = {
+	KEY_A:"left", KEY_LEFT:"left", KEY_D:"right", KEY_RIGHT:"right",
+	KEY_W:"up", KEY_UP:"up", KEY_S:"down", KEY_DOWN:"down",
+	KEY_SHIFT:"run", KEY_Q:"nitro", KEY_SPACE:"bomb"
+}
+var held := {}
+var tapped := {}
+var nitro_requested := false
 var bomb_requested = false
 var touch_keys: Dictionary = {}
 var message = ""
@@ -152,15 +159,54 @@ func fitted_asset(parent: Node3D, path: String, height: float, width: float) -> 
 		pivot.position = Vector3(-center.x,-bounds.position.y,-center.z)*factor
 	return model
 
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event is InputEventKey:
+		return
+	var code: Key = event.physical_keycode if TRAINING_KEYS.has(event.physical_keycode) else event.keycode
+	if not TRAINING_KEYS.has(code):
+		return
+	# Consume both edges before GUI navigation/accept, even after success.
+	get_viewport().set_input_as_handled()
+	if not event.pressed:
+		held.erase(code)
+		return
+	if event.echo or held.has(code):
+		return
+	var command: String = TRAINING_KEYS[code]
+	held[code] = command
+	tapped[command] = true
+	request_action(command)
+
+func request_action(command: String) -> void:
+	match command:
+		"bomb":
+			bomb_requested = true
+		"nitro":
+			nitro_requested = true
+
 func set_touch(key: String, down: bool) -> void:
 	touch_keys[key] = down
-	if key == "bomb" and down:
-		bomb_requested = true
+	if down:
+		request_action(key)
 
-func pressed(key: String, physical: int) -> bool:
-	return bool(touch_keys.get(key,false)) or Input.is_physical_key_pressed(physical)
+func pressed(command: String) -> bool:
+	return bool(touch_keys.get(command,false)) or tapped.has(command) or held.find_key(command) != null
+
+func clear_input() -> void:
+	held.clear()
+	tapped.clear()
+	bomb_requested = false
+	nitro_requested = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		clear_input()
+		for command in ["left","right","up","down","bomb"]:
+			touch_keys.erase(command)
 
 func replay() -> void:
+	clear_input()
+	touch_keys.clear()
 	elapsed = 0.0
 	distance_done = 0.0
 	fuse = -1.0
@@ -184,24 +230,47 @@ func replay() -> void:
 	message = ["Move around the arena.","Run using SHIFT + a direction.","Place a bomb with SPACE.","Move and press Q.","Collect all three items.","Walk to the green exit."][step]
 
 func complete_lesson() -> void:
-	if completed:
+	message = "WELL DONE! Keep practicing."
+	if not completed:
+		completed = true
+		lesson_completed.emit()
+
+func practice_bomb(delta: float) -> void:
+	if bomb_requested and fuse < 0.0 and flash_left <= 0.0:
+		bomb.position = actor.position
+		flame.position = bomb.position
+		bomb.show()
+		fuse = 2.0
+	bomb_requested = false
+	if fuse < 0.0:
 		return
-	completed = true
-	message = "WELL DONE! Lesson complete."
-	lesson_completed.emit()
+	fuse -= delta
+	if step == 2:
+		message = "Escape the blast!  %.1fs" % maxf(fuse,0.0)
+	if fuse > 0.0:
+		return
+	fuse = -1.0
+	bomb.hide()
+	flame.show()
+	flash_left = 0.5
+	if step == 2:
+		var d = actor.position - bomb.position
+		if (absf(d.x)<0.48 and absf(d.z)<1.9) or (absf(d.z)<0.48 and absf(d.x)<2.1):
+			message = "You were hit. Try again!"
+		else:
+			complete_lesson()
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(actor):
 		return
-	var x = float(pressed("right",KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))-float(pressed("left",KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
-	var z = float(pressed("down",KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))-float(pressed("up",KEY_W) or Input.is_physical_key_pressed(KEY_UP))
+	var x = float(pressed("right")) - float(pressed("left"))
+	var z = float(pressed("down")) - float(pressed("up"))
 	var heading = Vector3(x,0,z).normalized()
-	var running = pressed("run",KEY_SHIFT)
-	var nitro_down = pressed("nitro",KEY_Q)
-	var bomb_down = pressed("bomb",KEY_SPACE)
-	if step == 3 and not completed and nitro_left <= 0.0 and nitro_down and (not nitro_was_down or bool(touch_keys.get("nitro",false))) and heading != Vector3.ZERO:
+	var running = pressed("run")
+	if nitro_left <= 0.0 and (nitro_requested or touch_keys.get("nitro",false)) and heading != Vector3.ZERO:
 		nitro_left = 2.0
-	nitro_was_down = nitro_down
+	nitro_requested = false
+	tapped.clear()
 	var speed = 10.0 if nitro_left > 0.0 else (6.0 if running else 3.5)
 	var before = actor.position
 	var at = before + heading * speed * delta
@@ -220,26 +289,6 @@ func _process(delta: float) -> void:
 					distance_done += travelled
 				if distance_done >= (1.5 if step == 3 else 2.0):
 					complete_lesson()
-			2:
-				if ((bomb_down and not bomb_was_down) or bomb_requested) and fuse < 0.0 and flash_left <= 0.0:
-					bomb.position = actor.position
-					flame.position = bomb.position
-					bomb.show()
-					fuse = 2.0
-				if fuse >= 0.0:
-					fuse -= delta
-					message = "Escape the blast!  %.1fs" % maxf(fuse,0.0)
-					if fuse <= 0.0:
-						fuse = -1.0
-						bomb.hide()
-						flame.show()
-						flash_left = 0.5
-						var d = actor.position-bomb.position
-						var unsafe = (absf(d.x)<0.48 and absf(d.z)<1.9) or (absf(d.z)<0.48 and absf(d.x)<2.1)
-						if unsafe:
-							message = "You were hit. Try again!"
-						else:
-							complete_lesson()
 			4:
 				var remaining = 0
 				for item in rewards.get_children():
@@ -256,8 +305,7 @@ func _process(delta: float) -> void:
 			5:
 				if Vector2(at.x,at.z).distance_to(Vector2(exit_pad.position.x,exit_pad.position.z)) < 0.5:
 					complete_lesson()
-	bomb_requested = false
-	bomb_was_down = bomb_down
+	practice_bomb(delta)
 	nitro_left = maxf(0.0,nitro_left-delta)
 	if flash_left > 0.0:
 		flash_left = maxf(0.0,flash_left-delta)
