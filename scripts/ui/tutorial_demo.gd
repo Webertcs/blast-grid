@@ -181,13 +181,13 @@ func replay() -> void:
 	exit_pad.visible = step == 5
 	trail.hide()
 	play_clip("Idle")
-	message = ["Caminhe pelo cenário.","Corra usando SHIFT + direção.","Coloque uma bomba com ESPAÇO.","Mova-se e aperte Q.","Colete os três itens.","Caminhe até a saída verde."][step]
+	message = ["Move around the arena.","Run using SHIFT + a direction.","Place a bomb with SPACE.","Move and press Q.","Collect all three items.","Walk to the green exit."][step]
 
 func complete_lesson() -> void:
 	if completed:
 		return
 	completed = true
-	message = "MUITO BEM! Etapa concluída."
+	message = "WELL DONE! Lesson complete."
 	lesson_completed.emit()
 
 func _process(delta: float) -> void:
@@ -228,7 +228,7 @@ func _process(delta: float) -> void:
 					fuse = 2.0
 				if fuse >= 0.0:
 					fuse -= delta
-					message = "Saia da cruz de fogo!  %.1fs" % maxf(fuse,0.0)
+					message = "Escape the blast!  %.1fs" % maxf(fuse,0.0)
 					if fuse <= 0.0:
 						fuse = -1.0
 						bomb.hide()
@@ -237,7 +237,7 @@ func _process(delta: float) -> void:
 						var d = actor.position-bomb.position
 						var unsafe = (absf(d.x)<0.48 and absf(d.z)<1.9) or (absf(d.z)<0.48 and absf(d.x)<2.1)
 						if unsafe:
-							message = "Você foi atingido. Tente outra vez!"
+							message = "You were hit. Try again!"
 						else:
 							complete_lesson()
 			4:
@@ -250,7 +250,7 @@ func _process(delta: float) -> void:
 						else:
 							remaining += 1
 							item.rotation.y += delta*2.0
-				message = "Itens restantes: %d" % remaining
+				message = "Items remaining: %d" % remaining
 				if remaining == 0:
 					complete_lesson()
 			5:
