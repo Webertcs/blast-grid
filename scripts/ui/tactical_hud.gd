@@ -1,6 +1,6 @@
 extends Control
 ## Presentation only. Values are supplied by the existing gameplay system.
-const LABELS = ["VIDAS", "BOMBAS", "ALCANCE", "ROBÔS", "PONTOS", "TEMPO"]
+const LABELS = ["LIVES", "BOMBS", "RANGE", "ROBOTS", "SCORE", "TIME"]
 const ACCENTS = [Color("#FF7379"), Color("#65CFFF"), Color("#FFB454"), Color("#B6A1FF"), Color("#F4C64F"), Color("#A9C9DE")]
 var values: Array[String] = ["03", "01", "02", "03", "000000", "00:00"]
 var pulses: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
