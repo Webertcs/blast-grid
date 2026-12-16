@@ -241,21 +241,21 @@ func action(value: String, callback: Callable, disabled: bool = false, primary: 
 func show_home() -> void:
 	clear_page()
 	set_page("home")
-	heading("◆   OPERAÇÃO BLAST GRID", 14, GOLD)
+	heading("◆   OPERATION BLAST GRID", 14, GOLD)
 	if not add_art(content,"logo",110.0,true):
 		heading("BLAST GRID", 48, Color("#E6EEF6"))
-	heading("OPERAÇÃO INDUSTRIAL  /  SETOR 01", 15, MUTED)
+	heading("INDUSTRIAL OPERATION  /  SECTOR 01", 15, MUTED)
 	if add_art(content,"ash",148.0):
 		home_picture = content.get_child(content.get_child_count()-1) as TextureRect
 		refresh_width()
 	section_rule()
-	action("JOGAR", show_levels, false, true)
-	action("PERSONAGENS", show_characters)
-	action("TUTORIAL", func(): show_tutorial(false))
-	action("CONFIGURAÇÕES", show_settings)
+	action("PLAY", show_levels, false, true)
+	action("CHARACTERS", show_characters)
+	action("TUTORIAL", func(): show_tutorial())
+	action("SETTINGS", show_settings)
 	section_rule()
-	heading("ASH BLACKWOOD  /  OPERADOR 01", 19, GOLD)
-	var story = heading("Quando as máquinas do complexo industrial saem de controle, ASH Blackwood se infiltra no Setor 01 para impedir a expansão da ameaça. Sua missão: sobreviver aos robôs e enfrentar o COLOSSUS X-01.",14,Color("#DDE8F0"))
+	heading("ASH BLACKWOOD  /  OPERATOR 01", 19, GOLD)
+	var story = heading("When the machines at an industrial complex go rogue, ASH Blackwood infiltrates Sector 01 to contain the threat. His mission: survive the robots and face COLOSSUS X-01.",14,Color("#DDE8F0"))
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
@@ -335,8 +335,8 @@ func show_levels() -> void:
 	set_page("levels")
 	wide_page = true
 	refresh_width()
-	heading("OPERAÇÃO BLAST GRID", 14, MUTED)
-	heading("SELEÇÃO DE MISSÕES", 30, GOLD)
+	heading("OPERATION BLAST GRID", 14, MUTED)
+	heading("MISSION SELECT", 30, GOLD)
 	var cfg = Progress.load_data()
 	var completed = bool(cfg.get_value("factory", "completed", false))
 	var stars = clampi(int(cfg.get_value("factory", "stars", 0)), 0, 3)
@@ -355,40 +355,40 @@ func show_levels() -> void:
 	for child in hero.get_children():
 		if child is Control:
 			child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	first.add_child(make_label("SETOR 01  /  AMEAÇA CRÍTICA", 13, GOLD))
-	first.add_child(make_label("FÁBRICA INDUSTRIAL", 25))
-	var objective = make_label("Elimine os seis robôs. Sobreviva ao COLOSSUS X-01.", 15, MUTED)
+	first.add_child(make_label("SECTOR 01  /  CRITICAL THREAT", 13, GOLD))
+	first.add_child(make_label("INDUSTRIAL FACTORY", 25))
+	var objective = make_label("Eliminate all six robots. Survive COLOSSUS X-01.", 15, MUTED)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	first.add_child(objective)
 	first.add_child(make_label("★".repeat(stars) + "☆".repeat(3-stars) + "   |   %06d" % int(cfg.get_value("factory", "score", 0)), 19, GOLD))
 	var best = float(cfg.get_value("factory", "time", 0.0))
 	var best_text = "%02d:%02d" % [floori(best / 60.0), int(best) % 60] if completed else "--:--"
-	first.add_child(make_label("MELHOR TEMPO  /  " + best_text, 14, MUTED))
-	first.add_child(make_button("REJOGAR MISSÃO  ›" if completed else "INICIAR MISSÃO  ›",start_factory,false,true))
+	first.add_child(make_label("BEST TIME  /  " + best_text, 14, MUTED))
+	first.add_child(make_button("REPLAY MISSION  ›" if completed else "START MISSION  ›",start_factory,false,true))
 	var locked = PanelContainer.new()
 	locked.add_theme_stylebox_override("panel",style_box(Color("#141F29"),Color("#42656C")))
 	content.add_child(locked)
 	var next = VBoxContainer.new()
 	locked.add_child(next)
 	mission_art(next,true)
-	next.add_child(make_label("02  /  LABORATÓRIO SECRETO", 18, MUTED))
-	next.add_child(make_label("BLOQUEADO • EM DESENVOLVIMENTO", 13, MUTED))
-	action("VOLTAR", show_home)
+	next.add_child(make_label("02  /  SECRET LABORATORY", 18, MUTED))
+	next.add_child(make_label("LOCKED • IN DEVELOPMENT", 13, MUTED))
+	action("BACK", show_home)
 
 func show_characters() -> void:
 	clear_page()
 	set_page("characters")
-	heading("SELEÇÃO DE PERSONAGENS", 28, GOLD)
+	heading("CHARACTER SELECT", 28, GOLD)
 	var selected = String(Progress.setting("character", "ash")) == "ash"
 	var card = visual_card(select_ash, 335, selected)
 	if not add_art(card,"ash_card",212.0,true):
 		add_ash_portrait(card)
 	card.add_child(make_label("ASH BLACKWOOD", 25))
-	card.add_child(make_label("NITRO  /  VELOCIDADE TEMPORÁRIA", 15, MUTED))
-	card.add_child(make_label("SELECIONADO  •  TOQUE PARA JOGAR  ›" if selected else "SELECIONAR ASH  ›", 15, GOLD))
+	card.add_child(make_label("NITRO  /  TEMPORARY SPEED BOOST", 15, MUTED))
+	card.add_child(make_label("SELECTED  •  TAP TO PLAY  ›" if selected else "SELECT ASH  ›", 15, GOLD))
 	var locked = visual_card(func(): pass, 65, false, true)
-	locked.add_child(make_label("NOVOS PERSONAGENS  /  BLOQUEADOS", 15, MUTED))
-	action("VOLTAR", show_home)
+	locked.add_child(make_label("NEW CHARACTERS  /  LOCKED", 15, MUTED))
+	action("BACK", show_home)
 
 func select_ash() -> void:
 	Progress.save_setting("character", "ash")
@@ -403,12 +403,12 @@ func add_ash_portrait(parent: Control, asset_path: String = ASH_PATH, height: fl
 	parent.add_child(picture)
 	if not ResourceLoader.exists(asset_path):
 		picture.hide()
-		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
+		parent.add_child(make_label("ASH / OPERATOR 01", 22, GOLD))
 		return
 	var packed = load(asset_path) as PackedScene
 	if packed == null:
 		picture.hide()
-		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
+		parent.add_child(make_label("ASH / OPERATOR 01", 22, GOLD))
 		return
 	var viewport = SubViewport.new()
 	viewport.size = Vector2i(420, 240)
@@ -430,7 +430,7 @@ func add_ash_portrait(parent: Control, asset_path: String = ASH_PATH, height: fl
 	var model = packed.instantiate() as Node3D
 	if model == null:
 		picture.hide()
-		parent.add_child(make_label("ASH / OPERADOR 01", 22, GOLD))
+		parent.add_child(make_label("ASH / OPERATOR 01", 22, GOLD))
 		return
 	stage.add_child(model)
 	var animator = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -474,12 +474,12 @@ func add_ash_portrait(parent: Control, asset_path: String = ASH_PATH, height: fl
 func show_settings() -> void:
 	clear_page()
 	set_page("settings")
-	heading("BLAST GRID  /  CENTRAL DE CONTROLE", 14, MUTED)
-	heading("CONFIGURAÇÕES", 34, GOLD)
+	heading("BLAST GRID  /  CONTROL CENTER", 14, MUTED)
+	heading("SETTINGS", 34, GOLD)
 	section_rule()
 	if DisplayMode.supported():
-		action("TELA CHEIA / JANELA (F11)", DisplayMode.toggle_fullscreen)
-	for setting_data in [["music", "Trilha sonora", true], ["sfx", "Efeitos sonoros", true], ["touch", "Mostrar controles de toque no PC", false], ["low_fx", "Efeitos reduzidos", OS.has_feature("mobile")]]:
+		action("FULLSCREEN / WINDOWED (F11)", DisplayMode.toggle_fullscreen)
+	for setting_data in [["music", "Music", true], ["sfx", "Sound effects", true], ["touch", "Show touch controls on PC", false], ["low_fx", "Reduced effects", OS.has_feature("mobile")]]:
 		var key = String(setting_data[0])
 		var toggle = make_button("",func(): pass)
 		var label_text = String(setting_data[1])
@@ -498,36 +498,33 @@ func show_settings() -> void:
 				queue_redraw()
 		)
 		content.add_child(toggle)
-	action("VOLTAR", show_home)
+	action("BACK", show_home)
 
 func start_factory() -> void:
-	if bool(Progress.setting("show_tutorial", true)):
-		show_tutorial(true)
-	else:
-		launch_factory()
+	launch_factory()
 
 func launch_factory() -> void:
 	if is_instance_valid(menu_music):
 		menu_music.stop()
 	get_tree().change_scene_to_file(Progress.FACTORY)
 
-func show_tutorial(before_run: bool, lesson: int = 0) -> void:
+func show_tutorial(lesson: int = 0) -> void:
 	clear_page()
 	set_page("tutorial")
 	wide_page = true
 	refresh_width()
-	var titles = ["MOVIMENTO","CORRER","BOMBAS","NITRO","RECOMPENSAS","OBJETIVO"]
+	var titles = ["MOVEMENT","RUN","BOMBS","NITRO","POWER-UPS","OBJECTIVE"]
 	var instructions = [
-		"Use WASD ou as setas para caminhar. No celular, mova o controle circular.",
-		"Segure SHIFT e uma direção para correr. No celular, use CORRER junto do controle circular.",
-		"Aperte ESPAÇO ou toque em BOMBA. Você tem dois segundos para sair da cruz de fogo. Mude de direção antes da explosão.",
-		"Aperte Q enquanto se movimenta, ou toque em NITRO com uma direção. O impulso dura dois segundos e precisa recarregar.",
-		"Cubo laranja: +1 alcance. Cubo azul: +1 bomba. Frango: +1 vida. Caminhe sobre o item para coletar.",
-		"Elimine os seis robôs e depois o COLOSSUS. Vá até a saída quando ficar verde. ESC ou PAUSA interrompe a partida."
+		"Use WASD or the arrow keys to move. On mobile, use the directional controls.",
+		"Hold SHIFT and a direction to run. On mobile, use RUN with a directional control.",
+		"Press SPACE or tap BOMB. You have two seconds to escape the blast. Turn a corner before it explodes.",
+		"Press Q while moving, or tap NITRO with a direction. The boost lasts two seconds and must recharge.",
+		"Orange cube: +1 range. Blue cube: +1 bomb. Chicken: +1 life. Walk over an item to collect it.",
+		"Defeat all six robots, then COLOSSUS. Reach the exit when it turns green. Press ESC or PAUSE to pause the game."
 	]
-	heading("◆   CENTRO DE TREINAMENTO", 13, MUTED)
+	heading("◆   TRAINING CENTER", 13, MUTED)
 	heading("TUTORIAL", 34, GOLD)
-	heading("APRENDA A JOGAR COM ASH  /  %02d DE 06" % (lesson+1), 14, MUTED)
+	heading("LEARN TO PLAY WITH ASH  /  %02d OF 06" % (lesson+1), 14, MUTED)
 	heading(titles[lesson], 24, GOLD)
 	var demo = preload("res://scripts/ui/tutorial_demo.gd").new()
 	demo.step = lesson
@@ -539,9 +536,9 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	var nav = HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 6)
 	content.add_child(nav)
-	var back = make_button("ANTERIOR", func(): show_tutorial(before_run, lesson-1), lesson==0)
-	var replay = make_button("REPETIR", func(): show_tutorial(before_run, lesson))
-	var forward = make_button("PRÓXIMO", func(): show_tutorial(before_run, lesson+1), true, true)
+	var back = make_button("PREVIOUS", func(): show_tutorial(lesson-1), lesson==0)
+	var replay = make_button("RETRY", func(): show_tutorial(lesson))
+	var forward = make_button("NEXT", func(): show_tutorial(lesson+1), true, true)
 	for button in [back,replay,forward]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 13)
@@ -553,7 +550,7 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	var controls = GridContainer.new()
 	controls.columns = 4
 	content.add_child(controls)
-	for entry in [["←","left"],["↑","up"],["↓","down"],["→","right"],["CORRER","run"],["BOMBA","bomb"],["NITRO","nitro"]]:
+	for entry in [["←","left"],["↑","up"],["↓","down"],["→","right"],["RUN","run"],["BOMB","bomb"],["NITRO","nitro"]]:
 		var key = String(entry[1])
 		var control = make_button(String(entry[0]),func(): pass)
 		control.focus_mode = Control.FOCUS_NONE
@@ -567,14 +564,5 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 			control.button_down.connect(func(): demo.set_touch(key,true))
 			control.button_up.connect(func(): demo.set_touch(key,false))
 		controls.add_child(control)
-	if before_run:
-		var skip = CheckButton.new()
-		skip.text = "Não mostrar nas próximas partidas"
-		skip.button_pressed = not bool(Progress.setting("show_tutorial", true))
-		skip.toggled.connect(func(value: bool): Progress.save_setting("show_tutorial", not value))
-		content.add_child(skip)
-		action("PULAR TUTORIAL / COMEÇAR MISSÃO", launch_factory, false, true)
-		action("VOLTAR", show_levels)
-	else:
-		action("JOGAR", show_levels, false, true)
-		action("VOLTAR", show_home)
+	action("PLAY", show_levels, false, true)
+	action("BACK", show_home)
