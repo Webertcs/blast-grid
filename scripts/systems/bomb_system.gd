@@ -54,6 +54,9 @@ var stars: int = 0
 
 @onready var ash: CharacterBody3D = get_parent().get_node("ASH")
 
+func is_laboratory() -> bool:
+	return String(get_parent().get_meta("mission_id","factory")) == "laboratory"
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.pressed and not event.echo:
@@ -722,6 +725,8 @@ func spawn_sentinels() -> void:
 		Vector3(-4.65, 0.55, -1.55),
 		Vector3(4.65, 0.55, 10.85)
 	]
+	if is_laboratory():
+		positions.append_array([Vector3(-10.85,0.55,1.55),Vector3(10.85,0.55,-1.55),Vector3(-4.65,0.55,-10.85)])
 	for i in range(positions.size()):
 		var robot: CharacterBody3D
 		match i % 3:
@@ -735,7 +740,7 @@ func spawn_sentinels() -> void:
 		robot.position = positions[i]
 		add_child(robot)
 		sentinels.append(robot)
-	print("ROBOTS READY: ", sentinels.size(), " (2 SENTINEL / 2 HUNTER / 2 TITAN)")
+	print("ROBOTS READY: ", sentinels.size())
 
 func update_sentinels() -> void:
 	for i in range(sentinels.size() - 1, -1, -1):
@@ -846,7 +851,7 @@ func finish_level() -> void:
 		return
 
 	calculate_final_score()
-	Progress.save_result(score, stars, mission_time)
+	Progress.save_result(score, stars, mission_time, "laboratory" if is_laboratory() else "factory")
 	pause_menu.end_run()
 	presentation.end_run(true)
 	level_completed = true
@@ -1050,6 +1055,12 @@ func show_result_screen(won: bool) -> void:
 	column.add_child(retry)
 
 	retry.pressed.connect(restart_level)
+	if won and not is_laboratory():
+		var next_mission = Button.new()
+		next_mission.text = "NEXT MISSION"
+		next_mission.custom_minimum_size.y = 40
+		next_mission.pressed.connect(func(): get_tree().change_scene_to_file(Progress.LABORATORY))
+		column.add_child(next_mission)
 	var menu = Button.new()
 	menu.text = "MAIN MENU"
 	menu.custom_minimum_size.y = 46
