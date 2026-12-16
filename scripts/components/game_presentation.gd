@@ -18,6 +18,7 @@ func _ready() -> void:
 			clips[spec[0]] = synth_effect(float(spec[1]), float(spec[2]), float(spec[3]), float(spec[4]))
 		for spec in [["boss_charge",0.85,95.0,680.0,0.10],["boss_cannon",0.42,760.0,48.0,0.38],["boss_impact",0.70,92.0,28.0,0.52],["boss_arrival",1.1,180.0,45.0,0.23],["boss_hit",0.18,240.0,85.0,0.40]]:
 			clips[spec[0]] = synth_effect(float(spec[1]),float(spec[2]),float(spec[3]),float(spec[4]))
+		clips["boss_cannon"] = synth_plasma()
 		clips["boss_ignite"] = synth_effect(0.48,60.0,220.0,0.48)
 		clips["boss_inferno"] = synth_inferno()
 		clips["boss_stage"] = synth_effect(0.68,90.0,42.0,0.35)
@@ -68,6 +69,28 @@ func synth_effect(duration: float, start_hz: float, end_hz: float, noise: float)
 		var envelope = minf(t / 0.008, 1.0) * pow(1.0 - u, 1.7)
 		var value = (sin(phase) * (1.0 - noise) + rng.randf_range(-1.0, 1.0) * noise) * envelope
 		bytes.encode_s16(i * 2, int(clampf(value, -1.0, 1.0) * 23000.0))
+	return make_stream(bytes)
+
+func synth_plasma() -> AudioStreamWAV:
+	var duration = 0.54
+	var count = roundi(duration*RATE)
+	var bytes = PackedByteArray()
+	bytes.resize(count*2)
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 706
+	var phase = 0.0
+	var rumble = 0.0
+	for i in range(count):
+		var t = float(i)/RATE
+		var white = rng.randf_range(-1.0,1.0)
+		rumble = lerpf(rumble,white,0.08)
+		phase += TAU*(90.0+850.0*exp(-t*14.0))/RATE
+		var env = minf(t*180.0,1.0)*exp(-t*7.0)
+		var pulse = sin(phase+0.8*sin(TAU*42.0*t))*0.33
+		var low = sin(TAU*(52.0*t+2.0*(1.0-exp(-t*22.0))))*0.35
+		var crack = (white*0.18+rumble*0.6)*exp(-t*13.0)
+		var v = (pulse+low+crack)*env
+		bytes.encode_s16(i*2,int(tanh(v*1.4)*30000.0))
 	return make_stream(bytes)
 
 func synth_inferno() -> AudioStreamWAV:
@@ -161,8 +184,8 @@ func synth_music(boss: bool = false) -> AudioStreamWAV:
 		factory_music = track
 	return track
 
-func load_music(boss: bool) -> AudioStream:
-	var stem = "res://assets/audio/music/" + ("boss" if boss else "factory")
+func load_external_music(name: String, looping: bool) -> AudioStream:
+	var stem = "res://assets/audio/music/" + name
 	for extension in [".ogg", ".mp3", ".wav"]:
 		var path = stem + extension
 		if not ResourceLoader.exists(path):
@@ -172,16 +195,22 @@ func load_music(boss: bool) -> AudioStream:
 			continue
 		track = track.duplicate() as AudioStream
 		if track is AudioStreamOggVorbis:
-			track.loop = true
+			track.loop = looping
 		elif track is AudioStreamMP3:
-			track.loop = true
+			track.loop = looping
 		elif track is AudioStreamWAV:
-			track.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			track.loop_mode = AudioStreamWAV.LOOP_FORWARD if looping else AudioStreamWAV.LOOP_DISABLED
 			track.loop_begin = 0
 			track.loop_end = roundi(track.get_length() * track.mix_rate)
 		print("EXTERNAL MUSIC READY: ", path)
 		return track
-	print("EXTERNAL MUSIC NOT FOUND: ", stem, " (using original fallback)")
+	print("EXTERNAL MUSIC NOT FOUND: ", stem)
+	return null
+
+func load_music(boss: bool) -> AudioStream:
+	var track = load_external_music("boss" if boss else "factory",true)
+	if track != null:
+		return track
 	return synth_music(boss)
 
 func start_boss_music() -> void:
@@ -220,6 +249,14 @@ func end_run(won: bool) -> void:
 		touch.set_process_input(false)
 	if is_instance_valid(music):
 		music.stop()
+		if won:
+			var victory = load_external_music("victory",false)
+			if victory != null:
+				music.stream = victory
+				music.pitch_scale = 1.0
+				music.volume_db = -8.0
+				music.play()
+				return
 	if won:
 		cue("win")
 
