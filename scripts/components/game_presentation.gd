@@ -18,6 +18,10 @@ func _ready() -> void:
 			clips[spec[0]] = synth_effect(float(spec[1]), float(spec[2]), float(spec[3]), float(spec[4]))
 		for spec in [["boss_charge",0.85,95.0,680.0,0.10],["boss_cannon",0.42,760.0,48.0,0.38],["boss_impact",0.70,92.0,28.0,0.52],["boss_arrival",1.1,180.0,45.0,0.23],["boss_hit",0.18,240.0,85.0,0.40]]:
 			clips[spec[0]] = synth_effect(float(spec[1]),float(spec[2]),float(spec[3]),float(spec[4]))
+		clips["boss_ignite"] = synth_effect(0.48,60.0,220.0,0.48)
+		clips["boss_inferno"] = synth_inferno()
+		clips["boss_stage"] = synth_effect(0.68,90.0,42.0,0.35)
+		clips["boss_destroy"] = synth_effect(1.45,115.0,22.0,0.63)
 		for i in range(8):
 			var voice = AudioStreamPlayer.new()
 			voice.volume_db = -13.0
@@ -65,6 +69,42 @@ func synth_effect(duration: float, start_hz: float, end_hz: float, noise: float)
 		var value = (sin(phase) * (1.0 - noise) + rng.randf_range(-1.0, 1.0) * noise) * envelope
 		bytes.encode_s16(i * 2, int(clampf(value, -1.0, 1.0) * 23000.0))
 	return make_stream(bytes)
+
+func synth_inferno() -> AudioStreamWAV:
+	# Layered, original roaring fire sound with low rumble and filtered crackle.
+	var bytes = PackedByteArray()
+	var count = roundi(2.25*RATE)
+	bytes.resize(count*2)
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 5531
+	var low = 0.0
+	var mid = 0.0
+	for i in range(count):
+		var t = float(i)/RATE
+		var white = rng.randf_range(-1.0,1.0)
+		low = lerpf(low,white,0.025)
+		mid = lerpf(mid,white,0.19)
+		var swell = 0.8+0.2*sin(TAU*7.5*t)
+		var fade = minf(1.0,t/0.10)*minf(1.0,maxf(0.0,(2.25-t)/0.20))
+		var crackle = white*0.35 if absf(white)>0.96 else 0.0
+		var v = (low*2.5+mid*0.9+(white-mid)*0.13+crackle+sin(TAU*48.0*t)*0.13)*fade*swell
+		bytes.encode_s16(i*2,int(tanh(v)*27000.0))
+	return make_stream(bytes)
+
+func shake_camera(strength: float, duration: float) -> void:
+	if low_fx:
+		return
+	var camera = get_viewport().get_camera_3d()
+	if not is_instance_valid(camera):
+		return
+	# Offset the view, without fighting the level's follow-camera transform.
+	var tween = camera.create_tween()
+	for i in range(5):
+		var amount = strength*(1.0-float(i)/5.0)
+		tween.tween_property(camera,"h_offset",amount*(1.0 if i%2==0 else -1.0),duration/6.0)
+		tween.parallel().tween_property(camera,"v_offset",amount*0.45*(1.0 if i%2==1 else -1.0),duration/6.0)
+	tween.tween_property(camera,"h_offset",0.0,duration/6.0)
+	tween.parallel().tween_property(camera,"v_offset",0.0,duration/6.0)
 
 func synth_music(boss: bool = false) -> AudioStreamWAV:
 	# Two original, beat-aligned minor-key action tracks. No external music.
@@ -264,13 +304,15 @@ func energy_ring(root: Node3D, accent: Color, strength: float, delay: float = 0.
 	tween.tween_callback(ring.queue_free)
 
 func robot_burst(at: Vector3, kind: int) -> void:
-	cue("robot_titan" if kind == 2 else ("robot_hunter" if kind == 1 else "robot"))
+	cue("boss_destroy" if kind == 3 else ("robot_titan" if kind == 2 else ("robot_hunter" if kind == 1 else "robot")))
+	if kind == 3:
+		shake_camera(0.26,0.42)
 	var root = Node3D.new()
 	add_child(root)
 	# Lift the visual origin above the floor; no damage zone or collider.
 	root.global_position = Vector3(at.x, maxf(at.y, 0.65) + 0.45, at.z)
-	var accent = Color("#FF5140") if kind == 0 else (Color("#FFB02E") if kind == 1 else Color("#C26CFF"))
-	var strength = 1.45 if kind == 2 else (1.15 if kind == 1 else 1.0)
+	var accent = Color("#FF7426") if kind == 3 else (Color("#FF5140") if kind == 0 else (Color("#FFB02E") if kind == 1 else Color("#C26CFF")))
+	var strength = 2.15 if kind == 3 else (1.45 if kind == 2 else (1.15 if kind == 1 else 1.0))
 	var core = MeshInstance3D.new()
 	var core_mat = fx_material(Color(1.0, 0.83, 0.54, 0.92), false, true)
 	core.mesh = sphere_mesh(0.42, core_mat)
@@ -281,25 +323,25 @@ func robot_burst(at: Vector3, kind: int) -> void:
 	flash_tween.tween_property(core, "scale", Vector3.ONE * strength * 1.75, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	flash_tween.tween_property(core_mat, "albedo_color:a", 0.0, 0.26)
 	energy_ring(root, accent, strength)
-	if kind == 2 and not low_fx:
+	if kind >= 2 and not low_fx:
 		energy_ring(root, Color("#FFB9FF"), strength * 1.16, 0.12)
 
 	# Bright fire puffs expanding and fading.
 	var fire = sphere_mesh(0.16 * strength, fx_material(Color.WHITE, true, true))
-	emit_burst(root, fire, 8 if low_fx else (24 if kind == 2 else 15), 0.48, 2.6 * strength, Vector3(0, 1.0, 0), 150.0, gradient_colors([Color(1, 0.94, 0.7, 1), accent, Color(0.8, 0.16, 0.04, 0)]), scale_curve(0.45, 1.6, 0.3))
+	emit_burst(root, fire, 8 if low_fx else (24 if kind >= 2 else 15), 0.48, 2.6 * strength, Vector3(0, 1.0, 0), 150.0, gradient_colors([Color(1, 0.94, 0.7, 1), accent, Color(0.8, 0.16, 0.04, 0)]), scale_curve(0.45, 1.6, 0.3))
 
 	var spark = BoxMesh.new()
 	spark.size = Vector3(0.045, 0.045, 0.20) * strength
 	spark.material = fx_material(Color.WHITE, true, true)
-	emit_burst(root, spark, 12 if low_fx else (44 if kind == 2 else 26), 0.70, 4.3 * strength, Vector3(0, -7, 0), 150.0, gradient_colors([Color.WHITE, accent, Color(accent, 0)]), scale_curve(1, 1, 0.15))
+	emit_burst(root, spark, 12 if low_fx else (44 if kind >= 2 else 26), 0.70, 4.3 * strength, Vector3(0, -7, 0), 150.0, gradient_colors([Color.WHITE, accent, Color(accent, 0)]), scale_curve(1, 1, 0.15))
 
 	var debris = BoxMesh.new()
 	debris.size = Vector3(0.12, 0.08, 0.17) * strength
 	debris.material = fx_material(Color.WHITE, true)
-	emit_burst(root, debris, 4 if low_fx else (16 if kind == 2 else 9), 0.82, 2.8 * strength, Vector3(0, -5.5, 0), 110.0, gradient_colors([Color("#657382"), Color("#39434D"), Color(0.2,0.23,0.27,0)]), scale_curve(1, 1, 0.1))
+	emit_burst(root, debris, 4 if low_fx else (16 if kind >= 2 else 9), 0.82, 2.8 * strength, Vector3(0, -5.5, 0), 110.0, gradient_colors([Color("#657382"), Color("#39434D"), Color(0.2,0.23,0.27,0)]), scale_curve(1, 1, 0.1))
 
 	var smoke = sphere_mesh(0.19 * strength, fx_material(Color.WHITE, true))
-	emit_burst(root, smoke, 5 if low_fx else (16 if kind == 2 else 10), 1.05, 1.35 * strength, Vector3(0, 0.45, 0), 50.0, gradient_colors([Color(0.40,0.42,0.46,0.55), Color(0.20,0.22,0.25,0.4), Color(0.12,0.13,0.15,0)]), scale_curve(0.6, 1.6, 2.2))
+	emit_burst(root, smoke, 5 if low_fx else (16 if kind >= 2 else 10), 1.05, 1.35 * strength, Vector3(0, 0.45, 0), 50.0, gradient_colors([Color(0.40,0.42,0.46,0.55), Color(0.20,0.22,0.25,0.4), Color(0.12,0.13,0.15,0)]), scale_curve(0.6, 1.6, 2.2))
 
 	if not low_fx:
 		var flash = OmniLight3D.new()
@@ -309,6 +351,9 @@ func robot_burst(at: Vector3, kind: int) -> void:
 		flash.shadow_enabled = false
 		root.add_child(flash)
 		root.create_tween().tween_property(flash, "light_energy", 0.0, 0.25)
-	await get_tree().create_timer(1.25, false).timeout
+	if kind == 3:
+		preload("res://scripts/components/blast_flame.gd").create(root,Vector3.ZERO,Vector3(2.1,0.6,2.1))
+		energy_ring(root,Color("#FF923C"),strength*1.5,0.24)
+	await get_tree().create_timer(1.45 if kind == 3 else 1.25, false).timeout
 	if is_instance_valid(root):
 		root.queue_free()
