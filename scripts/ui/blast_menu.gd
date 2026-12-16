@@ -12,6 +12,7 @@ var current_page: String = "home"
 var art_cache: Dictionary = {}
 var shimmer: float = 0.0
 var animate_ui: bool = true
+var home_picture: TextureRect
 
 func art_texture(name: String) -> Texture2D:
 	if art_cache.has(name):
@@ -87,6 +88,8 @@ func refresh_width() -> void:
 	var split = current_page == "home" and size.x >= 850.0 and art_texture("ash") != null
 	var left = roundi(size.x * 0.43) if split else 18
 	page_margin.add_theme_constant_override("margin_left", left)
+	if is_instance_valid(home_picture):
+		home_picture.visible = current_page == "home" and not split
 	content.custom_minimum_size.x = clampf(size.x - float(left) - 42.0, 240.0, 790.0 if wide_page else 470.0)
 
 func _draw() -> void:
@@ -97,7 +100,7 @@ func _draw() -> void:
 	if factory != null:
 		draw_cover(factory,Rect2(Vector2.ZERO,size))
 		draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.045,0.075,0.87))
-	var side = art_texture("industrial")
+	var side = art_texture("tutorial_ash" if current_page == "tutorial" else "industrial")
 	if side != null and size.x >= 850.0 and current_page != "home":
 		var w = size.x*0.20
 		draw_cover(side,Rect2(0,0,w,size.y))
@@ -128,6 +131,7 @@ func _draw() -> void:
 		draw_rect(Rect2(size.x-x-70,size.y-10,70,2),Color(0.4,0.8,1,0.6))
 
 func clear_page() -> void:
+	home_picture = null
 	wide_page = false
 	refresh_width()
 	for node in content.get_children():
@@ -196,6 +200,9 @@ func show_home() -> void:
 	heading("◆   OPERAÇÃO BLAST GRID", 14, GOLD)
 	heading("BLAST GRID", 48, Color("#E6EEF6"))
 	heading("OPERAÇÃO INDUSTRIAL  /  SETOR 01", 15, MUTED)
+	if add_art(content,"ash",148.0):
+		home_picture = content.get_child(content.get_child_count()-1) as TextureRect
+		refresh_width()
 	section_rule()
 	action("JOGAR", show_levels, false, true)
 	action("PERSONAGENS", show_characters)
@@ -433,6 +440,7 @@ func show_settings() -> void:
 		toggle.button_pressed = bool(Progress.setting(key, setting_data[2]))
 		toggle.text = label_text + ("  •  ON" if toggle.button_pressed else "  •  OFF")
 		toggle.add_theme_font_size_override("font_size", 16)
+		toggle.add_theme_stylebox_override("pressed",style_box(Color("#4B391C"),GOLD,2))
 		toggle.toggled.connect(func(value: bool):
 			Progress.save_setting(key, value)
 			toggle.text = label_text + ("  •  ON" if value else "  •  OFF")
