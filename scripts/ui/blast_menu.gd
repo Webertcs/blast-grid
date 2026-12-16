@@ -7,6 +7,60 @@ const ASH_PATH = "res://assets/characters/ash/ash.glb"
 var content: VBoxContainer
 var page_margin: MarginContainer
 var wide_page: bool = false
+const ART = "res://assets/ui/cinematic/"
+var current_page: String = "home"
+var art_cache: Dictionary = {}
+var shimmer: float = 0.0
+var animate_ui: bool = true
+
+func art_texture(name: String) -> Texture2D:
+	if art_cache.has(name):
+		return art_cache[name] as Texture2D
+	var path = ART + name + ".webp"
+	if ResourceLoader.exists(path):
+		var tex = load(path) as Texture2D
+		art_cache[name] = tex
+		return tex
+	return null
+
+func _process(delta: float) -> void:
+	if animate_ui:
+		shimmer = fposmod(shimmer + delta*0.35, 1.0)
+		queue_redraw()
+
+func set_page(name: String) -> void:
+	current_page = name
+	animate_ui = not bool(Progress.setting("low_fx", OS.has_feature("mobile")))
+	refresh_width()
+	queue_redraw()
+
+func add_art(parent: Control, name: String, height: float) -> bool:
+	var tex = art_texture(name)
+	if tex == null:
+		return false
+	var picture = TextureRect.new()
+	picture.texture = tex
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.custom_minimum_size.y = height
+	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.clip_contents = true
+	parent.add_child(picture)
+	return true
+
+func draw_cover(tex: Texture2D, rect: Rect2) -> void:
+	var source = Vector2(tex.get_size())
+	var factor = maxf(rect.size.x/source.x, rect.size.y/source.y)
+	var used = rect.size/factor
+	draw_texture_rect_region(tex, rect, Rect2((source-used)*0.5,used))
+
+func section_rule() -> void:
+	var line = ColorRect.new()
+	line.color = Color("#B28C39")
+	line.custom_minimum_size.y = 2
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(line)
 
 func _ready() -> void:
 	resized.connect(queue_redraw)
@@ -30,10 +84,33 @@ func _ready() -> void:
 	show_home()
 
 func refresh_width() -> void:
-	content.custom_minimum_size.x = clampf(size.x - 48.0, 260.0, 670.0 if wide_page else 470.0)
+	var split = current_page == "home" and size.x >= 850.0 and art_texture("ash") != null
+	var left = roundi(size.x * 0.43) if split else 18
+	page_margin.add_theme_constant_override("margin_left", left)
+	content.custom_minimum_size.x = clampf(size.x - float(left) - 42.0, 240.0, 790.0 if wide_page else 470.0)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#101923"))
+	if size.x < 1.0 or size.y < 1.0:
+		return
+	var factory = art_texture("factory")
+	if factory != null:
+		draw_cover(factory,Rect2(Vector2.ZERO,size))
+		draw_rect(Rect2(Vector2.ZERO,size),Color(0.025,0.045,0.075,0.87))
+	var side = art_texture("industrial")
+	if side != null and size.x >= 850.0 and current_page != "home":
+		var w = size.x*0.20
+		draw_cover(side,Rect2(0,0,w,size.y))
+		draw_rect(Rect2(0,0,w,size.y),Color(0.025,0.045,0.075,0.42))
+		draw_cover(side,Rect2(size.x-w,0,w,size.y))
+		draw_rect(Rect2(size.x-w,0,w,size.y),Color(0.025,0.045,0.075,0.55))
+	var hero = art_texture("ash")
+	if current_page == "home" and hero != null and size.x >= 850.0:
+		var w = size.x*0.55
+		draw_cover(hero,Rect2(0,0,w,size.y))
+		for i in range(32):
+			var f = float(i)/32.0
+			draw_rect(Rect2(w*0.66+w*0.34*f,0,w*0.34/32.0+1,size.y),Color(0.025,0.045,0.075,f))
 	var step = 56
 	for x in range(0, int(size.x) + step, step):
 		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(0.33, 0.45, 0.56, 0.08))
@@ -44,6 +121,11 @@ func _draw() -> void:
 	for x in range(0, int(size.x), 42):
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x+16, 0), Vector2(x+8, 7), Vector2(x-8, 7)]), Color("#273441"))
 		draw_colored_polygon(PackedVector2Array([Vector2(x, size.y-7), Vector2(x+16, size.y-7), Vector2(x+8, size.y), Vector2(x-8, size.y)]), Color("#273441"))
+
+	if animate_ui:
+		var x = shimmer*size.x
+		draw_rect(Rect2(x,8,70,2),Color(1.0,0.76,0.25,0.7))
+		draw_rect(Rect2(size.x-x-70,size.y-10,70,2),Color(0.4,0.8,1,0.6))
 
 func clear_page() -> void:
 	wide_page = false
@@ -58,6 +140,9 @@ func make_label(value: String, font_size: int, color: Color = Color.WHITE) -> La
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_shadow_color",Color(0,0,0,0.85))
+	label.add_theme_constant_override("shadow_offset_x",2)
+	label.add_theme_constant_override("shadow_offset_y",2)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
 
@@ -71,7 +156,9 @@ func style_box(fill: Color, edge: Color, thickness: int = 1) -> StyleBoxFlat:
 	style.bg_color = fill
 	style.border_color = edge
 	style.set_border_width_all(thickness)
-	style.set_corner_radius_all(9)
+	style.set_corner_radius_all(3)
+	style.shadow_color = Color(edge.r,edge.g,edge.b,0.16)
+	style.shadow_size = 5
 	style.content_margin_left = 12
 	style.content_margin_right = 12
 	style.content_margin_top = 8
@@ -84,7 +171,12 @@ func make_button(value: String, callback: Callable, disabled: bool = false, prim
 	button.custom_minimum_size = Vector2(0, 46)
 	button.add_theme_font_size_override("font_size", 18)
 	button.disabled = disabled
-	var base = Color("#31465A") if primary else Color("#202F3D")
+	var base = Color("#DDA42C") if primary else Color("#14293C")
+	if primary:
+		button.add_theme_color_override("font_color",Color("#111923"))
+		button.add_theme_color_override("font_hover_color",Color.WHITE)
+		button.add_theme_color_override("font_pressed_color",Color.WHITE)
+		button.add_theme_color_override("font_focus_color",Color("#111923"))
 	button.add_theme_stylebox_override("normal", style_box(base, GOLD if primary else Color("#52667A"), 2 if primary else 1))
 	button.add_theme_stylebox_override("hover", style_box(Color("#3B5369"), GOLD, 2))
 	button.add_theme_stylebox_override("pressed", style_box(Color("#17232D"), GOLD, 2))
@@ -100,13 +192,19 @@ func action(value: String, callback: Callable, disabled: bool = false, primary: 
 
 func show_home() -> void:
 	clear_page()
-	heading("BLAST GRID", 48, GOLD)
-	heading("OPERAÇÃO INDUSTRIAL  /  SETOR 01", 17, MUTED)
-	add_thumbnail(content, false, 126)
+	set_page("home")
+	heading("◆   OPERAÇÃO BLAST GRID", 14, GOLD)
+	heading("BLAST GRID", 48, Color("#E6EEF6"))
+	heading("OPERAÇÃO INDUSTRIAL  /  SETOR 01", 15, MUTED)
+	section_rule()
 	action("JOGAR", show_levels, false, true)
 	action("PERSONAGENS", show_characters)
 	action("TUTORIAL", func(): show_tutorial(false))
 	action("CONFIGURAÇÕES", show_settings)
+	section_rule()
+	heading("ASH BLACKWOOD  /  OPERADOR 01", 19, GOLD)
+	var story = heading("Quando as máquinas do complexo industrial saem de controle, ASH Blackwood se infiltra no Setor 01 para impedir a expansão da ameaça. Sua missão: sobreviver aos robôs e enfrentar o COLOSSUS X-01.",14,Color("#DDE8F0"))
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading("WASD / SETAS   •   ESPAÇO   •   SHIFT   •   Q", 13, MUTED)
 	heading("ESC: PAUSA  •  Teclado e controles de toque", 13, MUTED)
 	if DisplayMode.supported():
@@ -153,6 +251,8 @@ func add_thumbnail(parent: Control, laboratory: bool, height: float) -> void:
 	parent.add_child(thumb)
 
 func mission_art(parent: Control, laboratory: bool) -> void:
+	if add_art(parent,"laboratory" if laboratory else "factory",100.0 if laboratory else 146.0):
+		return
 	# Original perspective illustration: industrial corridor / future laboratory.
 	var accent = "#58D5D4" if laboratory else "#F4B54B"
 	var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#101B29"/><stop offset="1" stop-color="#334455"/></linearGradient><radialGradient id="glow"><stop stop-color="'+accent+'" stop-opacity=".45"/><stop offset="1" stop-color="#172432" stop-opacity="0"/></radialGradient></defs><rect width="720" height="240" fill="#101923"/><path d="M0 0H720L420 85H300Z" fill="#233343"/><path d="M0 240H720L420 145H300Z" fill="#384858"/><path d="M0 0L300 85V145L0 240Z" fill="#263747"/><path d="M720 0L420 85V145L720 240Z" fill="#263747"/><rect x="300" y="85" width="120" height="60" fill="#101923" stroke="'+accent+'" stroke-width="3"/>'
@@ -179,6 +279,7 @@ func mission_art(parent: Control, laboratory: bool) -> void:
 
 func show_levels() -> void:
 	clear_page()
+	set_page("levels")
 	wide_page = true
 	refresh_width()
 	heading("OPERAÇÃO BLAST GRID", 14, MUTED)
@@ -196,7 +297,7 @@ func show_levels() -> void:
 	hero.add_theme_constant_override("separation",6)
 	first.add_child(hero)
 	mission_art(hero,false)
-	if ResourceLoader.exists("res://assets/enemies/colossus/colossus_animated.glb"):
+	if not add_art(hero,"colossus",146.0) and ResourceLoader.exists("res://assets/enemies/colossus/colossus_animated.glb"):
 		add_ash_portrait(hero,"res://assets/enemies/colossus/colossus_animated.glb",146.0)
 	for child in hero.get_children():
 		if child is Control:
@@ -223,6 +324,7 @@ func show_levels() -> void:
 
 func show_characters() -> void:
 	clear_page()
+	set_page("characters")
 	heading("SELEÇÃO DE PERSONAGENS", 28, GOLD)
 	var selected = String(Progress.setting("character", "ash")) == "ash"
 	var card = visual_card(select_ash, 335, selected)
@@ -317,15 +419,27 @@ func add_ash_portrait(parent: Control, asset_path: String = ASH_PATH, height: fl
 
 func show_settings() -> void:
 	clear_page()
-	heading("CONFIGURAÇÕES", 30, GOLD)
+	set_page("settings")
+	heading("BLAST GRID  /  CENTRAL DE CONTROLE", 14, MUTED)
+	heading("CONFIGURAÇÕES", 34, GOLD)
+	section_rule()
 	if DisplayMode.supported():
 		action("TELA CHEIA / JANELA (F11)", DisplayMode.toggle_fullscreen)
 	for setting_data in [["music", "Trilha sonora", true], ["sfx", "Efeitos sonoros", true], ["touch", "Mostrar controles de toque no PC", false], ["low_fx", "Efeitos reduzidos", OS.has_feature("mobile")]]:
 		var key = String(setting_data[0])
-		var toggle = CheckButton.new()
-		toggle.text = String(setting_data[1])
+		var toggle = make_button("",func(): pass)
+		var label_text = String(setting_data[1])
+		toggle.toggle_mode = true
 		toggle.button_pressed = bool(Progress.setting(key, setting_data[2]))
-		toggle.toggled.connect(func(value: bool): Progress.save_setting(key, value))
+		toggle.text = label_text + ("  •  ON" if toggle.button_pressed else "  •  OFF")
+		toggle.add_theme_font_size_override("font_size", 16)
+		toggle.toggled.connect(func(value: bool):
+			Progress.save_setting(key, value)
+			toggle.text = label_text + ("  •  ON" if value else "  •  OFF")
+			if key == "low_fx":
+				animate_ui = not value
+				queue_redraw()
+		)
 		content.add_child(toggle)
 	action("VOLTAR", show_home)
 
@@ -340,6 +454,7 @@ func launch_factory() -> void:
 
 func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	clear_page()
+	set_page("tutorial")
 	wide_page = true
 	refresh_width()
 	var titles = ["MOVIMENTO","CORRER","BOMBAS","NITRO","RECOMPENSAS","OBJETIVO"]
@@ -351,7 +466,8 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 		"Cubo laranja: +1 alcance. Cubo azul: +1 bomba. Frango: +1 vida. Caminhe sobre o item para coletar.",
 		"Elimine os seis robôs e depois o COLOSSUS. Vá até a saída quando ficar verde. ESC ou PAUSA interrompe a partida."
 	]
-	heading("TUTORIAL", 30, GOLD)
+	heading("◆   CENTRO DE TREINAMENTO", 13, MUTED)
+	heading("TUTORIAL", 34, GOLD)
 	heading("APRENDA A JOGAR COM ASH  /  %02d DE 06" % (lesson+1), 14, MUTED)
 	heading(titles[lesson], 24, GOLD)
 	var demo = preload("res://scripts/ui/tutorial_demo.gd").new()
@@ -380,8 +496,7 @@ func show_tutorial(before_run: bool, lesson: int = 0) -> void:
 	content.add_child(controls)
 	for entry in [["←","left"],["↑","up"],["↓","down"],["→","right"],["CORRER","run"],["BOMBA","bomb"],["NITRO","nitro"]]:
 		var key = String(entry[1])
-		var control = Button.new()
-		control.text = entry[0]
+		var control = make_button(String(entry[0]),func(): pass)
 		control.focus_mode = Control.FOCUS_NONE
 		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		control.custom_minimum_size.y = 38
