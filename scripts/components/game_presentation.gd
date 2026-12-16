@@ -8,6 +8,7 @@ static var boss_music: AudioStreamWAV
 var clips: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var music: AudioStreamPlayer
+var death_voice: AudioStreamPlayer
 var touch
 var low_fx: bool = false
 
@@ -23,6 +24,19 @@ func _ready() -> void:
 		clips["boss_inferno"] = synth_inferno()
 		clips["boss_stage"] = synth_effect(0.68,90.0,42.0,0.35)
 		clips["boss_destroy"] = synth_effect(1.45,115.0,22.0,0.63)
+		death_voice = AudioStreamPlayer.new()
+		death_voice.volume_db = -5.0
+		add_child(death_voice)
+		for ext in [".wav",".ogg",".mp3"]:
+			var file = "res://assets/audio/sfx/ash_death" + ext
+			if ResourceLoader.exists(file):
+				death_voice.stream = load(file) as AudioStream
+				if death_voice.stream is AudioStreamWAV:
+					death_voice.stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+				elif death_voice.stream is AudioStreamOggVorbis or death_voice.stream is AudioStreamMP3:
+					death_voice.stream.loop = false
+				if death_voice.stream != null:
+					break
 		for i in range(8):
 			var voice = AudioStreamPlayer.new()
 			voice.volume_db = -13.0
@@ -242,6 +256,12 @@ func set_run_paused(value: bool) -> void:
 			touch.show()
 			touch.set_process_input(true)
 
+func play_ash_death() -> void:
+	if is_instance_valid(death_voice) and death_voice.stream != null:
+		death_voice.play()
+	else:
+		cue("damage")
+
 func end_run(won: bool) -> void:
 	if is_instance_valid(touch):
 		touch.reset_input()
@@ -259,6 +279,8 @@ func end_run(won: bool) -> void:
 				return
 	if won:
 		cue("win")
+	else:
+		play_ash_death()
 
 func fx_material(color: Color, particle: bool = false, additive: bool = false) -> StandardMaterial3D:
 	var mat = StandardMaterial3D.new()
