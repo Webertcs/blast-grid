@@ -257,10 +257,7 @@ func show_home() -> void:
 	heading("ASH BLACKWOOD  /  OPERADOR 01", 19, GOLD)
 	var story = heading("Quando as máquinas do complexo industrial saem de controle, ASH Blackwood se infiltra no Setor 01 para impedir a expansão da ameaça. Sua missão: sobreviver aos robôs e enfrentar o COLOSSUS X-01.",14,Color("#DDE8F0"))
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	heading("WASD / SETAS   •   ESPAÇO   •   SHIFT   •   Q", 13, MUTED)
-	heading("ESC: PAUSA  •  Teclado e controles de toque", 13, MUTED)
-	if DisplayMode.supported():
-		heading("F11: TELA CHEIA", 13, MUTED)
+
 
 func visual_card(callback: Callable, height: float, active: bool, locked: bool = false) -> VBoxContainer:
 	var button = make_button("", callback, locked, false)
