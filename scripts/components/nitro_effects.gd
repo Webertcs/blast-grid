@@ -119,7 +119,7 @@ func create_hud() -> void:
     panel.add_child(column)
 
     status_label = Label.new()
-    status_label.text = "NITRO [Q] - PRONTO"
+    status_label.text = "NITRO [Q] - READY"
     status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
     status_label.add_theme_font_size_override(
@@ -200,16 +200,16 @@ func _process(_delta: float) -> void:
     trail.emitting = remaining > 0.0 and moving
 
     if remaining > 0.0:
-        status_label.text = "NITRO ATIVO - %.1fs" % remaining
+        status_label.text = "NITRO ACTIVE - %.1fs" % remaining
         energy_bar.value = remaining / 2.0 * 100.0
         fill_style.bg_color = Color("#F59E0B")
 
     elif cooldown > 0.0:
-        status_label.text = "RECARGA - %.1fs" % cooldown
+        status_label.text = "RECHARGING - %.1fs" % cooldown
         energy_bar.value = (1.0 - cooldown / 8.0) * 100.0
         fill_style.bg_color = Color("#64748B")
 
     else:
-        status_label.text = "NITRO [Q] - PRONTO"
+        status_label.text = "NITRO [Q] - READY"
         energy_bar.value = 100.0
         fill_style.bg_color = Color("#22C55E")
