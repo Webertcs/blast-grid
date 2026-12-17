@@ -47,3 +47,25 @@ godot --headless --script res://scripts/environment/bake_lab.gd
 A conversão substitui apenas a biblioteca derivada. O jogo carrega a biblioteca pronta.
 
 O Git contém todos os insumos de conversão da V2.3.1, incluindo 15 pares glTF/BIN, sete texturas PNG e o GLB da cápsula. A coleção completa permanece local. Ao acrescentar módulos ao conversor, inclua explicitamente no Git as novas dependências ignoradas em `assets/external/quaternius`.
+
+## V3.2 — Enemy Evolution | Meshy
+
+Em 17/12/2026, o desenvolvedor do BLAST GRID confirmou ter gerado os três modelos com sua assinatura paga do Meshy, ativa nessa data. Os GLBs foram fornecidos pelo próprio desenvolvedor. A informação sobre o plano é declaratória. O campo de gerador nos três GLBs é `meshy-serving/remesh xremesh`.
+
+| Personagem e arquivo original | Situação em 17/12/2026 |
+|---|---|
+| Stalker — `assets/enemies/stalker/stalker.glb` | Integrado ao Cargo Bay |
+| Juggernaut X-02 Armed — `assets/enemies/juggernaut/juggernaut_armed.glb` | Integrado ao Cargo Bay |
+| Juggernaut Hexapod — `assets/enemies/juggernaut/juggernaut_hexapod.glb` | Inspecionado e reservado, sem integração ao jogo |
+
+**Condições comerciais.** Consulta em 17/12/2026 aos [Termos de Uso do Meshy](https://www.meshy.ai/terms-of-use), versão de 04/12/2026, seções 2.2–2.4 e 3.1–3.4, e à [orientação oficial sobre titularidade](https://help.meshy.ai/en/articles/10137554-what-is-the-ownership-of-the-generated-models). Entre Meshy e cliente, o cliente pago detém os direitos sobre os resultados gerados na medida permitida pela lei. Com o plano declarado, isso dá suporte à adaptação e distribuição comercial dos modelos no BLAST GRID. A exigência de crédito sob CC BY 4.0 da seção 3.2 se refere ao plano gratuito. A menção ao Meshy aqui documenta a origem.
+
+O desenvolvedor precisa deter as permissões relativas às entradas usadas, incluindo imagens de referência, e respeitar direitos de terceiros. Eventuais componentes do serviço têm licença limitada à incorporação necessária ao resultado. A seção 2.4 protege identificadores de geração por IA. Os originais foram preservados. Se o titular tiver compartilhado os resultados publicamente na Meshy Community, inclusive por outra parte do serviço que publique nessa comunidade, a seção 3.3 disponibiliza esses modelos ao público sob CC0 1.0. Não foi verificado o histórico de publicação, o conteúdo das referências ou a existência de condições contratuais individuais. Não se afirma exclusividade. Recomenda-se guardar comprovantes da assinatura, datas de geração e configurações de publicação.
+
+Os derivados locais `*_rig32.res` e `*_rig32_low.res` contêm pesos e mapas redimensionados. O esqueleto e as poses são gerados no projeto. Nenhum pacote de animações externo foi adicionado.
+
+## Gridstalker reservado
+
+`assets/enemies/gridstalker/gridstalker.glb` é um modelo personalizado produzido no Meshy pelo desenvolvedor. Reservado para uma fase futura, sem integração ao Setor 03. O plano de geração deste arquivo ainda não foi confirmado.
+
+SHA-256 `E9B125B10F735DDDC3BD219A9664A42BD555F82DAF65A3627FF5DB6DDD09B340`

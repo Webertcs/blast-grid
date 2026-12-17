@@ -67,7 +67,11 @@ func _process(_delta: float) -> void:
         walk_animator.pause()
 
 
+var tactics
+
 func _physics_process(delta: float) -> void:
+    if tactics and tactics.tick(self, delta):
+        return
     patrol(delta, SPEED)
 
 

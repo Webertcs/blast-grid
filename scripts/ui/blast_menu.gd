@@ -389,7 +389,28 @@ func show_levels() -> void:
 		next.add_child(make_button("REPLAY MISSION  ›" if lab_done else "START MISSION  ›",launch_laboratory,false,true))
 	else:
 		next.add_child(make_label("LOCKED • COMPLETE SECTOR 01", 13, MUTED))
+	var dock = PanelContainer.new()
+	dock.add_theme_stylebox_override("panel",style_box(Color("#202E27"),Color("#A8BC72"),2))
+	content.add_child(dock)
+	var bay = VBoxContainer.new()
+	dock.add_child(bay)
+	bay.add_child(make_label("SECTOR 03 — CARGO BAY",20,Color("#CDDF89")))
+	if cfg.get_value("laboratory","completed",false):
+		var cleared = cfg.get_value("cargo","completed",false)
+		var rank = clampi(cfg.get_value("cargo","stars",0),0,3)
+		bay.add_child(make_label("ELIMINATE ALL HOSTILES\nDEFEAT JUGGERNAUT X-02\nREACH EXTRACTION",14,MUTED))
+		bay.add_child(make_label("★".repeat(rank)+"☆".repeat(3-rank)+"   |   %06d" % cfg.get_value("cargo","score",0),17,GOLD))
+		var seconds = int(cfg.get_value("cargo","time",0))
+		bay.add_child(make_label("BEST TIME  /  "+("%02d:%02d" % [seconds/60,seconds%60] if cleared else "--:--"),13,MUTED))
+		bay.add_child(make_button("REPLAY MISSION" if cleared else "START MISSION",launch_cargo,false,true))
+	else:
+		bay.add_child(make_label("LOCKED • COMPLETE SECTOR 02",13,MUTED))
 	action("BACK", show_home)
+
+func launch_cargo() -> void:
+	if is_instance_valid(menu_music):
+		menu_music.stop()
+	get_tree().change_scene_to_file(Progress.CARGO)
 
 func show_characters() -> void:
 	clear_page()

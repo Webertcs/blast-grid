@@ -32,9 +32,9 @@ func display(session: Node, won: bool) -> void:
 	column.add_theme_constant_override("separation", 6)
 	panel.add_child(column)
 	var lab: bool = session.is_laboratory()
-	var mission := "laboratory" if lab else "factory"
+	var mission: String = session.mission_key()
 	var best := int(Progress.load_data().get_value(mission, "score", 0))
-	line(column, "SECTOR 02   /   SECRET LABORATORY" if lab else "SECTOR 01   /   INDUSTRIAL FACTORY", 13)
+	line(column, "SECTOR 03   /   CARGO BAY" if mission == "cargo" else "SECTOR 02   /   SECRET LABORATORY" if lab else "SECTOR 01   /   INDUSTRIAL FACTORY", 13)
 	line(column, "MISSION COMPLETE" if won else "MISSION FAILED", 24, accent)
 	line(column, "MISSION STARS    " + "★".repeat(session.stars) + "☆".repeat(3 - session.stars), 17, accent)
 	line(column, "FINAL SCORE     %06d" % session.score, 21, Color.WHITE)
@@ -50,7 +50,9 @@ func display(session: Node, won: bool) -> void:
 	tile("ITEMS COLLECTED", str(session.stats.pickups))
 	if won:
 		line(column, "CLEAR +%d    LIVES +%d    TIME +%d" % [session.SCORE_VICTORY, session.lives * session.SCORE_LIFE, session.stats.time_bonus], 13, accent)
-	if won and not lab:
+	if won and lab:
+		action("NEXT MISSION", func(): get_tree().change_scene_to_file(Progress.CARGO))
+	elif won and mission == "factory":
 		action("NEXT MISSION", func(): get_tree().change_scene_to_file(Progress.LABORATORY))
 	action("REPLAY MISSION", session.restart_level)
 	action("MAIN MENU", func(): get_tree().change_scene_to_file(Progress.MENU))

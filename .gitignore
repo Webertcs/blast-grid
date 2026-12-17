@@ -4,3 +4,9 @@
 
 # Keep the full vendor downloads local. Only the tracked bake inputs ship with Git.
 /assets/external/quaternius/*
+
+# Reserved local models and textures extracted by Godot from the V3 GLBs.
+/assets/enemies/gridstalker/
+/assets/enemies/juggernaut/juggernaut_hexapod*
+/assets/enemies/juggernaut/juggernaut_armed_*.png*
+/assets/enemies/stalker/stalker_*.png*

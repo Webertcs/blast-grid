@@ -11,9 +11,14 @@ static func reach(rank: int) -> float:
 
 static func refresh(grid: AStarGrid2D, tree: SceneTree) -> void:
 	grid.fill_solid_region(REGION, false)
-	for x in range(-6, 7, 2):
-		for z in range(-6, 7, 2):
-			grid.set_point_solid(Vector2i(x, z))
+	var dock = tree.get_first_node_in_group("cargo_layout")
+	if dock:
+		for cell in dock.blocks:
+			grid.set_point_solid(cell)
+	else:
+		for x in range(-6, 7, 2):
+			for z in range(-6, 7, 2):
+				grid.set_point_solid(Vector2i(x, z))
 	for crate in tree.get_nodes_in_group("destructible"):
 		if crate.is_queued_for_deletion():
 			continue

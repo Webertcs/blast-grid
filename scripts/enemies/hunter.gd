@@ -43,6 +43,8 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+    if tactics and tactics.tick(self, delta):
+        return
     if not is_instance_valid(target):
         super._physics_process(delta)
         return
@@ -111,6 +113,9 @@ func refresh_obstacles() -> void:
     refresh_route(grid)
 
 
+func pursuit_goal() -> Vector3:
+    return target.global_position
+
 func choose_waypoint() -> void:
     refresh_obstacles()
 
@@ -128,7 +133,7 @@ func choose_waypoint() -> void:
         return
 
     if chasing:
-        var finish: Vector2i = nearest_open_cell(target.global_position)
+        var finish: Vector2i = nearest_open_cell(pursuit_goal())
         var path = grid.get_id_path(start, finish, true)
 
         if path.size() > 1:

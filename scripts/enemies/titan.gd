@@ -45,6 +45,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+    if tactics and tactics.tick(self, delta):
+        return
     patrol(delta, TITAN_SPEED)
 
 

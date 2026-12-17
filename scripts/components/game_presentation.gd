@@ -21,6 +21,12 @@ func _ready() -> void:
 			clips[spec[0]] = synth_effect(float(spec[1]), float(spec[2]), float(spec[3]), float(spec[4]))
 		for spec in [["boss_charge",0.85,95.0,680.0,0.10],["boss_cannon",0.42,760.0,48.0,0.38],["boss_impact",0.70,92.0,28.0,0.52],["boss_arrival",1.1,180.0,45.0,0.23],["boss_hit",0.18,240.0,85.0,0.40]]:
 			clips[spec[0]] = synth_effect(float(spec[1]),float(spec[2]),float(spec[3]),float(spec[4]))
+		if get_parent().call("mission_key") == "cargo":
+			clips["kick"] = synth_effect(0.21,360,48,0.33)
+			clips["shock"] = synth_effect(0.74,132,24,0.65)
+			clips["charge"] = synth_effect(0.65,71,343,0.31)
+			clips["pulse"] = synth_effect(0.52,980,155,0.08)
+			clips["overdrive"] = synth_effect(1.0,132,820,0.22)
 		clips["boss_cannon"] = synth_plasma()
 		clips["boss_ignite"] = synth_effect(0.48,60.0,220.0,0.48)
 		clips["boss_inferno"] = synth_inferno()
@@ -235,7 +241,9 @@ func load_external_music(name: String, looping: bool) -> AudioStream:
 
 func load_music(boss: bool) -> AudioStream:
 	var track: AudioStream
-	if not boss and bool(get_parent().call("is_laboratory")):
+	if get_parent().call("mission_key") == "cargo":
+		track = load_external_music("juggernaut" if boss else "cargo",true)
+	elif not boss and bool(get_parent().call("is_laboratory")):
 		track = load_external_music("heavy_battle_",true)
 	if track == null:
 		track = load_external_music("boss" if boss else "factory",true)

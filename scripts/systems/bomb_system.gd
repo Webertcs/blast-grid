@@ -58,6 +58,9 @@ var stars: int = 0
 
 @onready var ash: CharacterBody3D = get_parent().get_node("ASH")
 
+func mission_key() -> String:
+	return get_parent().get_meta("mission_id","factory")
+
 func is_laboratory() -> bool:
 	return String(get_parent().get_meta("mission_id","factory")) == "laboratory"
 
@@ -104,6 +107,9 @@ func _physics_process(_delta: float) -> void:
 				update_upgrade_hud()
 			check_level_victory()
 
+func bomb_reserved(_center: Vector3) -> bool:
+	return false
+
 func place_bomb() -> void:
 	if game_over or active_bombs >= max_bombs:
 		return
@@ -118,6 +124,8 @@ func place_bomb() -> void:
 	if center == Vector3.INF:
 		return
 
+	if bomb_reserved(center):
+		return
 	for existing in placed_bombs.keys():
 		if existing.global_position.distance_squared_to(center) < 0.01:
 			return
@@ -331,6 +339,9 @@ func _ready() -> void:
 	spawn_sentinels()
 	setup_exit()
 	update_upgrade_hud()
+	mission_intro()
+
+func mission_intro() -> void:
 	var sector = "02   /   SECRET LABORATORY" if is_laboratory() else "01   /   INDUSTRIAL FACTORY"
 	tactical_hud.notice("BLAST GRID   •   SECTOR " + sector + "\nELIMINATE ALL ROBOTS + COLOSSUS\nREACH THE GREEN EXTRACTION PAD", 3.0)
 
@@ -615,7 +626,7 @@ func finish_game() -> void:
 		if is_instance_valid(robot):
 			robot.set_physics_process(false)
 			robot.velocity = Vector3.ZERO
-			if robot.is_in_group("colossus"):
+			if robot.is_in_group("colossus") or robot.is_in_group("juggernaut"):
 				robot.call("clear_attack")
 	game_over = true
 	ash.velocity = Vector3.ZERO
@@ -810,12 +821,15 @@ func update_sentinels() -> void:
 			continue
 
 		if robot_destroyed_by_fire(robot):
-			var kind = 3 if robot.is_in_group("colossus") else (2 if robot.is_in_group("titans") else (1 if robot.is_in_group("hunters") else 0))
+			if robot.tactics:
+				robot.tactics.cancel()
+			var kind = 3 if robot.is_in_group("colossus") or robot.is_in_group("juggernaut") else (2 if robot.is_in_group("titans") else (1 if robot.is_in_group("hunters") else 0))
 			if kind == 3:
 				robot.call("clear_attack")
 			stats.robots += 1
 			var reward: int = [SCORE_SENTINEL, 500, 800, 2500][kind]
-			tactical_hud.points(robot.global_position, ["SENTINEL","HUNTER","TITAN","COLOSSUS"][kind], reward)
+			reward = robot.get_meta("reward",reward)
+			tactical_hud.points(robot.global_position, robot.get_meta("callsign",["SENTINEL","HUNTER","TITAN","COLOSSUS"][kind]), reward)
 			presentation.robot_burst(robot.global_position, kind)
 			sentinels.remove_at(i)
 			robot.set_physics_process(false)
@@ -827,6 +841,8 @@ func update_sentinels() -> void:
 			continue
 
 	for robot in sentinels:
+		if robot.is_in_group("juggernaut") and robot.recovery>0:
+			continue
 		var distance = robot.global_position - ash.global_position
 		distance.y = 0.0
 
@@ -858,13 +874,12 @@ func check_level_victory() -> void:
 		return
 
 	if not boss_spawned and sentinels.is_empty():
-		tactical_hud.notice("HOSTILES CLEARED   /   COLOSSUS X-01 INBOUND")
-		spawn_colossus()
+		spawn_boss()
 		return
 
 	if boss_spawned and not exit_unlocked and sentinels.is_empty():
 		exit_unlocked = true
-		tactical_hud.notice("COLOSSUS DOWN   /   EXTRACTION OPEN", 3.0)
+		tactical_hud.notice("JUGGERNAUT DOWN   /   EXTRACTION OPEN" if mission_key() == "cargo" else "COLOSSUS DOWN   /   EXTRACTION OPEN", 3.0)
 		set_exit_color(Color("#21D98A"))
 
 		print("EXIT UNLOCKED!")
@@ -878,6 +893,10 @@ func check_level_victory() -> void:
 		if absf(position_on_map.z + Grid.EDGE) <= 0.65:
 			finish_level()
 
+
+func spawn_boss() -> void:
+	tactical_hud.notice("HOSTILES CLEARED   /   COLOSSUS X-01 INBOUND")
+	spawn_colossus()
 
 func spawn_colossus() -> void:
 	boss_spawned = true
@@ -909,7 +928,7 @@ func finish_level() -> void:
 		return
 
 	calculate_final_score()
-	Progress.save_result(score, stars, mission_time, "laboratory" if is_laboratory() else "factory", stats.snapshot())
+	Progress.save_result(score, stars, mission_time, mission_key(), stats.snapshot())
 	pause_menu.end_run()
 	presentation.end_run(true)
 	level_completed = true
@@ -996,7 +1015,7 @@ func restart_level() -> void:
 
 
 func robot_destroyed_by_fire(robot: CharacterBody3D) -> bool:
-	if not robot.is_in_group("titans"):
+	if not robot.is_in_group("titans") and not robot.is_in_group("stalkers"):
 		return fire_touches_position(robot.global_position)
 
 	var point = Vector2(
@@ -1086,7 +1105,7 @@ func choose_chicken_crate() -> void:
 	var crates = get_tree().get_nodes_in_group("destructible")
 	chicken_positions.clear()
 	crates.shuffle()
-	for i in range(mini(CHICKEN_COUNT, crates.size())):
+	for i in range(mini(CHICKEN_COUNT + (2 if mission_key() == "cargo" else 0), crates.size())):
 		var chosen = crates[i] as Node3D
 		if is_instance_valid(chosen):
 			chicken_positions.append(chosen.global_position)
