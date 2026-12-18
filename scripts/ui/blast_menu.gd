@@ -405,6 +405,22 @@ func show_levels() -> void:
 		bay.add_child(make_button("REPLAY MISSION" if cleared else "START MISSION",launch_cargo,false,true))
 	else:
 		bay.add_child(make_label("LOCKED • COMPLETE SECTOR 02",13,MUTED))
+	var bio = PanelContainer.new()
+	bio.add_theme_stylebox_override("panel",style_box(Color("#142826"),Color("#56BE9E"),2))
+	content.add_child(bio)
+	var research = VBoxContainer.new()
+	bio.add_child(research)
+	research.add_child(make_label("SECTOR 04 — BIOGENESIS",20,Color("#88E6BD")))
+	if cfg.get_value("cargo","completed",false):
+		var done = cfg.get_value("bio","completed",false)
+		var stars4 = clampi(cfg.get_value("bio","stars",0),0,3)
+		var time4 = int(cfg.get_value("bio","time",0))
+		research.add_child(make_label("BREACH CONTAINMENT\nDEFEAT GRIDSTALKER\nREACH EXTRACTION",14,MUTED))
+		research.add_child(make_label("★".repeat(stars4)+"☆".repeat(3-stars4)+"   |   %06d" % cfg.get_value("bio","score",0),17,GOLD))
+		research.add_child(make_label("BEST TIME  /  "+("%02d:%02d" % [time4/60,time4%60] if done else "--:--"),13,MUTED))
+		research.add_child(make_button("REPLAY MISSION" if done else "START MISSION",func(): get_tree().change_scene_to_file(Progress.BIO),false,true))
+	else:
+		research.add_child(make_label("LOCKED • COMPLETE SECTOR 03",13,MUTED))
 	action("BACK", show_home)
 
 func launch_cargo() -> void:

@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-func show_entry(game):
+func show_entry(game,bio=false):
 	name = "CargoAlert"
 	layer = 13
 	game.add_child(self)
@@ -23,7 +23,7 @@ func show_entry(game):
 	strip.add_child(lines)
 	for i in 3:
 		var line = Label.new()
-		line.text = ["///   WARNING   ///","JUGGERNAUT X-02","HEAVY ASSAULT UNIT"][i]
+		line.text = ["WARNING","GRIDSTALKER","BIOMECHANICAL PREDATOR"][i] if bio else ["///   WARNING   ///","JUGGERNAUT X-02","HEAVY ASSAULT UNIT"][i]
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.add_theme_font_size_override("font_size",[12,19,11][i])
 		line.modulate = [Color.CORAL,Color.WHITE,Color.KHAKI][i]

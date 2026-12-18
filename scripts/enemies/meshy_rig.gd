@@ -28,6 +28,9 @@ func _init(quadruped:bool):
 	dog = quadruped
 	factor = .94 if dog else .90
 
+func mesh_path():
+	return HOUND if dog else ARMED
+
 func _ready():
 	actor = get_parent()
 	reduced = actor.get_parent().presentation.low_fx
@@ -44,7 +47,7 @@ func _ready():
 	for i in names.size():
 		skeleton.add_bone(names[i])
 		skin.add_bind(i,Transform3D.IDENTITY)
-	surface.mesh = load((HOUND if dog else ARMED)+("_rig32_low.res" if reduced else "_rig32.res"))
+	surface.mesh = load(mesh_path()+("_rig32_low.res" if reduced else "_rig32.res"))
 	surface.skin = skin
 	surface.skeleton = NodePath("..")
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if reduced else GeometryInstance3D.SHADOW_CASTING_SETTING_ON

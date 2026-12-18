@@ -53,7 +53,7 @@ func _ready() -> void:
 	menu_column.add_theme_constant_override("separation", 10)
 	stack.add_child(menu_column)
 	add_label(menu_column, "GAME PAUSED", 27, Color("#F4C64F"))
-	add_label(menu_column, "SECTOR 03 / CARGO BAY" if system.call("mission_key") == "cargo" else "SECTOR 02 / SECRET LABORATORY" if system.call("is_laboratory") else "SECTOR 01 / INDUSTRIAL FACTORY", 14, Color("#A9B8C8"))
+	add_label(menu_column, "SECTOR 04 / BIOGENESIS" if system.call("mission_key") == "bio" else "SECTOR 03 / CARGO BAY" if system.call("mission_key") == "cargo" else "SECTOR 02 / SECRET LABORATORY" if system.call("is_laboratory") else "SECTOR 01 / INDUSTRIAL FACTORY", 14, Color("#A9B8C8"))
 	menu_column.add_child(make_button("RESUME", resume_run))
 	menu_column.add_child(make_button("RESTART MISSION", func(): confirm_exit(true)))
 	menu_column.add_child(make_button("MAIN MENU", func(): confirm_exit(false)))

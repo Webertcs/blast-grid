@@ -841,7 +841,7 @@ func update_sentinels() -> void:
 			continue
 
 	for robot in sentinels:
-		if robot.is_in_group("juggernaut") and robot.recovery>0:
+		if robot.is_in_group("gridstalker") or (robot.is_in_group("juggernaut") and robot.recovery>0):
 			continue
 		var distance = robot.global_position - ash.global_position
 		distance.y = 0.0
@@ -879,7 +879,7 @@ func check_level_victory() -> void:
 
 	if boss_spawned and not exit_unlocked and sentinels.is_empty():
 		exit_unlocked = true
-		tactical_hud.notice("JUGGERNAUT DOWN   /   EXTRACTION OPEN" if mission_key() == "cargo" else "COLOSSUS DOWN   /   EXTRACTION OPEN", 3.0)
+		tactical_hud.notice("GRIDSTALKER DOWN   /   EXTRACTION OPEN" if mission_key()=="bio" else "JUGGERNAUT DOWN   /   EXTRACTION OPEN" if mission_key() == "cargo" else "COLOSSUS DOWN   /   EXTRACTION OPEN", 3.0)
 		set_exit_color(Color("#21D98A"))
 
 		print("EXIT UNLOCKED!")

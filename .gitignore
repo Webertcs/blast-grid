@@ -6,7 +6,7 @@
 /assets/external/quaternius/*
 
 # Reserved local models and textures extracted by Godot from the V3 GLBs.
-/assets/enemies/gridstalker/
+/assets/enemies/gridstalker/gridstalker_*.png*
 /assets/enemies/juggernaut/juggernaut_hexapod*
 /assets/enemies/juggernaut/juggernaut_armed_*.png*
 /assets/enemies/stalker/stalker_*.png*

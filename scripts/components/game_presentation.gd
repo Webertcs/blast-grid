@@ -2,6 +2,7 @@ extends Node3D
 
 const Progress = preload("res://scripts/components/game_progress.gd")
 const TouchUI = preload("res://scripts/ui/touch_controls.gd")
+const BioAudio = preload("res://scripts/components/bio_audio.gd")
 const RATE = 16000
 static var factory_music: AudioStreamWAV
 static var boss_music: AudioStreamWAV
@@ -13,15 +14,17 @@ var touch
 var low_fx: bool = false
 var last_cue := {}
 var shake: Tween
+var bio_mix
 
 func _ready() -> void:
 	low_fx = bool(Progress.setting("low_fx", OS.has_feature("mobile")))
 	if bool(Progress.setting("sfx", true)):
-		for spec in [["place", 0.12, 440.0, 180.0, 0.0], ["blast", 0.40, 110.0, 35.0, 0.75], ["pickup", 0.18, 500.0, 980.0, 0.0], ["damage", 0.23, 190.0, 65.0, 0.25], ["robot", 0.46, 210.0, 45.0, 0.58], ["robot_hunter", 0.58, 330.0, 40.0, 0.62], ["robot_titan", 0.80, 105.0, 30.0, 0.62], ["shot", 0.15, 720.0, 140.0, 0.10], ["win", 0.65, 330.0, 880.0, 0.0]]:
+		clips["blast"] = BioAudio.bank_samples()["blast"]
+		for spec in [["place", 0.12, 440.0, 180.0, 0.0], ["pickup", 0.18, 500.0, 980.0, 0.0], ["damage", 0.23, 190.0, 65.0, 0.25], ["robot", 0.46, 210.0, 45.0, 0.58], ["robot_hunter", 0.58, 330.0, 40.0, 0.62], ["robot_titan", 0.80, 105.0, 30.0, 0.62], ["shot", 0.15, 720.0, 140.0, 0.10], ["win", 0.65, 330.0, 880.0, 0.0]]:
 			clips[spec[0]] = synth_effect(float(spec[1]), float(spec[2]), float(spec[3]), float(spec[4]))
 		for spec in [["boss_charge",0.85,95.0,680.0,0.10],["boss_cannon",0.42,760.0,48.0,0.38],["boss_impact",0.70,92.0,28.0,0.52],["boss_arrival",1.1,180.0,45.0,0.23],["boss_hit",0.18,240.0,85.0,0.40]]:
 			clips[spec[0]] = synth_effect(float(spec[1]),float(spec[2]),float(spec[3]),float(spec[4]))
-		if get_parent().call("mission_key") == "cargo":
+		if get_parent().call("mission_key") in ["cargo","bio"]:
 			clips["kick"] = synth_effect(0.21,360,48,0.33)
 			clips["shock"] = synth_effect(0.74,132,24,0.65)
 			clips["charge"] = synth_effect(0.65,71,343,0.31)
@@ -241,6 +244,8 @@ func load_external_music(name: String, looping: bool) -> AudioStream:
 
 func load_music(boss: bool) -> AudioStream:
 	var track: AudioStream
+	if get_parent().call("mission_key")=="bio":
+		return BioAudio.score(self,boss)
 	if get_parent().call("mission_key") == "cargo":
 		track = load_external_music("juggernaut" if boss else "cargo",true)
 	elif not boss and bool(get_parent().call("is_laboratory")):
@@ -252,6 +257,9 @@ func load_music(boss: bool) -> AudioStream:
 	return synth_music(boss)
 
 func start_boss_music() -> void:
+	if bio_mix:
+		bio_mix.transition(self,1)
+		return
 	if not is_instance_valid(music):
 		return
 	music.stop()
@@ -263,8 +271,12 @@ func start_boss_music() -> void:
 func cue(key: String) -> void:
 	if not clips.has(key):
 		return
+	if bio_mix and bio_mix.ROUTES.has(key):
+		bio_mix.play(self,key)
+		return
 	var now := Time.get_ticks_msec()
-	if now - int(last_cue.get(key, -100)) < 55:
+	var interval := 125 if key == "blast" else 55
+	if now - int(last_cue.get(key, -interval)) < interval:
 		return
 	last_cue[key] = now
 	for voice in voices:
@@ -291,6 +303,8 @@ func play_ash_death() -> void:
 		cue("damage")
 
 func end_run(won: bool) -> void:
+	if bio_mix:
+		bio_mix.close()
 	if is_instance_valid(touch):
 		touch.reset_input()
 		touch.hide()
