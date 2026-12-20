@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+(-3, -3) -> (-3, -6) (-4.65, 1.651, -9.048231)
+(-3, -6) -> (-3, -3) (-4.65, 0.001, -4.899794)
+(3, -2) -> (6, -2) (9.050668, 1.651, -3.1)
+(6, -2) -> (3, -2) (4.899796, 0.001, -3.1)
+(2, 3) -> (2, 6) (3.1, 1.651, 9.048231)
+(2, 6) -> (2, 3) (3.1, 0.001, 4.899795)
+(-3, 2) -> (-6, 2) (-9.048231, 1.651, 3.1)
+(-6, 2) -> (-3, 2) (-4.899796, 0.001, 3.1)
+PASS traversal

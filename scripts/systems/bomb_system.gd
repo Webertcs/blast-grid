@@ -865,6 +865,8 @@ func update_sentinels() -> void:
 			continue
 
 	for robot in sentinels:
+		if robot.has_method("contact_safe") and robot.contact_safe():
+			continue
 		if robot.is_in_group("gridstalker") or (robot.is_in_group("juggernaut") and robot.recovery>0):
 			continue
 		var distance = robot.global_position - ash.global_position

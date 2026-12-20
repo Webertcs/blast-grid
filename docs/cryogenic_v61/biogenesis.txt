@@ -1,0 +1,169 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/heavy_battle_.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/heavy_battle_.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+ASH HIT! Lives: 2
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/heavy_battle_.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+ASH HIT! Lives: 2
+SCORE +5500 | TOTAL: 5550
+HUNTER READY!
+HUNTER READY!
+SCORE +700 | TOTAL: 6250
+SCORE +700 | TOTAL: 6950
+EXIT UNLOCKED!
+SCORE +2995 | TOTAL: 9945
+EXTERNAL MUSIC READY: res://assets/audio/music/victory.wav
+MISSION COMPLETE!
+TIME: 0.01666666666667
+LIVES: 2
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/heavy_battle_.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 0
+GAME OVER
+BIO CHECKS 92 FAILURES 0

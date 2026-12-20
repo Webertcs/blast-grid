@@ -1,0 +1,117 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ROLL IN PLACE READY: 1
+FACTORY GRID V2 READY: 225 CELLS, 49 PILLARS
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+ROBOTS READY: 6
+SUMMARY res://scenes/levels/factory_level_01.tscn max frames inside 0.22 [31, 19, 36, 29, 10, 42]
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SUMMARY head-on min 0.99500113725662 end (-1.55, 0.55, 4.066666) (1.018333, 0.55, 1.55)
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+HUNTER: TARGET DETECTED!
+COLOSSUS WALK ANIMATION READY: Colossus_Walk_Prototype
+COLOSSUS 3D MODEL READY: res://assets/enemies/colossus/colossus_animated.glb
+COLOSSUS READY! ARMOR: 12
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+BOSS ARRIVAL: COLOSSUS X-01
+ROLL IN PLACE READY: 1
+SECRET LABORATORY READY
+EXTERNAL MUSIC READY: res://assets/audio/music/heavy_battle_.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+ROBOTS READY: 9
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+   at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+SUMMARY res://scenes/levels/laboratory_level_02.tscn max frames inside 0.22 [31, 17, 42, 31, 15, 53, 29, 15, 42]
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SUMMARY head-on min 0.99500113725662 end (-1.55, 0.55, 4.066666) (1.018333, 0.55, 1.55)
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+HUNTER: TARGET DETECTED!
+COLOSSUS WALK ANIMATION READY: Colossus_Walk_Prototype
+COLOSSUS 3D MODEL READY: res://assets/enemies/colossus/colossus_animated.glb
+COLOSSUS READY! ARMOR: 12
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+BOSS ARRIVAL: COLOSSUS X-01
+CHECKS 43 FAILURES 0

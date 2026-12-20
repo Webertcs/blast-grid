@@ -1,0 +1,2344 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 1 24 (-1, -1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 2 24 (8, -1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 3 24 (-6, 0)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 4 24 (-5, -4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 5 24 (-1, 7)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 6 24 (8, -1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 150
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 7 24 (8, -5)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 150
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 8 24 (8, -5)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 9 24 (-8, 1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 10 24 (7, -7)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 11 24 (6, 6)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 12 24 (7, 8)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 13 24 (3, -5)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 14 24 (6, 2)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 15 24 (-1, -1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 16 24 (-2, -4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 17 24 (-8, 1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 18 24 (-4, -5)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 19 24 (3, -8)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+HUNTER READY!
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY hexapod_duel 20 24 (-1, -1)
+REPLAY PASS hexapod_duel unique 15
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 1 24 (-5, -4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 2 24 (-4, 5)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 3 24 (5, -4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 4 24 (-5, 7)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 5 24 (-8, -6)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 6 24 (-8, 1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 7 24 (5, -4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 8 24 (3, -5)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 9 24 (5, -4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 10 24 (5, 4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 11 24 (-1, -1)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 12 24 (5, 4)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 13 24 (-4, -8)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 14 24 (7, 8)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 15 24 (-5, 7)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 16 24 (7, -7)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 17 24 (7, -7)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 18 24 (6, 2)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 19 24 (-6, 0)
+ASH HIT! Lives: 0
+GAME OVER
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+ASH HIT! Lives: 2
+ASH HIT! Lives: 1
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+PICKUP 3D READY: res://assets/items/range/range.glb
+ARC_X_REPLAY reactor_core_05 20 24 (-8, 1)
+REPLAY PASS reactor_core_05 unique 14

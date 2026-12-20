@@ -1,0 +1,76 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC NOT FOUND: res://assets/audio/music/cargo
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+TITAN WALK ANIMATION READY: Titan_Walk_Prototype
+TITAN 3D MODEL READY: res://assets/enemies/titan/titan_animated.glb
+TITAN READY! ARMOR: 3
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+CHAIN REACTION!
+SCORE +300 | TOTAL: 350
+SCORE +700 | TOTAL: 1050
+SCORE +500 | TOTAL: 1550
+TITAN HIT! ARMOR: 2
+TITAN HIT! ARMOR: 1
+TITAN HIT! ARMOR: 0
+SCORE +800 | TOTAL: 2350
+SCORE +300 | TOTAL: 2650
+SCORE +700 | TOTAL: 3350
+TITAN HIT! ARMOR: 2
+TITAN HIT! ARMOR: 1
+TITAN HIT! ARMOR: 0
+SCORE +800 | TOTAL: 4150
+SCORE +500 | TOTAL: 4650
+SCORE +300 | TOTAL: 4950
+TITAN HIT! ARMOR: 2
+TITAN HIT! ARMOR: 1
+TITAN HIT! ARMOR: 0
+SCORE +800 | TOTAL: 5750
+SCORE +500 | TOTAL: 6250
+SCORE +300 | TOTAL: 6550
+HUNTER READY!
+EXTERNAL MUSIC NOT FOUND: res://assets/audio/music/juggernaut
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav
+ASH HIT! Lives: 2
+SCORE +4000 | TOTAL: 10550
+HUNTER READY!
+HUNTER READY!
+SCORE +700 | TOTAL: 11250
+SCORE +700 | TOTAL: 11950
+EXIT UNLOCKED!
+SCORE +2100 | TOTAL: 14050
+EXTERNAL MUSIC READY: res://assets/audio/music/victory.wav
+MISSION COMPLETE!
+TIME: 0.0
+LIVES: 2
+CARGO TEST 50 checks 0 failures

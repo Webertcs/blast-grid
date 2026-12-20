@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060 Ti
+
+ROLL IN PLACE READY: 1
+EXTERNAL MUSIC READY: res://assets/audio/music/factory.ogg
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+alloy (0.7569, 0.7961, 0.8157, 1.0) 0.38999998569489 false
+black (0.1121, 0.1559, 0.1964, 1.0) 0.51999998092651 false
+graphite (0.3765, 0.4314, 0.4588, 1.0) 0.38999998569489 false
+ochre (0.8911, 0.6576, 0.2552, 1.0) 0.51999998092651 false
+rim (0.7569, 0.7961, 0.8157, 1.0) 0.38999998569489 false
+strip (0.8808, 0.9453, 0.9731, 1.0) 0.51999998092651 true
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+PICKUP 3D READY: res://assets/items/range/range.glb
+SCORE +50 | TOTAL: 100
+EXTERNAL MUSIC READY: res://assets/audio/music/boss.wav

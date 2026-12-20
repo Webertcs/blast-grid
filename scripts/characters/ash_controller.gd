@@ -17,6 +17,7 @@ const ROLL_SPEED = 2.25
 const ROLL_DURATION = 0.50
 const ROLL_COOLDOWN = 1.2
 
+var terrain_motion: Callable
 var touch_direction = Vector2.ZERO
 var touch_run = false
 
@@ -142,6 +143,8 @@ func _physics_process(delta: float) -> void:
         speed *= boosts.speed_factor()
     velocity.x = direction.x * speed
     velocity.z = direction.z * speed
+    if terrain_motion.is_valid():
+        velocity = terrain_motion.call(velocity, delta)
 
     if direction.length() > 0:
         var target_angle = atan2(direction.x, direction.z)

@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ROLL IN PLACE READY: 1
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+HUNTER WALK ANIMATION READY: Hunter_Walk_Prototype
+HUNTER 3D MODEL READY: res://assets/enemies/hunter/hunter_animated.glb
+HUNTER READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+SENTINEL WALK ANIMATION READY: Sentinel_Walk_Prototype
+SENTINEL 3D MODEL READY!
+COUNT 16 BOMB (-12.4, 0.32, 12.4)
+ROUTES OK
+PERIODIC OK
+PICKUP 3D READY: res://assets/items/capacity/capacity.glb
+SCORE +50 | TOTAL: 50
+CRATE DESTROYED!
+ASH HIT! Lives: 2
+HUNTER: TARGET DETECTED!
+REACTOR OK

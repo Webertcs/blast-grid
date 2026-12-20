@@ -436,6 +436,21 @@ func show_levels() -> void:
 		core.add_child(make_button("REPLAY MISSION" if cleared else "START MISSION",func(): get_tree().change_scene_to_file(Progress.REACTOR),false,true))
 	else:
 		core.add_child(make_label("LOCKED • COMPLETE SECTOR 04",13,MUTED))
+	var cryo = PanelContainer.new()
+	cryo.add_theme_stylebox_override("panel",style_box(Color("#122637"),Color("#35CFFF"),2))
+	content.add_child(cryo)
+	var vault = VBoxContainer.new()
+	cryo.add_child(vault)
+	vault.add_child(make_label("SECTOR 06 — CRYOGENIC VAULT",20,Color("#74DFFF")))
+	if cfg.get_value("reactor","completed",false):
+		var cleared = cfg.get_value("cryo","completed",false)
+		var rank = clampi(cfg.get_value("cryo","stars",0),0,3)
+		var record = int(cfg.get_value("cryo","time",0))
+		vault.add_child(make_label("★".repeat(rank)+"☆".repeat(3-rank)+"   |   %06d" % cfg.get_value("cryo","score",0),17,GOLD))
+		vault.add_child(make_label("BEST TIME  /  "+("%02d:%02d" % [record/60,record%60] if cleared else "--:--"),13,MUTED))
+		vault.add_child(make_button("REPLAY MISSION" if cleared else "START MISSION",func(): get_tree().change_scene_to_file(Progress.CRYO),false,true))
+	else:
+		vault.add_child(make_label("LOCKED • COMPLETE SECTOR 05",13,MUTED))
 	action("BACK", show_home)
 
 func launch_cargo() -> void:

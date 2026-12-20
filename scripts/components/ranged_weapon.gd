@@ -133,7 +133,7 @@ func advance(delta):
 		return
 	requested = false
 	if not aiming:
-		session.tactical_hud.notice(weapon_name+"   /   WAITING FOR HEXAPOD",1.)
+		session.tactical_hud.notice(weapon_name+("   /   WAITING FOR FROST WARDEN" if session.get_parent().get_meta("mission_id","")=="cryo" else "   /   WAITING FOR HEXAPOD"),1.)
 		return
 	if fire(session.boss):
 		ammo -= 1
