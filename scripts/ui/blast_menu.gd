@@ -421,6 +421,21 @@ func show_levels() -> void:
 		research.add_child(make_button("REPLAY MISSION" if done else "START MISSION",func(): get_tree().change_scene_to_file(Progress.BIO),false,true))
 	else:
 		research.add_child(make_label("LOCKED • COMPLETE SECTOR 03",13,MUTED))
+	var reactor = PanelContainer.new()
+	reactor.add_theme_stylebox_override("panel",style_box(Color("#122637"),Color("#35CFFF"),2))
+	content.add_child(reactor)
+	var core = VBoxContainer.new()
+	reactor.add_child(core)
+	core.add_child(make_label("SECTOR 05 — REACTOR CORE",20,Color("#74DFFF")))
+	if cfg.get_value("bio","completed",false):
+		var cleared = cfg.get_value("reactor","completed",false)
+		var rank = clampi(cfg.get_value("reactor","stars",0),0,3)
+		var record = int(cfg.get_value("reactor","time",0))
+		core.add_child(make_label("★".repeat(rank)+"☆".repeat(3-rank)+"   |   %06d" % cfg.get_value("reactor","score",0),17,GOLD))
+		core.add_child(make_label("BEST TIME  /  "+("%02d:%02d" % [record/60,record%60] if cleared else "--:--"),13,MUTED))
+		core.add_child(make_button("REPLAY MISSION" if cleared else "START MISSION",func(): get_tree().change_scene_to_file(Progress.REACTOR),false,true))
+	else:
+		core.add_child(make_label("LOCKED • COMPLETE SECTOR 04",13,MUTED))
 	action("BACK", show_home)
 
 func launch_cargo() -> void:

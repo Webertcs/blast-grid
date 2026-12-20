@@ -277,7 +277,7 @@ func can_fire():
 func laser_length(axis,limit,contacts=null):
 	if axis==Vector3.ZERO:
 		return 0.
-	var edge = Grid.EDGE+Grid.STEP*.5
+	var edge = game.bomb_region.end.x*Grid.STEP-Grid.STEP*.5
 	var length = limit
 	for dim in [0,2]:
 		if absf(axis[dim])>.00001:
@@ -308,6 +308,9 @@ func in_beam(point):
 	var forward = offset.dot(aim)
 	return forward>=0. and forward<=span and absf(offset.cross(aim).y)<=.59
 
+func beam_effect():
+	FX.laser(self)
+
 func fire_laser():
 	# Resolve once, before removing any cover. A closing gate can shorten the shot.
 	var contacts = {}
@@ -315,7 +318,7 @@ func fire_laser():
 	shots += 1
 	mode = "beam"
 	timer = .26
-	FX.laser(self)
+	beam_effect()
 	game.presentation.cue("LASER IMPACT")
 	var effects = 0
 	for crate in contacts:

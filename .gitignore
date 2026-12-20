@@ -10,3 +10,13 @@
 /assets/enemies/juggernaut/juggernaut_hexapod*
 /assets/enemies/juggernaut/juggernaut_armed_*.png*
 /assets/enemies/stalker/stalker_*.png*
+
+# Commercial ARCFLUX pack, local installation only.
+/addons/arcflux_fx/
+
+# Local licensed Reactor Fury samples and agreements
+/assets/reactor_audio_local/
+
+# Local save and spurious Godot translations of the QA coordinate table.
+blast_grid.cfg
+/RANDOM_LOOT_V561.*.translation

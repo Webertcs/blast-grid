@@ -21,7 +21,7 @@ func valid(bomb,axis):
 	if axis not in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
 		return false
 	var next = bomb.position+axis*Grid.STEP
-	return Grid.REGION.has_point(cell(next)) and not session.lanes.is_point_solid(cell(next)) and not occupied(next,bomb)
+	return session.lanes.region.has_point(cell(next)) and not session.lanes.is_point_solid(cell(next)) and not occupied(next,bomb)
 
 func start(bomb,axis,belt=false):
 	if not valid(bomb,axis) or session.fire_touches_position(bomb.position):

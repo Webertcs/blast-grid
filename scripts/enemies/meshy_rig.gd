@@ -28,6 +28,9 @@ func _init(quadruped:bool):
 	dog = quadruped
 	factor = .94 if dog else .90
 
+func rig_names(names):
+	return names
+
 func mesh_path():
 	return HOUND if dog else ARMED
 
@@ -44,6 +47,7 @@ func _ready():
 		for segment in ["Upper","Lower","Foot"]:
 			names.append(limb+segment)
 	names.append_array(["TailBase","TailMid","TailEnd","Head"] if dog else ["RifleArm","RifleGrip","Arm","Claw"])
+	names = rig_names(names)
 	for i in names.size():
 		skeleton.add_bone(names[i])
 		skin.add_bind(i,Transform3D.IDENTITY)

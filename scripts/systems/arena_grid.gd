@@ -10,7 +10,7 @@ static func reach(rank: int) -> float:
 	return float(rank) + 0.45
 
 static func refresh(grid: AStarGrid2D, tree: SceneTree) -> void:
-	grid.fill_solid_region(REGION, false)
+	grid.fill_solid_region(grid.region, false)
 	var dock = tree.get_first_node_in_group("cargo_layout")
 	if dock:
 		for cell in dock.blocks:
@@ -23,5 +23,5 @@ static func refresh(grid: AStarGrid2D, tree: SceneTree) -> void:
 		if crate.is_queued_for_deletion():
 			continue
 		var cell = Vector2i(roundi(crate.global_position.x / STEP), roundi(crate.global_position.z / STEP))
-		if REGION.has_point(cell):
+		if grid.region.has_point(cell):
 			grid.set_point_solid(cell)

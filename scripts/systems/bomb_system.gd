@@ -322,6 +322,13 @@ var pickups: Array[Node3D] = []
 var next_upgrade: int = 0
 const CHICKEN_COUNT = 2
 var chicken_positions: Array[Vector3] = []
+# Lifetime is the current scene. No distribution state is written to campaign saves.
+var crate_bonuses := {}
+var opened_crates := {}
+var reachable_crates := []
+var planting_cells := {}
+var rewards_ready := false
+var reward_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	var layer = CanvasLayer.new()
@@ -335,7 +342,7 @@ func _ready() -> void:
 	add_child(presentation)
 	pause_menu = preload("res://scripts/ui/pause_menu.gd").new()
 	add_child(pause_menu)
-	choose_chicken_crate()
+	plan_rewards()
 	spawn_sentinels()
 	setup_exit()
 	update_upgrade_hud()
@@ -350,6 +357,18 @@ func update_upgrade_hud() -> void:
 		tactical_hud.set_snapshot(lives, max_bombs, blast_range, sentinels.size(), score, mission_time, active_bombs)
 
 func spawn_upgrade(at: Vector3, source_id: int) -> void:
+	var cell = reward_cell(at)
+	if get_tree().paused or game_over or opened_crates.has(cell):
+		return
+	# Claim the actual box, even if an extra pickup appears on a neighboring tile.
+	if crate_bonuses.has(cell):
+		opened_crates[cell] = true
+	var first = pickups.size()
+	reveal_upgrade(at,source_id)
+	for i in range(first,pickups.size()):
+		pickups[i].set_meta("bonus_kind",crate_bonuses.get(cell,-1))
+
+func reveal_upgrade(at: Vector3, source_id: int) -> void:
 	var kind: int = next_upgrade % 2
 
 	for i in range(chicken_positions.size()):
@@ -360,6 +379,9 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	if kind != 2:
 		next_upgrade += 1
 
+	create_upgrade(at, source_id, kind)
+
+func create_upgrade(at: Vector3, source_id: int, kind: int) -> void:
 	var pickup = Node3D.new()
 	pickup.set_meta("kind", kind)
 	pickup.set_meta("source_id", source_id)
@@ -367,6 +389,12 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 
 	add_child(pickup)
 	pickup.global_position = Vector3(at.x, 0.5, at.z)
+
+	pickups.append(pickup)
+	if kind == 2:
+		if not install_pickup_visual(pickup, kind):
+			create_chicken(pickup)
+		return
 
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color("#298CFF") if kind == 0 else Color("#FF8811")
@@ -384,16 +412,10 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	var has_imported_visual = install_pickup_visual(pickup, kind)
 	if has_imported_visual:
 		model.hide()
-	elif kind == 2:
-		model.hide()
-		create_chicken(pickup)
 
 	var label = Label3D.new()
 	label.text = "B+1" if kind == 0 else "F+1"
 
-	if kind == 2:
-		label.text = "LIFE +1"
-		label.modulate = Color("#71FF98")
 	# Keep the label above the raised, bobbing model.
 	var label_height = 1.70 if has_imported_visual else 0.65
 	label.position = Vector3(0, label_height, 0)
@@ -402,7 +424,6 @@ func spawn_upgrade(at: Vector3, source_id: int) -> void:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	pickup.add_child(label)
 
-	pickups.append(pickup)
 
 func install_pickup_visual(pickup: Node3D, kind: int) -> bool:
 	var path = "res://assets/items/capacity/capacity.glb"
@@ -412,7 +433,6 @@ func install_pickup_visual(pickup: Node3D, kind: int) -> bool:
 		accent = Color("#FF941F")
 	elif kind == 2:
 		path = "res://assets/items/chicken/chicken.glb"
-		accent = Color("#4ADE80")
 
 	if not ResourceLoader.exists(path):
 		return false
@@ -471,11 +491,14 @@ func install_pickup_visual(pickup: Node3D, kind: int) -> bool:
 	)
 	holder.set_meta("base_y", holder.position.y)
 
+	if kind == 2:
+		return true
+
 	# Decorative ring only. No physics body or change to the pickup position.
 	var ring = MeshInstance3D.new()
 	var torus = TorusMesh.new()
-	torus.inner_radius = 0.43 if kind == 2 else 0.37
-	torus.outer_radius = 0.50 if kind == 2 else 0.44
+	torus.inner_radius = 0.37
+	torus.outer_radius = 0.44
 	torus.rings = 24
 	torus.ring_segments = 8
 	var ring_mat = StandardMaterial3D.new()
@@ -532,8 +555,9 @@ func update_pickups(delta: float) -> void:
 			add_score(SCORE_PICKUP)
 			var boosts = ash.get("boosts")
 			if kind != 2 and boosts.current < 0:
-				var bonus: int = boosts.roll(randf(), ash.get("nitro_cooldown_remaining"))
-				if bonus >= 0:
+				var bonus: int = pickup.get_meta("bonus_kind",-1)
+				var usable = bonus!=boosts.Kind.RECHARGE or ash.get("nitro_cooldown_remaining")>0.
+				if bonus >= 0 and usable:
 					boosts.activate(bonus)
 					presentation.cue("boost")
 			tactical_hud.points(pickup.global_position, ["CAPACITY", "RANGE", "LIFE"][kind], SCORE_PICKUP)
@@ -928,7 +952,8 @@ func finish_level() -> void:
 		return
 
 	calculate_final_score()
-	Progress.save_result(score, stars, mission_time, mission_key(), stats.snapshot())
+	if not get_parent().get_meta("training",false):
+		Progress.save_result(score, stars, mission_time, mission_key(), stats.snapshot())
 	pause_menu.end_run()
 	presentation.end_run(true)
 	level_completed = true
@@ -1040,6 +1065,8 @@ func robot_destroyed_by_fire(robot: CharacterBody3D) -> bool:
 	return false
 
 
+var bomb_region := Grid.REGION
+
 func find_bomb_cell() -> Vector3:
 	var origin = Vector3(
 		ash.global_position.x,
@@ -1062,7 +1089,7 @@ func find_bomb_cell() -> Vector3:
 
 			var cell = nearest + Vector2i(dx, dz)
 
-			if not Grid.REGION.has_point(cell):
+			if not bomb_region.has_point(cell):
 				continue
 
 			var candidate = Vector3(
@@ -1101,16 +1128,45 @@ func find_bomb_cell() -> Vector3:
 	return best
 
 
-func choose_chicken_crate() -> void:
-	var crates = get_tree().get_nodes_in_group("destructible")
-	chicken_positions.clear()
-	crates.shuffle()
-	for i in range(mini(CHICKEN_COUNT + (2 if mission_key() == "cargo" else 0), crates.size())):
-		var chosen = crates[i] as Node3D
-		if is_instance_valid(chosen):
-			chicken_positions.append(chosen.global_position)
-	print("CHICKENS HIDDEN: ", chicken_positions.size())
+func reward_cell(at: Vector3) -> Vector2i:
+	return Vector2i(roundi(at.x/Grid.STEP),roundi(at.z/Grid.STEP))
 
+func plan_rewards() -> void:
+	if rewards_ready:
+		return
+	rewards_ready = true
+	var grid = AStarGrid2D.new()
+	grid.region = bomb_region
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	grid.update()
+	Grid.refresh(grid,get_tree())
+	var start = reward_cell(ash.global_position)
+	for crate in get_tree().get_nodes_in_group("destructible"):
+		var cell = reward_cell(crate.global_position)
+		crate_bonuses[cell] = -1
+		# Require a route to a planting tile with all other crates still intact.
+		for step in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var near = cell+step
+			if not grid.region.has_point(near) or grid.is_point_solid(near):
+				continue
+			if not grid.get_id_path(start,near).is_empty():
+				planting_cells[cell] = near
+				reachable_crates.append(crate.global_position)
+				crate_bonuses[cell] = ash.boosts.roll(reward_rng.randf(),INF)
+				break
+	var candidates = reachable_crates.filter(random_reward_allowed)
+	# Keep the original shuffle so seeded enemy patrols retain their RNG sequence.
+	candidates.shuffle()
+	var count = mini(candidates.size(),CHICKEN_COUNT + (2 if mission_key()=="cargo" else 0))
+	for i in count:
+		chicken_positions.append(candidates[i])
+	plan_special_rewards(candidates.slice(count))
+
+func random_reward_allowed(_at: Vector3) -> bool:
+	return true
+
+func plan_special_rewards(_candidates: Array) -> void:
+	pass
 
 func create_chicken(parent_node: Node3D) -> void:
 	var chicken = Node3D.new()

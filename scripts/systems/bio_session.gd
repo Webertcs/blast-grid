@@ -73,7 +73,7 @@ func spawn_boss():
 	presentation.cue("boss_arrival")
 	presentation.start_boss_music()
 
-func spawn_upgrade(at:Vector3,source_id:int) -> void:
+func reveal_upgrade(at:Vector3,source_id:int) -> void:
 	for pod in get_tree().get_nodes_in_group("rupture"):
 		if pod.position.is_equal_approx(at):
 			presentation.cue("rupture")
@@ -82,7 +82,7 @@ func spawn_upgrade(at:Vector3,source_id:int) -> void:
 	if presentation.bio_mix.metal_cd<=0:
 		presentation.cue("metal")
 		presentation.bio_mix.metal_cd = .26
-	super.spawn_upgrade(at,source_id)
+	super.reveal_upgrade(at,source_id)
 
 func refresh_obstacles():
 	super.refresh_obstacles()

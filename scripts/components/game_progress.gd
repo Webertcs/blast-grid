@@ -3,6 +3,7 @@ extends RefCounted
 const SAVE_PATH = "user://blast_grid.cfg"
 const MENU = "res://scenes/ui/blast_menu.tscn"
 const FACTORY = "res://scenes/levels/factory_level_01.tscn"
+const REACTOR = "res://scenes/levels/reactor_core_05.tscn"
 const BIO = "res://scenes/levels/biogenesis_04.tscn"
 const CARGO = "res://scenes/levels/cargo_level_03.tscn"
 const LABORATORY = "res://scenes/levels/laboratory_level_02.tscn"

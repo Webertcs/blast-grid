@@ -59,7 +59,7 @@ func _physics_process(delta: float) -> void:
         marker.highlight(Color("#FFD14F"), 0.75, 2)
         print("HUNTER: TARGET DETECTED!")
 
-    elif chasing and distance > ESCAPE_RANGE:
+    elif chasing and distance > ESCAPE_RANGE and not is_in_group("reactor_drones"):
         chasing = false
         print("HUNTER: TARGET LOST!")
 
@@ -185,8 +185,8 @@ func nearest_open_cell(at: Vector3) -> Vector2i:
     var best = Vector2i.ZERO
     var best_distance: float = INF
 
-    for x in range(-7, 8):
-        for z in range(-7, 8):
+    for x in range(grid.region.position.x, grid.region.end.x):
+        for z in range(grid.region.position.y, grid.region.end.y):
             var cell = Vector2i(x, z)
 
             if grid.is_point_solid(cell):
