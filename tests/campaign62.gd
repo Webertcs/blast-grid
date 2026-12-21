@@ -45,6 +45,10 @@ func run():
 				assert(clip.ending)
 			await scene_changed
 		assert(current_scene.scene_file_path==Progress.CRYO)
+		var pulse = current_scene.get_node("Repulsor")
+		assert(pulse.ready_at==0.)
+		pulse.activate()
+		assert(pulse.discharge.playing and pulse.ready_at>=45.)
 		assert(Progress.setting("seen_reactor_cryo",false))
 		assert(Progress.load_data().has_section("reactor"))
 		print("PASS arrival ",mode)

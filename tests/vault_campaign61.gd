@@ -14,6 +14,12 @@ func run():
 	var level = current_scene
 	var g = level.systems
 	g.invulnerable_until = 999999
+	var pulse = level.get_node("Repulsor")
+	await create_timer(2.85).timeout
+	assert(g.tactical_hud.banner.text.contains("NEW ABILITY UNLOCKED"))
+	pulse.activate()
+	assert(pulse.discharge.playing and pulse.discharge.stream.get_length()>1.)
+	print("PASS official Repulsor")
 	assert(g.sentinels.size()==10 and g.wave==1)
 	for enemy in g.sentinels:
 		assert(level.routes.has(level.cell(enemy.position)),str(enemy.position))
@@ -91,6 +97,8 @@ func run():
 	assert(g.exit_unlocked and not g.level_completed)
 	level.ash.position = level.world(Vector2i(9,-9))
 	g.check_level_victory()
+	assert(g.crossing and not g.level_completed)
+	await create_timer(1.35).timeout
 	assert(g.level_completed)
 	var cfg = Progress.load_data()
 	assert(cfg.get_value("cryo","completed",false))

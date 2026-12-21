@@ -1,6 +1,8 @@
 extends "res://scripts/systems/bomb_system.gd"
 
 const Cold = preload("res://scripts/environment/vault_fx.gd")
+var gate = preload("res://scripts/environment/armored_gate.gd").new()
+var crossing := false
 var motion = VaultMotion.new()
 
 class VaultMotion extends "res://scripts/systems/bomb_motion.gd":
@@ -72,6 +74,8 @@ func _ready():
 	super._ready()
 	add_child(audio)
 	audio.setup(presentation)
+	add_child(gate)
+	gate.setup(self,vault.world(Vector2i(9,-9)))
 	ash.terrain_motion = terrain_motion
 	for c in [Vector2i(-6,4),Vector2i(0,3),Vector2i(7,-3),Vector2i(-2,-8),Vector2i(2,-1)]:
 		var p = vault.world(c)
@@ -84,6 +88,12 @@ func _ready():
 
 func mission_intro():
 	tactical_hud.notice("SECTOR 06   /   CRYOGENIC VAULT",2.5)
+	if not vault.has_meta("lab"):
+		create_tween().tween_interval(2.7).finished.connect(announce_repulsor)
+
+func announce_repulsor():
+	if not game_over and not crossing:
+		tactical_hud.notice("NEW ABILITY UNLOCKED   /   REPULSOR   [R]",3.)
 
 func spawn_sentinels():
 	for c in guards:
@@ -324,7 +334,7 @@ func update_sentinel_weapon(_delta:float):
 	pass
 
 func check_level_victory():
-	if game_over or level_completed or not sentinels.is_empty():
+	if crossing or game_over or level_completed or not sentinels.is_empty():
 		return
 	if wave==1:
 		if next_wave_at<0:
@@ -338,11 +348,24 @@ func check_level_victory():
 	elif warden_down:
 		if not exit_unlocked:
 			exit_unlocked = true
-			set_exit_color(Color("#21D98A"))
-			presentation.cue("pickup")
-			tactical_hud.notice("WARDEN DOWN   /   EXTRACTION OPEN   NE",3.)
+			gate.unlock()
 		if ash.position.distance_to(vault.world(Vector2i(9,-9)))<.85:
+			crossing = true
+			# Freeze the run at the original scoring threshold, even if the
+			# player was standing there when the final enemy fell.
+			set_physics_process(false)
+			ash.set_physics_process(false)
+			ash.velocity = Vector3.ZERO
+			if gate.phase!=gate.Phase.OPEN:
+				await gate.opened
 			finish_level()
+
+func show_result_screen(won:bool) -> void:
+	if won and crossing:
+		vault.set_process(false)
+		tactical_hud.hide()
+		gate.cross_gate(ash,vault.camera)
+	super.show_result_screen(won)
 
 func spawn_boss():
 	var spawn = safe_cell(Vector2i(1,0))

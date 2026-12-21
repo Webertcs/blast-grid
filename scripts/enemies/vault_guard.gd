@@ -38,7 +38,12 @@ func receive_blast(id):
 			visual_model.destroyed()
 	return armor<=0
 
+func contact_safe():
+	return get_meta("stunned",false)
+
 func _physics_process(delta):
+	if contact_safe():
+		return
 	var game = get_parent()
 	var level = game.get_parent()
 	if game.game_over:

@@ -59,7 +59,11 @@ func _physics_process(delta):
 		return
 	phase += delta
 	cooldown -= delta
-	fly(delta,3.85 if flat_distance(target.position)>4. else 1.3)
+	if get_meta("stunned",false):
+		if not missile:
+			return
+	else:
+		fly(delta,3.85 if flat_distance(target.position)>4. else 1.3)
 	if warning:
 		windup -= delta
 		if windup<=.58 and not missile:
@@ -150,4 +154,4 @@ func destroy():
 	tw.chain().tween_callback(chassis.queue_free)
 
 func contact_safe():
-	return flight_height>2. or (heavy and windup>0.) or absf(vault.elevation(position)-vault.elevation(target.position))>.65
+	return get_meta("stunned",false) or flight_height>2. or (heavy and windup>0.) or absf(vault.elevation(position)-vault.elevation(target.position))>.65

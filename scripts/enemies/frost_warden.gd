@@ -122,7 +122,7 @@ func damage(amount):
 		destroy()
 
 func _physics_process(delta):
-	if game.game_over or armor<=0:
+	if game.game_over or armor<=0 or get_meta("stunned",false):
 		return
 	if turbines.playing:
 		var pitch = [.94,1.45,.62][state]+velocity.length()*.055

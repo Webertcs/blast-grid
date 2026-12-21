@@ -67,7 +67,13 @@ func _ready():
 	ash.collision_mask = 3
 	systems = preload("res://scripts/systems/vault_session.gd").new()
 	add_child(systems)
+	if get_meta("lab","") != "gate":
+		var pulse = preload("res://scripts/systems/repulsor.gd").new()
+		pulse.name = "Repulsor"
+		add_child(pulse)
 	update_camera(1.)
+	if OS.is_debug_build() and get_meta("lab","")=="gate":
+		preload("res://scripts/levels/gate_lab.gd").install(self)
 
 func cell(p):
 	return Vector2i(roundi(p.x/S),roundi(p.z/S))
@@ -183,10 +189,10 @@ func build_vault():
 		contact(box,1.72,.58)
 		box.add_to_group("destructible")
 		boxes[c] = box
-	for c in [Vector2i(-9,9),Vector2i(9,-9)]:
+	for c in [Vector2i(-9,9)]:
 		for i in 4:
 			var dir = Vector3.RIGHT.rotated(Vector3.UP,i*PI*.5)
-			visual(self,world(c)+dir*.65+Vector3.UP*.052,Vector3(1.38,.064,1.38)-dir.abs()*1.3,green_mat if c.x>0 else amber)
+			visual(self,world(c)+dir*.65+Vector3.UP*.052,Vector3(1.38,.064,1.38)-dir.abs()*1.3,amber)
 
 func model(parent,key,at,size):
 	var obj = load(ART+"cryo_"+key+".glb").instantiate()
