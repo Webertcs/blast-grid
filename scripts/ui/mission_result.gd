@@ -51,7 +51,7 @@ func display(session: Node, won: bool) -> void:
 	if won:
 		line(column, "CLEAR +%d    LIVES +%d    TIME +%d" % [session.SCORE_VICTORY, session.lives * session.SCORE_LIFE, session.stats.time_bonus], 13, accent)
 	if won and mission == "reactor":
-		action("NEXT MISSION", func(): get_tree().change_scene_to_file(Progress.CRYO))
+		action("NEXT MISSION", continue_to_vault)
 	elif won and mission == "bio":
 		action("NEXT MISSION", func(): get_tree().change_scene_to_file(Progress.REACTOR))
 	elif won and mission == "cargo":
@@ -96,3 +96,31 @@ func action(title: String, callback: Callable) -> void:
 	column.add_child(button)
 	if title == "REPLAY MISSION":
 		button.grab_focus()
+
+var continuing := false
+const ARRIVAL = "res://scenes/cinematics/campaign_cryo.tscn"
+
+func continue_to_vault():
+	if continuing or not is_inside_tree():
+		return
+	continuing = true
+	var tree = get_tree()
+	if not Progress.setting("seen_reactor_cryo",false) and ResourceLoader.exists(ARRIVAL):
+		var scene = load(ARRIVAL) as PackedScene
+		if scene and scene.can_instantiate():
+			tree.set_meta("campaign_arrival",true)
+			if tree.change_scene_to_packed(scene)==OK:
+				verify_arrival(tree)
+				return
+			tree.remove_meta("campaign_arrival")
+	if tree.change_scene_to_file(Progress.CRYO)!=OK:
+		continuing = false
+		push_error("Could not load Cryogenic Vault")
+
+static func verify_arrival(tree: SceneTree):
+	await tree.scene_changed
+	# A broken inherited script can still yield a valid PackedScene.
+	if tree.has_meta("campaign_arrival"):
+		tree.remove_meta("campaign_arrival")
+		if tree.change_scene_to_file(Progress.CRYO)!=OK:
+			push_error("Could not load Cryogenic Vault")
