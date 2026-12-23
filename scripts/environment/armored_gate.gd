@@ -78,7 +78,7 @@ func set_state(value, tint, caption):
 	indicator.albedo_color = Color(tint)
 	lamp.light_color = Color(tint)
 	sign_panel.modulate = Color(tint)
-	sign_panel.text = caption
+	sign_panel.text = caption.replace("06  /","07  /") if game.mission_key()=="phantom" else caption
 
 func unlock():
 	if phase!=Phase.LOCKED:
@@ -95,7 +95,7 @@ func unlock():
 	for side in [-1,1]:
 		preload("res://scripts/environment/vault_fx.gd").burst(game,global_position+Vector3(side,.1,.55),true)
 	game.presentation.cue("pickup")
-	game.tactical_hud.notice("WARDEN DOWN   /   EXTRACTION OPEN   NE",3.)
+	game.tactical_hud.notice("EXTRACTION OPEN   /   NORTH L2" if game.mission_key()=="phantom" else "WARDEN DOWN   /   EXTRACTION OPEN   NE",3.)
 	opened.emit()
 
 func cross_gate(actor, camera):

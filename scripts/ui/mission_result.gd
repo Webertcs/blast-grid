@@ -34,7 +34,7 @@ func display(session: Node, won: bool) -> void:
 	var lab: bool = session.is_laboratory()
 	var mission: String = session.mission_key()
 	var best := int(Progress.load_data().get_value(mission, "score", 0))
-	line(column, "SECTOR 06   /   CRYOGENIC VAULT" if mission == "cryo" else "SECTOR 05   /   REACTOR CORE" if mission == "reactor" else "SECTOR 04   /   BIOGENESIS" if mission == "bio" else "SECTOR 03   /   CARGO BAY" if mission == "cargo" else "SECTOR 02   /   SECRET LABORATORY" if lab else "SECTOR 01   /   INDUSTRIAL FACTORY", 13)
+	line(column, "SECTOR 07   /   PHANTOM COMPLEX" if mission=="phantom" else "SECTOR 06   /   CRYOGENIC VAULT" if mission == "cryo" else "SECTOR 05   /   REACTOR CORE" if mission == "reactor" else "SECTOR 04   /   BIOGENESIS" if mission == "bio" else "SECTOR 03   /   CARGO BAY" if mission == "cargo" else "SECTOR 02   /   SECRET LABORATORY" if lab else "SECTOR 01   /   INDUSTRIAL FACTORY", 13)
 	line(column, "MISSION COMPLETE" if won else "MISSION FAILED", 24, accent)
 	line(column, "MISSION STARS    " + "★".repeat(session.stars) + "☆".repeat(3 - session.stars), 17, accent)
 	line(column, "FINAL SCORE     %06d" % session.score, 21, Color.WHITE)
@@ -50,7 +50,9 @@ func display(session: Node, won: bool) -> void:
 	tile("ITEMS COLLECTED", str(session.stats.pickups))
 	if won:
 		line(column, "CLEAR +%d    LIVES +%d    TIME +%d" % [session.SCORE_VICTORY, session.lives * session.SCORE_LIFE, session.stats.time_bonus], 13, accent)
-	if won and mission == "reactor":
+	if won and mission == "cryo":
+		action("NEXT MISSION",continue_to_phantom)
+	elif won and mission == "reactor":
 		action("NEXT MISSION", continue_to_vault)
 	elif won and mission == "bio":
 		action("NEXT MISSION", func(): get_tree().change_scene_to_file(Progress.REACTOR))
@@ -100,6 +102,22 @@ func action(title: String, callback: Callable) -> void:
 var continuing := false
 const ARRIVAL = "res://scenes/cinematics/campaign_cryo.tscn"
 
+func continue_to_phantom():
+	if continuing or not is_inside_tree():
+		return
+	continuing = true
+	enter_phantom(get_tree())
+
+static func enter_phantom(tree):
+	var path = "res://scenes/cinematics/phantom_arrival.tscn"
+	if not Progress.setting("seen_cryo_phantom",false) and ResourceLoader.exists(path):
+		tree.set_meta("campaign_arrival",true)
+		if tree.change_scene_to_file(path)==OK:
+			verify_arrival(tree,Progress.PHANTOM)
+			return
+		tree.remove_meta("campaign_arrival")
+	tree.change_scene_to_file(Progress.PHANTOM)
+
 func continue_to_vault():
 	if continuing or not is_inside_tree():
 		return
@@ -117,10 +135,10 @@ func continue_to_vault():
 		continuing = false
 		push_error("Could not load Cryogenic Vault")
 
-static func verify_arrival(tree: SceneTree):
+static func verify_arrival(tree: SceneTree,destination=Progress.CRYO):
 	await tree.scene_changed
 	# A broken inherited script can still yield a valid PackedScene.
 	if tree.has_meta("campaign_arrival"):
 		tree.remove_meta("campaign_arrival")
-		if tree.change_scene_to_file(Progress.CRYO)!=OK:
+		if tree.change_scene_to_file(destination)!=OK:
 			push_error("Could not load Cryogenic Vault")

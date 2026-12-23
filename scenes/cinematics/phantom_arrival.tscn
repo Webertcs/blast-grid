@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/phantom/arrival.gd" id="1"]
+
+[node name="PhantomArrival" type="Node3D"]
+script = ExtResource("1")
+destination = "res://scenes/levels/phantom_complex_07.tscn"
+seen_key = "seen_cryo_phantom"

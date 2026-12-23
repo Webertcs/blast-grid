@@ -451,6 +451,21 @@ func show_levels() -> void:
 		vault.add_child(make_button("REPLAY MISSION" if cleared else "START MISSION",func(): get_tree().change_scene_to_file(Progress.CRYO),false,true))
 	else:
 		vault.add_child(make_label("LOCKED • COMPLETE SECTOR 05",13,MUTED))
+	var phantom_panel = PanelContainer.new()
+	phantom_panel.add_theme_stylebox_override("panel",style_box(Color("#122637"),Color("#EF9A3A"),2))
+	content.add_child(phantom_panel)
+	var complex_box = VBoxContainer.new()
+	phantom_panel.add_child(complex_box)
+	complex_box.add_child(make_label("SECTOR 07 — PHANTOM COMPLEX",20,Color("#FFBB60")))
+	if cfg.get_value("cryo","completed",false):
+		var cleared = cfg.get_value("phantom","completed",false)
+		var rank = clampi(cfg.get_value("phantom","stars",0),0,3)
+		var record = int(cfg.get_value("phantom","time",0))
+		complex_box.add_child(make_label("★".repeat(rank)+"☆".repeat(3-rank)+"   |   %06d" % cfg.get_value("phantom","score",0),17,GOLD))
+		complex_box.add_child(make_label("BEST TIME  /  "+("%02d:%02d" % [record/60,record%60] if cleared else "--:--"),13,MUTED))
+		complex_box.add_child(make_button("REPLAY MISSION" if cleared else "START MISSION",func(): preload("res://scripts/ui/mission_result.gd").enter_phantom(get_tree()),false,true))
+	else:
+		complex_box.add_child(make_label("LOCKED • COMPLETE SECTOR 06",13,MUTED))
 	action("BACK", show_home)
 
 func launch_cargo() -> void:
